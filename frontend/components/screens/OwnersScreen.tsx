@@ -55,15 +55,15 @@ export function OwnersScreen() {
         }
       />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={COULD_NOT_LOAD_OWNERS}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && data && visibleOwners.length === 0 ? (
+      {data && visibleOwners.length === 0 ? (
         <EmptyState
           title={NO_OWNERS_TITLE}
           body={NO_OWNERS_BODY}
@@ -74,7 +74,7 @@ export function OwnersScreen() {
           }
         />
       ) : null}
-      {isOnline && visibleOwners.length > 0 ? (
+      {visibleOwners.length > 0 ? (
         <div className="glass-card overflow-hidden">
           <table className="min-w-full text-left text-sm">
             <thead className="border-b border-line bg-canvas text-xs text-muted">

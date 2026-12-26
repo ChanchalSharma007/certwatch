@@ -33,11 +33,15 @@ class ProjectStore(Protocol):
 
 
 class OwnerLookup(Protocol):
+    def list_all(self) -> list[Owner]: ...
+
     def get_by_id(self, owner_id: int) -> Owner: ...
 
 
 class AssetCatalog(Protocol):
     def list_assets(self) -> list[AssetView]: ...
+
+    def list_assets_for_project(self, project_id: int) -> list[AssetView]: ...
 
 
 class ProjectService:
@@ -63,25 +67,29 @@ class ProjectService:
 
     def list_projects(self, account: Account) -> list[ProjectView]:
         assets = self._assets.list_assets()
+        owner_names = self._owner_names()
         return [
-            self._project_view(project, assets)
+            self._project_view(project, assets, owner_names)
             for project in self._visible_projects(account)
         ]
+
+    def visible_project_ids(self, account: Account) -> set[int]:
+        return {project.id for project in self._visible_projects(account)}
 
     def get_project(self, account: Account, project_id: int) -> ProjectView:
         project = self._projects.get_by_id(project_id)
         self._require_visible(account, project)
-        return self._project_view(project, self._assets.list_assets())
+        return self._project_view(
+            project,
+            self._assets.list_assets_for_project(project_id),
+            self._owner_names(),
+        )
 
     def list_project_assets(
         self, account: Account, project_id: int
     ) -> list[AssetView]:
         self.require_visible_project(account, project_id)
-        return [
-            asset
-            for asset in self._assets.list_assets()
-            if asset.project_id == project_id
-        ]
+        return self._assets.list_assets_for_project(project_id)
 
     def build_summary(self, account: Account) -> ProjectSummary:
         projects = tuple(self.list_projects(account))
@@ -116,8 +124,14 @@ class ProjectService:
             return
         raise AccessDeniedError()
 
+    def _owner_names(self) -> dict[int, str]:
+        return {owner.id: owner.name for owner in self._owners.list_all()}
+
     def _project_view(
-        self, project: Project, assets: list[AssetView]
+        self,
+        project: Project,
+        assets: list[AssetView],
+        owner_names: dict[int, str],
     ) -> ProjectView:
         project_assets = [
             asset for asset in assets if asset.project_id == project.id
@@ -129,13 +143,19 @@ class ProjectService:
             id=project.id,
             name=project.name,
             owner_id=project.owner_id,
-            owner_name=self._owners.get_by_id(project.owner_id).name,
+            owner_name=self._owner_name(project.owner_id, owner_names),
             asset_count=len(project_assets),
             overdue_count=overdue_count,
             due_soon_count=due_soon_count,
             ok_count=ok_count,
             action_status=_action_status(overdue_count, due_soon_count),
         )
+
+    def _owner_name(self, owner_id: int, owner_names: dict[int, str]) -> str:
+        cached_name = owner_names.get(owner_id)
+        if cached_name is not None:
+            return cached_name
+        return self._owners.get_by_id(owner_id).name
 
 
 def _require_name(name: str) -> str:

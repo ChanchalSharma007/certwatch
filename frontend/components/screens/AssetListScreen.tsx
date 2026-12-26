@@ -22,6 +22,7 @@ import {
 } from "@/lib/asset-filters";
 import { assetCountLabel } from "@/lib/dashboard-copy";
 import { fetchProject, fetchProjectAssets } from "@/lib/certwatch-api";
+import { projectsHref } from "@/lib/project-filters";
 import {
   ADD_ASSET,
   BACK_TO_PROJECTS,
@@ -35,7 +36,7 @@ import {
   COULD_NOT_LOAD_ASSETS,
   PROJECT_NOT_FOUND_PREFIX,
 } from "@/components/screens/load-messages";
-import { NAV_ASSETS, NAV_PROJECTS } from "@/components/shell/shell-messages";
+import { NAV_PROJECTS } from "@/components/shell/shell-messages";
 import type { AssetView, ExpiryStatus, ProjectView } from "@/types/certwatch";
 
 type ProjectAssetsData = {
@@ -62,6 +63,7 @@ export function AssetListScreen({
     () => (data ? filterAssets(data.assets, filters) : []),
     [data, filters],
   );
+  const projectsListHref = projectsHref(initialExpiryStatus);
 
   async function retry() {
     await retryAfterHealth(refreshHealth, reload);
@@ -70,10 +72,10 @@ export function AssetListScreen({
   return (
     <div>
       <p className="mb-2 text-sm text-brand">
-        <Link href="/assets">{NAV_ASSETS}</Link> / {data?.project.name ?? NAV_PROJECTS}
+        <Link href={projectsListHref}>{NAV_PROJECTS}</Link> / {data?.project.name ?? NAV_PROJECTS}
       </p>
       <PageHeader
-        title={data?.project.name ?? NAV_ASSETS}
+        title={data?.project.name ?? NAV_PROJECTS}
         subtitle={PROJECT_ASSETS_SUBTITLE}
         actions={
           <Button onClick={openAddAsset} disabled={!isOnline}>
@@ -82,27 +84,27 @@ export function AssetListScreen({
         }
       />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={error.startsWith(PROJECT_NOT_FOUND_PREFIX) ? PROJECT_NOT_FOUND : COULD_NOT_LOAD_ASSETS}
           error={error}
           onRetry={() => void retry()}
           action={
-            <Link href="/assets">
+            <Link href={projectsListHref}>
               <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
             </Link>
           }
         />
       ) : null}
-      {isOnline && data && data.assets.length === 0 ? (
+      {data && data.assets.length === 0 ? (
         <EmptyState
           title={NO_ASSETS_TITLE}
           body={NO_ASSETS_LIST}
           action={<Button onClick={openAddAsset}>{ADD_ASSET_PLAIN}</Button>}
         />
       ) : null}
-      {isOnline && data && data.assets.length > 0 ? (
+      {data && data.assets.length > 0 ? (
         <GlassCard className="p-4" as="div">
           <AssetFiltersWithStatus
             assets={data.assets}

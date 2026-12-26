@@ -46,6 +46,13 @@ class InMemoryAssetRepository:
     def list_all(self) -> list[Asset]:
         return sorted(self._assets, key=_asset_list_order)
 
+    def list_for_project(self, project_id: int) -> list[Asset]:
+        return [
+            asset
+            for asset in self.list_all()
+            if asset.project_id == project_id
+        ]
+
     def get_by_id(self, asset_id: int) -> Asset:
         for asset in self._assets:
             if asset.id == asset_id:

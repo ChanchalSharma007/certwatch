@@ -43,19 +43,19 @@ export function DashboardScreen() {
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? (
+      {isLoading ? (
         <CenteredRadar>
           <RadarLoadingState />
         </CenteredRadar>
       ) : null}
-      {isOnline && error ? (
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={COULD_NOT_LOAD_DASHBOARD}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && data ? <DashboardBody data={data} /> : null}
+      {data ? <DashboardBody data={data} /> : null}
     </div>
   );
 }

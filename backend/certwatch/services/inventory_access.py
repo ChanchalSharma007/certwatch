@@ -48,4 +48,4 @@ class InventoryAccess:
         raise AccessDeniedError()
 
     def _visible_project_ids(self, account: Account) -> set[int]:
-        return {project.id for project in self._projects.list_projects(account)}
+        return self._projects.visible_project_ids(account)

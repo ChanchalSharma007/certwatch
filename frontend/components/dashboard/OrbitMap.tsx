@@ -10,7 +10,7 @@ import {
 import { EXPIRY_TONE_FILL, EXPIRY_TONE_TEXT } from "@/lib/expiry-tone";
 import { OrbitRings } from "@/components/dashboard/OrbitRings";
 import type { OrbitMark, OrbitRing } from "@/lib/orbit-map";
-import { projectAssetsHref } from "@/lib/project-filters";
+import { projectAssetsHref, projectsHref } from "@/lib/project-filters";
 import { projectActionText } from "@/lib/radar-copy";
 import {
   DUE_SOON_RING_LABEL,
@@ -19,9 +19,9 @@ import {
 } from "@/components/dashboard/dashboard-messages";
 
 const OVERFLOW_HREF: Record<OrbitRing, string> = {
-  expired: "/overdue",
-  dueSoon: "/due-soon",
-  safe: "/assets?status=OK",
+  expired: projectsHref("OVERDUE"),
+  dueSoon: projectsHref("DUE_SOON"),
+  safe: projectsHref("OK"),
 };
 
 const RING_LABEL: Record<OrbitRing, string> = {
@@ -77,7 +77,7 @@ function OrbitBubble({
     return (
       <BubbleSlot mark={mark}>
         <Link
-          href="/overdue"
+          href={projectsHref("OVERDUE")}
           className={`flex size-full items-center justify-center rounded-full text-sm font-semibold text-white shadow-lg ${FOCUS_CLASS} ${toneFill}`}
           aria-label={`${mark.count} ${EXPIRED_RING_LABEL}`}
           {...interaction}

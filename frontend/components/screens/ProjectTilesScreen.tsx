@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { ProjectStatusFilters } from "@/components/projects/ProjectStatusFilters";
 import { ProjectTiles } from "@/components/projects/ProjectTiles";
 import { useLoadedData } from "@/components/screens/useLoadedData";
 import { LoadErrorBanner } from "@/components/screens/load-error-banner";
@@ -16,82 +17,48 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { fetchProjects } from "@/lib/certwatch-api";
 import { overdueBannerText, projectCountLabel } from "@/lib/dashboard-copy";
 import { filterProjectsByStatus } from "@/lib/project-filters";
-import { ASSETS_SUBTITLE } from "@/components/assets/asset-messages";
 import { ADD_PROJECT_PLAIN } from "@/components/forms/form-messages";
 import { COULD_NOT_LOAD_PROJECTS } from "@/components/screens/load-messages";
 import {
   ADD_PROJECT,
-  DUE_SOON_SUBTITLE,
   NO_DUE_SOON_BODY,
   NO_DUE_SOON_TITLE,
   NO_OVERDUE_BODY,
   NO_OVERDUE_TITLE,
   NO_PROJECTS_LIST,
   NO_PROJECTS_TITLE,
-  OVERDUE_SUBTITLE,
+  NO_SAFE_BODY,
+  NO_SAFE_TITLE,
   PROJECTS_SUBTITLE,
 } from "@/components/screens/project-messages";
-import {
-  NAV_ASSETS,
-  NAV_DUE_SOON,
-  NAV_OVERDUE,
-  NAV_PROJECTS,
-} from "@/components/shell/shell-messages";
-import type { ExpiryStatus } from "@/types/certwatch";
+import { NAV_PROJECTS } from "@/components/shell/shell-messages";
+import type { ExpiryStatus, ProjectView } from "@/types/certwatch";
 
-type TileKind = "assets" | "projects" | "dueSoon" | "overdue";
-
-const COPY: Record<
-  TileKind,
-  { title: string; subtitle: string; emptyTitle: string; emptyBody: string }
-> = {
-  assets: {
-    title: NAV_ASSETS,
-    subtitle: ASSETS_SUBTITLE,
-    emptyTitle: NO_PROJECTS_TITLE,
-    emptyBody: NO_PROJECTS_LIST,
-  },
-  projects: {
-    title: NAV_PROJECTS,
-    subtitle: PROJECTS_SUBTITLE,
-    emptyTitle: NO_PROJECTS_TITLE,
-    emptyBody: NO_PROJECTS_LIST,
-  },
-  dueSoon: {
-    title: NAV_DUE_SOON,
-    subtitle: DUE_SOON_SUBTITLE,
-    emptyTitle: NO_DUE_SOON_TITLE,
-    emptyBody: NO_DUE_SOON_BODY,
-  },
-  overdue: {
-    title: NAV_OVERDUE,
-    subtitle: OVERDUE_SUBTITLE,
-    emptyTitle: NO_OVERDUE_TITLE,
-    emptyBody: NO_OVERDUE_BODY,
-  },
+const EMPTY_PROJECTS_COPY = {
+  title: NO_PROJECTS_TITLE,
+  body: NO_PROJECTS_LIST,
+  showAddProject: true,
 };
 
-const STATUS_FOR_KIND: Record<TileKind, ExpiryStatus | "all"> = {
-  assets: "all",
-  projects: "all",
-  dueSoon: "DUE_SOON",
-  overdue: "OVERDUE",
+const FILTER_EMPTY_COPY: Record<
+  ExpiryStatus,
+  { title: string; body: string; showAddProject: boolean }
+> = {
+  OK: { title: NO_SAFE_TITLE, body: NO_SAFE_BODY, showAddProject: false },
+  DUE_SOON: { title: NO_DUE_SOON_TITLE, body: NO_DUE_SOON_BODY, showAddProject: false },
+  OVERDUE: { title: NO_OVERDUE_TITLE, body: NO_OVERDUE_BODY, showAddProject: false },
 };
 
 export function ProjectTilesScreen({
-  kind,
   initialStatus = "all",
 }: {
-  kind: TileKind;
   initialStatus?: ExpiryStatus | "all";
 }) {
   const { isOnline, isChecking, refreshHealth } = useHealth();
   const { openAddProject } = useOverlay();
   const loader = useCallback(() => fetchProjects(), []);
   const { data, error, isLoading, reload } = useLoadedData(loader);
-  const copy = COPY[kind];
-  const status = kind === "assets" ? initialStatus : STATUS_FOR_KIND[kind];
-  const visibleProjects = data ? filterProjectsByStatus(data, status) : [];
+  const visibleProjects = data ? filterProjectsByStatus(data, initialStatus) : [];
 
   async function retry() {
     await retryAfterHealth(refreshHealth, reload);
@@ -100,47 +67,75 @@ export function ProjectTilesScreen({
   return (
     <div>
       <PageHeader
-        title={copy.title}
-        subtitle={copy.subtitle}
+        title={NAV_PROJECTS}
+        subtitle={PROJECTS_SUBTITLE}
         actions={
-          kind === "projects" || kind === "assets" ? (
-            <Button onClick={openAddProject} disabled={!isOnline}>
-              {ADD_PROJECT}
-            </Button>
-          ) : null
+          <Button onClick={openAddProject} disabled={!isOnline}>
+            {ADD_PROJECT}
+          </Button>
         }
       />
+      <ProjectStatusFilters status={initialStatus} />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isOnline && kind === "overdue" && visibleProjects.length > 0 ? (
+      {initialStatus === "OVERDUE" && visibleProjects.length > 0 ? (
         <div className="mb-4">
           <Banner tone="danger" title={overdueBannerText(visibleProjects.length)} />
         </div>
       ) : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={COULD_NOT_LOAD_PROJECTS}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && data && visibleProjects.length === 0 ? (
-        <EmptyState
-          title={copy.emptyTitle}
-          body={copy.emptyBody}
-          action={
-            kind === "projects" || kind === "assets" ? (
-              <Button onClick={openAddProject}>{ADD_PROJECT_PLAIN}</Button>
-            ) : null
-          }
+      {data && visibleProjects.length === 0 ? (
+        <ProjectEmptyState
+          projects={data}
+          status={initialStatus}
+          onAddProject={openAddProject}
         />
       ) : null}
-      {isOnline && visibleProjects.length > 0 ? (
+      {visibleProjects.length > 0 ? (
         <div>
-          <ProjectTiles projects={visibleProjects} status={status} />
+          <ProjectTiles projects={visibleProjects} status={initialStatus} />
           <p className="mt-3 text-sm text-muted">{projectCountLabel(visibleProjects.length)}</p>
         </div>
       ) : null}
     </div>
   );
+}
+
+function ProjectEmptyState({
+  projects,
+  status,
+  onAddProject,
+}: {
+  projects: ProjectView[];
+  status: ExpiryStatus | "all";
+  onAddProject: () => void;
+}) {
+  const emptyCopy = emptyCopyFor(projects, status);
+  return (
+    <EmptyState
+      title={emptyCopy.title}
+      body={emptyCopy.body}
+      action={
+        emptyCopy.showAddProject ? (
+          <Button onClick={onAddProject}>{ADD_PROJECT_PLAIN}</Button>
+        ) : null
+      }
+    />
+  );
+}
+
+function emptyCopyFor(
+  projects: ProjectView[],
+  status: ExpiryStatus | "all",
+): { title: string; body: string; showAddProject: boolean } {
+  if (projects.length === 0 || status === "all") {
+    return EMPTY_PROJECTS_COPY;
+  }
+  return FILTER_EMPTY_COPY[status];
 }

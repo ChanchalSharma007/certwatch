@@ -33,15 +33,15 @@ export function ReportsScreen() {
     <div>
       <PageHeader title={NAV_REPORTS} subtitle={REPORTS_SUBTITLE} />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={COULD_NOT_LOAD_REPORTS}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && data ? (
+      {data ? (
         <div className="space-y-4">
           <MetricCards summary={data} />
           <div className="grid gap-4 lg:grid-cols-2">

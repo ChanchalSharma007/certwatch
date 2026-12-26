@@ -38,11 +38,10 @@ The browser calls `/certwatch-api/...`. Next.js forwards those requests to the F
 | --- | --- |
 | `/login` | Sign in |
 | `/` | Radar |
-| `/assets` | Project tiles, or one project's assets with `?project=` |
+| `/projects` | Projects, with All / Safe / Due soon / Overdue filters |
+| `/assets?project=` | One project's assets |
 | `/assets/[assetId]` | Asset detail |
-| `/projects` | Projects |
-| `/due-soon` | Projects due soon |
-| `/overdue` | Overdue projects |
+| `/assets`, `/due-soon`, `/overdue` | Redirect to Projects, keeping the matching status filter |
 | `/owners` | Owners |
 | `/reports` | Summary report |
 | `/reports/owners` | Assets by owner |

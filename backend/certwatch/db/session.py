@@ -4,7 +4,6 @@ from datetime import datetime
 from typing import Protocol
 
 import psycopg
-from psycopg.rows import dict_row
 
 from certwatch.errors import CertWatchError
 
@@ -111,7 +110,3 @@ class DatabaseSession:
             raise ForeignKeyConstraintError(str(error)) from error
         except psycopg.Error as error:
             raise DatabaseQueryError(str(error)) from error
-
-
-def open_psycopg_connection(connection_uri: str) -> psycopg.Connection:
-    return psycopg.connect(connection_uri, row_factory=dict_row)

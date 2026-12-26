@@ -21,6 +21,7 @@ from certwatch.repositories.asset_sql import (
     INSERT_ASSET,
     SELECT_ASSET_BY_ID,
     SELECT_ASSETS,
+    SELECT_ASSETS_FOR_PROJECT,
     UPDATE_ASSET,
     UPDATE_ASSET_EXPIRY,
     UPDATE_ASSET_OWNER,
@@ -50,6 +51,14 @@ class PostgresAssetRepository:
             return self._fetch_assets()
         except DatabaseQueryError as error:
             raise AssetRepositoryError("Could not list assets.") from error
+
+    def list_for_project(self, project_id: int) -> list[Asset]:
+        try:
+            return self._fetch_assets_for_project(project_id)
+        except DatabaseQueryError as error:
+            raise AssetRepositoryError(
+                f"Could not list assets for project #{project_id}."
+            ) from error
 
     def get_by_id(self, asset_id: int) -> Asset:
         try:
@@ -104,6 +113,11 @@ class PostgresAssetRepository:
     def _fetch_assets(self) -> list[Asset]:
         with open_connection(self._settings) as session:
             rows = session.fetch_all(SELECT_ASSETS)
+        return [asset_from_row(row) for row in rows]
+
+    def _fetch_assets_for_project(self, project_id: int) -> list[Asset]:
+        with open_connection(self._settings) as session:
+            rows = session.fetch_all(SELECT_ASSETS_FOR_PROJECT, (project_id,))
         return [asset_from_row(row) for row in rows]
 
     def _fetch_asset(self, asset_id: int) -> Asset:

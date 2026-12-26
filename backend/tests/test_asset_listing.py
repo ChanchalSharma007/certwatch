@@ -21,6 +21,7 @@ from tests.asset_fakes import (
     service_with_owner,
 )
 from tests.owner_fakes import InMemoryOwnerLookup
+from tests.project_fakes import InMemoryProjectRepository
 
 MISSING_ASSET_ID = 9
 FIRST_OWNER_ID = 1
@@ -110,7 +111,22 @@ def test_list_assets_orders_by_name_then_id() -> None:
     ]
 
 
-def test_list_assets_looks_up_each_owner() -> None:
+def test_list_assets_for_project_returns_only_that_project() -> None:
+    owners = InMemoryOwnerLookup()
+    owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
+    projects = InMemoryProjectRepository()
+    projects.add("Edge Gateway", FIRST_OWNER_ID)
+    projects.add("Backup", FIRST_OWNER_ID)
+    service = asset_service(InMemoryAssetRepository(), owners, projects=projects)
+    service.add_asset(valid_new_asset(project_id=1, name="Edge cert"))
+    service.add_asset(valid_new_asset(project_id=2, name="Backup cert"))
+
+    assets = service.list_assets_for_project(1)
+
+    assert [asset.name for asset in assets] == ["Edge cert"]
+
+
+def test_list_assets_includes_each_owner_name() -> None:
     owners = InMemoryOwnerLookup()
     owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
     owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))

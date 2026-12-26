@@ -16,9 +16,18 @@ import { clearStoredLogin, dropExpiredLogin, readLiveToken } from "@/lib/auth-st
 
 const JSON_CONTENT_TYPE = "application/json";
 const PUBLIC_PATHS = new Set([HEALTH_PATH, AUTH_LOGIN_PATH]);
+const pendingGets = new Map<string, Promise<unknown>>();
 
 export async function apiGet<T>(path: string): Promise<T> {
-  return sendJson<T>(path, { method: "GET" });
+  const pending = pendingGets.get(path);
+  if (pending !== undefined) {
+    return pending as Promise<T>;
+  }
+  const request = sendJson<T>(path, { method: "GET" }).finally(() => {
+    pendingGets.delete(path);
+  });
+  pendingGets.set(path, request);
+  return request;
 }
 
 export async function apiPost<T>(path: string, body?: unknown): Promise<T> {

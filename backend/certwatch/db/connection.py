@@ -7,6 +7,11 @@ from urllib.parse import quote
 import psycopg
 
 from certwatch.config.settings import Settings
+from certwatch.db.connection_pool import (
+    pool_timeout_error,
+    pooled_connection,
+    release_connection,
+)
 from certwatch.db.connection_sql import (
     DATABASE_NAME_COLUMN,
     DATABASE_USER_COLUMN,
@@ -18,7 +23,6 @@ from certwatch.db.session import (
     DatabaseRow,
     DatabaseSession,
     MissingDatabaseRowError,
-    open_psycopg_connection,
 )
 from certwatch.errors import CertWatchError
 
@@ -39,25 +43,27 @@ def build_connection_uri(settings: Settings) -> str:
 
 @contextmanager
 def open_connection(settings: Settings) -> Iterator[DatabaseSession]:
-    connection = _connect(settings)
+    connection_uri = build_connection_uri(settings)
+    connection = _borrow_connection(settings, connection_uri)
     session = DatabaseSession(connection)
     try:
         yield session
     finally:
-        session.close()
+        try:
+            session.rollback()
+        finally:
+            release_connection(connection_uri, connection)
 
 
 @contextmanager
 def open_transaction(settings: Settings) -> Iterator[DatabaseSession]:
-    session = DatabaseSession(_connect(settings))
-    try:
-        yield session
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
-    finally:
-        session.close()
+    with open_connection(settings) as session:
+        try:
+            yield session
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
 
 
 def ping_database(settings: Settings) -> str:
@@ -72,10 +78,10 @@ def _ping_connected_database(settings: Settings) -> str:
         return _connected_as(session.require_one(PING_QUERY))
 
 
-def _connect(settings: Settings) -> psycopg.Connection:
+def _borrow_connection(settings: Settings, connection_uri: str) -> psycopg.Connection:
     try:
-        return open_psycopg_connection(build_connection_uri(settings))
-    except psycopg.Error as error:
+        return pooled_connection(connection_uri)
+    except (psycopg.Error, pool_timeout_error()) as error:
         raise DatabaseConnectionError(
             f"Could not connect to PostgreSQL database "
             f"'{settings.db_name}' on {settings.db_host}:{settings.db_port}. "

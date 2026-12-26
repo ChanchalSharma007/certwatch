@@ -11,6 +11,9 @@ class InMemoryOwnerLookup:
     def add(self, owner: Owner) -> None:
         self._owners[owner.id] = owner
 
+    def list_all(self) -> list[Owner]:
+        return sorted(self._owners.values(), key=_owner_list_order)
+
     def get_by_id(self, owner_id: int) -> Owner:
         owner = self._owners.get(owner_id)
         if owner is None:

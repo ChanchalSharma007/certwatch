@@ -1,5 +1,6 @@
-import { ProjectTilesScreen } from "@/components/screens/ProjectTilesScreen";
+import { redirect } from "next/navigation";
+import { projectsHref } from "@/lib/project-filters";
 
 export default function DueSoonPage() {
-  return <ProjectTilesScreen kind="dueSoon" />;
+  redirect(projectsHref("DUE_SOON"));
 }

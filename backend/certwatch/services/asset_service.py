@@ -26,6 +26,8 @@ class AssetStore(Protocol):
 
     def list_all(self) -> list[Asset]: ...
 
+    def list_for_project(self, project_id: int) -> list[Asset]: ...
+
     def get_by_id(self, asset_id: int) -> Asset: ...
 
     def update(self, asset_id: int, asset_update: AssetUpdate) -> Asset: ...
@@ -34,10 +36,14 @@ class AssetStore(Protocol):
 
 
 class OwnerLookup(Protocol):
+    def list_all(self) -> list[Owner]: ...
+
     def get_by_id(self, owner_id: int) -> Owner: ...
 
 
 class ProjectLookup(Protocol):
+    def list_all(self) -> list[Project]: ...
+
     def get_by_id(self, project_id: int) -> Project: ...
 
 
@@ -63,11 +69,10 @@ class AssetService:
         return self._assets.add(cleaned_asset)
 
     def list_assets(self) -> list[AssetView]:
-        names = _NameCache()
-        return [
-            self._asset_view(asset, names)
-            for asset in self._assets.list_all()
-        ]
+        return self._views_for(self._assets.list_all())
+
+    def list_assets_for_project(self, project_id: int) -> list[AssetView]:
+        return self._views_for(self._assets.list_for_project(project_id))
 
     def list_due_soon_assets(self) -> list[AssetView]:
         return self._list_active_assets_by_expiry(EXPIRY_STATUS_DUE_SOON)
@@ -97,8 +102,20 @@ class AssetService:
             if _is_active_with_expiry(asset, expiry_status)
         ]
 
+    def _views_for(self, assets: list[Asset]) -> list[AssetView]:
+        names = self._catalog_names()
+        return [self._asset_view(asset, names) for asset in assets]
+
     def _to_view(self, asset: Asset) -> AssetView:
         return self._asset_view(asset, _NameCache())
+
+    def _catalog_names(self) -> "_NameCache":
+        names = _NameCache()
+        names.owners = {owner.id: owner.name for owner in self._owners.list_all()}
+        names.projects = {
+            project.id: project.name for project in self._projects.list_all()
+        }
+        return names
 
     def _asset_view(self, asset: Asset, names: "_NameCache") -> AssetView:
         classification = self._expiry.classify(asset.expiry_date)

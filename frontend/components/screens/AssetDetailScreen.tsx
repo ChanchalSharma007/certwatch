@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
 import { expiryTimingText } from "@/lib/timing";
-import { BACK_TO_ASSETS } from "@/components/assets/asset-messages";
+import { BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
 import {
   ASSET_DETAIL,
   ASSET_NOT_FOUND,
@@ -40,7 +40,8 @@ import {
   ASSET_NOT_FOUND_PREFIX,
   COULD_NOT_LOAD_ASSET,
 } from "@/components/screens/load-messages";
-import { NAV_ASSETS } from "@/components/shell/shell-messages";
+import { NAV_PROJECTS } from "@/components/shell/shell-messages";
+import { PROJECTS_HREF } from "@/lib/project-filters";
 
 export function AssetDetailScreen({ assetId }: { assetId: number }) {
   const searchParams = useSearchParams();
@@ -54,14 +55,11 @@ export function AssetDetailScreen({ assetId }: { assetId: number }) {
     await retryAfterHealth(refreshHealth, reload);
   }
 
-  if (isChecking) {
-    return <LoadingState />;
-  }
-  if (!isOnline) {
-    return <OfflineBanner onRetry={() => void retry()} />;
-  }
   if (isLoading) {
     return <LoadingState />;
+  }
+  if (!isChecking && !isOnline && data === null) {
+    return <OfflineBanner onRetry={() => void retry()} />;
   }
   if (notFound) {
     return <AssetMissing error={error} />;
@@ -82,7 +80,7 @@ function AssetMissing({ error }: { error: string }) {
   return (
     <div>
       <p className="mb-2 text-sm text-brand">
-        <Link href="/assets">{NAV_ASSETS}</Link> / {ASSET_DETAIL}
+        <Link href={PROJECTS_HREF}>{NAV_PROJECTS}</Link> / {ASSET_DETAIL}
       </p>
       <h1 className={`mb-4 ${PAGE_TITLE_CLASS}`}>{ASSET_DETAIL}</h1>
       <Banner
@@ -90,8 +88,8 @@ function AssetMissing({ error }: { error: string }) {
         title={ASSET_NOT_FOUND}
         body={error}
         action={
-          <Link href="/assets">
-            <Button variant="secondary">{BACK_TO_ASSETS}</Button>
+          <Link href={PROJECTS_HREF}>
+            <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
           </Link>
         }
       />
@@ -108,7 +106,7 @@ function DetailBody({
   origin?: string;
   onReload: () => Promise<void>;
 }) {
-  const { asset, renewals, owners } = data;
+  const { asset, renewals } = data;
   const { account } = useAuth();
   const canReassignOwner = isAdmin(signedInAccount(account));
   const [panel, setPanel] = useState<"edit" | "renew" | "reassign" | null>(null);
@@ -153,8 +151,6 @@ function DetailBody({
       {panel === "edit" ? (
         <EditAssetDrawer
           asset={asset}
-          owners={owners}
-          projects={data.projects}
           onClose={() => setPanel(null)}
           onSaved={async () => {
             setPanel(null);
@@ -175,7 +171,6 @@ function DetailBody({
       {panel === "reassign" && canReassignOwner ? (
         <ReassignDialog
           asset={asset}
-          owners={owners}
           onClose={() => setPanel(null)}
           onSaved={async () => {
             setPanel(null);

@@ -26,10 +26,14 @@ class AssetLister(Protocol):
 
 
 class OwnerLookup(Protocol):
+    def list_all(self) -> list[Owner]: ...
+
     def get_by_id(self, owner_id: int) -> Owner: ...
 
 
 class ProjectLookup(Protocol):
+    def list_all(self) -> list[Project]: ...
+
     def get_by_id(self, project_id: int) -> Project: ...
 
 
@@ -83,8 +87,10 @@ class ReportService:
         return self._classified_assets()
 
     def _classified_assets(self) -> list[AssetView]:
-        owner_names: dict[int, str] = {}
-        project_names: dict[int, str] = {}
+        owner_names = {owner.id: owner.name for owner in self._owners.list_all()}
+        project_names = {
+            project.id: project.name for project in self._projects.list_all()
+        }
         return [
             self._classified_asset(asset, owner_names, project_names)
             for asset in self._assets.list_all()

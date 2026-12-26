@@ -100,18 +100,18 @@ export function EnvironmentReportScreen({
         ))}
       </div>
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={COULD_NOT_LOAD_REPORTS}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && !isLoading && !error && assets.length === 0 ? (
+      {!isLoading && !error && assets.length === 0 ? (
         <EmptyState title={NO_ASSETS_TITLE} body={NO_ASSETS_LIST} />
       ) : null}
-      {isOnline && !error && assets.length > 0 ? (
+      {!error && assets.length > 0 ? (
         <div className="glass-card p-4">
           <AssetTable assets={assets} />
           <p className="mt-3 text-sm text-muted">{assetCountLabel(assets.length)}</p>

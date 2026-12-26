@@ -9,8 +9,9 @@ import {
   ASSET_DETAIL,
   ASSET_NOT_FOUND,
 } from "@/components/screens/asset-detail-messages";
-import { BACK_TO_ASSETS } from "@/components/assets/asset-messages";
-import { NAV_ASSETS } from "@/components/shell/shell-messages";
+import { BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
+import { NAV_PROJECTS } from "@/components/shell/shell-messages";
+import { PROJECTS_HREF } from "@/lib/project-filters";
 import { ASSET_NOT_FOUND_PREFIX } from "@/components/screens/load-messages";
 import { isMissingIdError } from "@/lib/missing-id";
 import { parsePositiveId } from "@/lib/parse-id";
@@ -51,7 +52,7 @@ function MissingAssetPage({ assetId }: { assetId: string }) {
   return (
     <div>
       <p className="mb-2 text-sm text-brand">
-        <Link href="/assets">{NAV_ASSETS}</Link> / {ASSET_DETAIL}
+        <Link href={PROJECTS_HREF}>{NAV_PROJECTS}</Link> / {ASSET_DETAIL}
       </p>
       <h1 className={`mb-4 ${PAGE_TITLE_CLASS}`}>{ASSET_DETAIL}</h1>
       <Banner
@@ -59,8 +60,8 @@ function MissingAssetPage({ assetId }: { assetId: string }) {
         title={ASSET_NOT_FOUND}
         body={`${ASSET_NOT_FOUND_PREFIX} ${assetId}`}
         action={
-          <Link href="/assets">
-            <Button variant="secondary">{BACK_TO_ASSETS}</Button>
+          <Link href={PROJECTS_HREF}>
+            <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
           </Link>
         }
       />

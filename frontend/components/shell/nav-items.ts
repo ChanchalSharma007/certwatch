@@ -1,31 +1,21 @@
 import {
-  NAV_ASSETS,
-  NAV_RADAR,
-  NAV_DUE_SOON,
-  NAV_OVERDUE,
   NAV_OWNERS,
   NAV_PROJECTS,
+  NAV_RADAR,
   NAV_REPORTS,
 } from "@/components/shell/shell-messages";
+import { PROJECTS_HREF } from "@/lib/project-filters";
 
 export type NavItem = {
   href: string;
   label: string;
 };
 
+export { isActivePath } from "@/lib/active-path";
+
 export const PILL_NAV_ITEMS: NavItem[] = [
   { href: "/", label: NAV_RADAR },
-  { href: "/assets", label: NAV_ASSETS },
-  { href: "/projects", label: NAV_PROJECTS },
-  { href: "/due-soon", label: NAV_DUE_SOON },
-  { href: "/overdue", label: NAV_OVERDUE },
+  { href: PROJECTS_HREF, label: NAV_PROJECTS },
   { href: "/owners", label: NAV_OWNERS },
   { href: "/reports", label: NAV_REPORTS },
 ];
-
-export function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/") {
-    return pathname === "/";
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
-}

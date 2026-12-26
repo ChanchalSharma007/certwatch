@@ -1,9 +1,9 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AssetListScreen } from "@/components/screens/AssetListScreen";
-import { ProjectTilesScreen } from "@/components/screens/ProjectTilesScreen";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { parseExpiryStatus } from "@/lib/asset-filters";
-import { readProjectFilter } from "@/lib/project-filters";
+import { projectsHref, readProjectFilter } from "@/lib/project-filters";
 
 export default function AssetsPage({
   searchParams,
@@ -37,5 +37,5 @@ async function AssetsWithQuery({
     );
   }
 
-  return <ProjectTilesScreen kind="assets" initialStatus={expiryStatus} />;
+  redirect(projectsHref(expiryStatus));
 }

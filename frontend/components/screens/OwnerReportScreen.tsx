@@ -115,18 +115,18 @@ export function OwnerReportScreen() {
       </p>
       <PageHeader title={OWNER_REPORT} subtitle={OWNER_REPORT_SUBTITLE} />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isChecking || (isOnline && isLoading) ? <LoadingState /> : null}
-      {isOnline && error ? (
+      {isLoading ? <LoadingState /> : null}
+      {error && (isOnline || isChecking) ? (
         <LoadErrorBanner
           title={error.startsWith(OWNER_NOT_FOUND_PREFIX) ? OWNER_NOT_FOUND : COULD_NOT_LOAD_REPORTS}
           error={error}
           onRetry={() => void retry()}
         />
       ) : null}
-      {isOnline && !isLoading && !error && owners.length === 0 ? (
+      {!isLoading && !error && owners.length === 0 ? (
         <EmptyState title={NO_OWNERS_TITLE} body={OWNER_REPORT_EMPTY} />
       ) : null}
-      {isOnline && !error && selectedOwner.kind === "owner" ? (
+      {!error && selectedOwner.kind === "owner" ? (
         <div className="space-y-4">
           {canPickOwner ? (
             <label className="block max-w-md text-sm font-medium">

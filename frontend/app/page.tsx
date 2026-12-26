@@ -1,7 +1,5 @@
-export default function Home() {
-  return (
-    <main>
-      <h1>CertWatch</h1>
-    </main>
-  );
+import { DashboardScreen } from "@/components/screens/DashboardScreen";
+
+export default function DashboardPage() {
+  return <DashboardScreen />;
 }

@@ -62,20 +62,21 @@ class ProjectService:
         return self._projects.list_all()
 
     def list_projects(self, account: Account) -> list[ProjectView]:
+        assets = self._assets.list_assets()
         return [
-            self._project_view(project)
+            self._project_view(project, assets)
             for project in self._visible_projects(account)
         ]
 
     def get_project(self, account: Account, project_id: int) -> ProjectView:
         project = self._projects.get_by_id(project_id)
         self._require_visible(account, project)
-        return self._project_view(project)
+        return self._project_view(project, self._assets.list_assets())
 
     def list_project_assets(
         self, account: Account, project_id: int
     ) -> list[AssetView]:
-        self.get_project(account, project_id)
+        self.require_visible_project(account, project_id)
         return [
             asset
             for asset in self._assets.list_assets()
@@ -115,21 +116,21 @@ class ProjectService:
             return
         raise AccessDeniedError()
 
-    def _project_view(self, project: Project) -> ProjectView:
-        assets = [
-            asset
-            for asset in self._assets.list_assets()
-            if asset.project_id == project.id
+    def _project_view(
+        self, project: Project, assets: list[AssetView]
+    ) -> ProjectView:
+        project_assets = [
+            asset for asset in assets if asset.project_id == project.id
         ]
-        overdue_count = _asset_status_count(assets, EXPIRY_STATUS_OVERDUE)
-        due_soon_count = _asset_status_count(assets, EXPIRY_STATUS_DUE_SOON)
-        ok_count = _asset_status_count(assets, EXPIRY_STATUS_OK)
+        overdue_count = _asset_status_count(project_assets, EXPIRY_STATUS_OVERDUE)
+        due_soon_count = _asset_status_count(project_assets, EXPIRY_STATUS_DUE_SOON)
+        ok_count = _asset_status_count(project_assets, EXPIRY_STATUS_OK)
         return ProjectView(
             id=project.id,
             name=project.name,
             owner_id=project.owner_id,
             owner_name=self._owners.get_by_id(project.owner_id).name,
-            asset_count=len(assets),
+            asset_count=len(project_assets),
             overdue_count=overdue_count,
             due_soon_count=due_soon_count,
             ok_count=ok_count,

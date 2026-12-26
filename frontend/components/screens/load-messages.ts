@@ -1,0 +1,12 @@
+export const API_OFFLINE = "API offline";
+export const CHECK_CONNECTION = "Check your connection and try again.";
+export const API_OFFLINE_BODY = CHECK_CONNECTION;
+export const COULD_NOT_LOAD_DASHBOARD = "Could not load dashboard";
+export const COULD_NOT_LOAD_ASSETS = "Could not load assets";
+export const COULD_NOT_LOAD_PROJECTS = "Could not load projects";
+export const COULD_NOT_LOAD_OWNERS = "Could not load owners";
+export const COULD_NOT_LOAD_REPORTS = "Could not load reports";
+export const COULD_NOT_LOAD_ASSET = "Could not load asset";
+export const ASSET_NOT_FOUND_PREFIX = "Asset not found:";
+export const PROJECT_NOT_FOUND_PREFIX = "Project not found:";
+export const OWNER_NOT_FOUND_PREFIX = "Owner not found:";

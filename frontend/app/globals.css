@@ -1,1 +1,97 @@
 @import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #f2f1f8;
+  --color-surface: rgb(255 255 255 / 0.6);
+  --color-ink: #25263f;
+  --color-muted: #5c5e7a;
+  --color-line: rgb(255 255 255 / 0.92);
+  --color-brand: #25263f;
+  --color-brand-hover: #1b1c30;
+  --color-teal: #ddd9f7;
+  --color-danger: #a8385a;
+  --color-danger-soft: #f8d5de;
+  --color-amber: #8c5220;
+  --color-amber-soft: #fbe3da;
+  --color-ok: #2f6b55;
+  --color-ok-soft: #cdebdd;
+  --color-prod: #25263f;
+  --color-qa: #5c5e7a;
+  --color-qa-soft: #ddd9f7;
+  --color-dev: #5c5e7a;
+  --color-dev-soft: #eceaf4;
+  --color-disabled: #c5c6d4;
+  --color-expired-fill: #e58ba0;
+  --color-due-fill: #f0b48a;
+  --color-safe-fill: #9ccbb4;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 32px;
+  --shadow-glass: 0 24px 80px rgb(37 38 63 / 0.1);
+}
+
+html,
+body {
+  min-height: 100%;
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 16% 18%, #cdebdd 0%, transparent 42%),
+    radial-gradient(circle at 82% 12%, #ddd9f7 0%, transparent 40%),
+    radial-gradient(circle at 58% 82%, #fbe3da 0%, transparent 38%);
+  background-attachment: fixed;
+}
+
+.glass-card {
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(24px);
+}
+
+:focus-visible,
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #25263f;
+  outline-offset: 3px;
+}
+
+@keyframes orbit-bubble-float {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(3px, -4px);
+  }
+  50% {
+    transform: translate(-2px, -2px);
+  }
+  75% {
+    transform: translate(-3px, 3px);
+  }
+}
+
+.orbit-bubble-float {
+  animation-name: orbit-bubble-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.orbit-bubble-slot:hover .orbit-bubble-float,
+.orbit-bubble-slot:focus-within .orbit-bubble-float {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-bubble-float {
+    animation: none;
+  }
+}

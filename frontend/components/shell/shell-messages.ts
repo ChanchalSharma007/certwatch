@@ -1,0 +1,13 @@
+export const APP_NAME = "CertWatch";
+export const NAV_RADAR = "Radar";
+export const NAV_ASSETS = "Assets";
+export const NAV_PROJECTS = "Projects";
+export const NAV_DUE_SOON = "Due soon";
+export const NAV_OVERDUE = "Overdue";
+export const NAV_OWNERS = "Owners";
+export const NAV_REPORTS = "Reports";
+export const SIGN_OUT = "Sign out";
+export const ACCOUNT_MENU = "Account menu";
+export const CHECKING_SESSION = "Checking your session...";
+export const PRIMARY_NAV_LABEL = "Primary";
+export const SHELL_MAX_WIDTH_CLASS = "max-w-[1280px]";

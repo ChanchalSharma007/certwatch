@@ -1,0 +1,76 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { AuthProvider, useAuth } from "@/components/shell/AuthProvider";
+import { FloatingNav } from "@/components/shell/FloatingNav";
+import { HealthProvider } from "@/components/shell/HealthProvider";
+import { OverlayHost } from "@/components/shell/OverlayHost";
+import { OverlayProvider } from "@/components/shell/OverlayProvider";
+import { ToastProvider } from "@/components/shell/ToastProvider";
+import { TopBar } from "@/components/shell/TopBar";
+import { LOGIN_PATH } from "@/lib/auth-keys";
+import { CHECKING_SESSION, SHELL_MAX_WIDTH_CLASS } from "@/components/shell/shell-messages";
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <HealthProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <OverlayProvider>
+            <ShellFrame>{children}</ShellFrame>
+          </OverlayProvider>
+        </ToastProvider>
+      </AuthProvider>
+    </HealthProvider>
+  );
+}
+
+function ShellFrame({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { isReady, isSignedIn } = useAuth();
+  const [refreshKey, setRefreshKey] = useState(0);
+  const isLoginPath = pathname === LOGIN_PATH;
+
+  useEffect(() => {
+    if (!isReady) {
+      return;
+    }
+    if (!isSignedIn && !isLoginPath) {
+      router.replace(LOGIN_PATH);
+      return;
+    }
+    if (isSignedIn && isLoginPath) {
+      router.replace("/");
+    }
+  }, [isLoginPath, isReady, isSignedIn, router]);
+
+  if (!isReady || (!isSignedIn && !isLoginPath) || (isSignedIn && isLoginPath)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center px-4">
+        <p className="text-sm text-muted">{CHECKING_SESSION}</p>
+      </div>
+    );
+  }
+
+  if (isLoginPath) {
+    return children;
+  }
+
+  return (
+    <>
+      <div className="flex min-h-screen flex-col">
+        <TopBar />
+        <main
+          className={`mx-auto flex w-full ${SHELL_MAX_WIDTH_CLASS} flex-1 flex-col px-4 pb-28 pt-2 md:px-8`}
+          key={refreshKey}
+        >
+          {children}
+        </main>
+        <FloatingNav />
+      </div>
+      <OverlayHost onChanged={() => setRefreshKey((value) => value + 1)} />
+    </>
+  );
+}

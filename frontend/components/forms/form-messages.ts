@@ -1,0 +1,44 @@
+export const ADD_ASSET_PLAIN = "Add asset";
+export const ADD_PROJECT_PLAIN = "Add project";
+export const ADD_OWNER_PLAIN = "Add owner";
+export const SAVE_ASSET = "Save asset";
+export const SAVE_PROJECT = "Save project";
+export const SAVE_OWNER = "Save owner";
+export const ADD_ASSET_TITLE = "Add asset";
+export const EDIT_ASSET_TITLE = "Edit asset";
+export const ASSET_FORM_SUBTITLE = "Track expiry metadata only.";
+export const ADD_PROJECT_TITLE = "Add project";
+export const ADD_PROJECT_SUBTITLE = "Group the keys and certificates a manager watches.";
+export const ADD_OWNER_TITLE = "Add owner";
+export const ADD_OWNER_SUBTITLE = "Create an operational contact who can sign in.";
+export const PASSWORD_HELPER = "At least 8 characters. The owner uses this to sign in.";
+export const NOTES_HELPER = "Operational notes only. Never paste a secret value.";
+export const NO_OWNERS_AVAILABLE = "No owners available";
+export const NO_PROJECTS_AVAILABLE = "No projects available";
+export const NEED_OWNER_FIRST = "Add an owner before adding a project.";
+export const NEED_PROJECT_FIRST = "Add a project before adding an asset.";
+
+export const FIELD_NAME = "Name";
+export const FIELD_TYPE = "Type";
+export const FIELD_ENVIRONMENT = "Environment";
+export const FIELD_EXPIRY = "Expiry date";
+export const FIELD_OWNER = "Owner";
+export const FIELD_PROJECT = "Project";
+export const FIELD_SERVICE = "Service name";
+export const FIELD_NOTES = "Notes (optional)";
+export const FIELD_EMAIL = "Email";
+export const FIELD_PASSWORD = "Password";
+
+export const PLACEHOLDER_ASSET_NAME = "e.g. api.company.com TLS";
+export const PLACEHOLDER_SERVICE = "e.g. edge-gateway";
+export const PLACEHOLDER_NOTES = "Add operational context";
+export const PLACEHOLDER_OWNER_NAME = "e.g. Alice Platform";
+export const PLACEHOLDER_OWNER_EMAIL = "name@example.com";
+export const PLACEHOLDER_PROJECT_NAME = "e.g. Checkout";
+export const PLACEHOLDER_PASSWORD = "Enter a password";
+
+export const ASSET_SAVED = "Asset saved";
+export const PROJECT_SAVED = "Project saved";
+export const OWNER_SAVED = "Owner saved";
+export const DEFAULT_ASSET_TYPE = "certificate" as const;
+export const DEFAULT_ENVIRONMENT = "prod" as const;

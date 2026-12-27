@@ -9,16 +9,7 @@ from certwatch.domain.asset_values import (
 )
 from certwatch.domain.report import GroupCount
 from tests.asset_builders import valid_new_asset
-from tests.asset_fakes import DEFAULT_OWNER_ID, DEFAULT_OWNER_NAME
-from tests.report_fakes import (
-    BOB_OWNER_ID,
-    BOB_OWNER_NAME,
-    CARA_OWNER_ID,
-    CARA_OWNER_NAME,
-    ReportHarness,
-    harness_with_default_owner,
-    harness_with_named_owners,
-)
+from tests.report_fakes import ReportHarness, harness_with_default_owner
 
 OVERDUE_EXPIRY_DATE = "2026-12-21"
 DUE_SOON_EXPIRY_DATE = "2027-01-07"
@@ -72,14 +63,6 @@ def test_summary_environment_counts_are_empty_when_no_assets_exist() -> None:
     summary = harness.reports.build_summary()
 
     assert summary.counts_by_environment == ()
-
-
-def test_summary_owner_counts_are_empty_when_no_assets_exist() -> None:
-    harness = harness_with_default_owner()
-
-    summary = harness.reports.build_summary()
-
-    assert summary.counts_by_owner == ()
 
 
 def test_summary_total_counts_every_saved_asset() -> None:
@@ -146,46 +129,6 @@ def test_summary_omits_environments_with_no_assets() -> None:
     )
 
 
-def test_summary_counts_assets_by_owner_name() -> None:
-    harness = _harness_with_mixed_owners()
-
-    summary = harness.reports.build_summary()
-
-    assert summary.counts_by_owner == (
-        GroupCount(label=DEFAULT_OWNER_NAME, count=TWO_ASSETS),
-        GroupCount(label=BOB_OWNER_NAME, count=ONE_ASSET),
-        GroupCount(label=CARA_OWNER_NAME, count=ONE_ASSET),
-    )
-
-
-def test_summary_omits_owners_with_no_assets() -> None:
-    harness = harness_with_named_owners()
-    harness.assets.add_asset(valid_new_asset(owner_id=DEFAULT_OWNER_ID))
-
-    summary = harness.reports.build_summary()
-
-    assert summary.counts_by_owner == (
-        GroupCount(label=DEFAULT_OWNER_NAME, count=ONE_ASSET),
-    )
-
-
-def test_summary_orders_owner_counts_by_owner_name() -> None:
-    harness = harness_with_named_owners()
-    harness.assets.add_asset(
-        valid_new_asset(name=OK_ASSET_NAME, owner_id=CARA_OWNER_ID)
-    )
-    harness.assets.add_asset(
-        valid_new_asset(name=OVERDUE_ASSET_NAME, owner_id=BOB_OWNER_ID)
-    )
-
-    summary = harness.reports.build_summary()
-
-    assert [group.label for group in summary.counts_by_owner] == [
-        BOB_OWNER_NAME,
-        CARA_OWNER_NAME,
-    ]
-
-
 def _harness_with_mixed_expiry_assets() -> ReportHarness:
     harness = harness_with_default_owner()
     harness.assets.add_asset(
@@ -221,22 +164,5 @@ def _harness_with_mixed_environments() -> ReportHarness:
         valid_new_asset(
             name=OVERDUE_ASSET_NAME, environment=ENVIRONMENT_PROD
         )
-    )
-    return harness
-
-
-def _harness_with_mixed_owners() -> ReportHarness:
-    harness = harness_with_named_owners()
-    harness.assets.add_asset(
-        valid_new_asset(name=OK_ASSET_NAME, owner_id=DEFAULT_OWNER_ID)
-    )
-    harness.assets.add_asset(
-        valid_new_asset(name=DUE_SOON_ASSET_NAME, owner_id=DEFAULT_OWNER_ID)
-    )
-    harness.assets.add_asset(
-        valid_new_asset(name=OVERDUE_ASSET_NAME, owner_id=BOB_OWNER_ID)
-    )
-    harness.assets.add_asset(
-        valid_new_asset(name=DEV_ASSET_NAME, owner_id=CARA_OWNER_ID)
     )
     return harness

@@ -21,8 +21,6 @@ from certwatch.repositories.project_reassignment_writer import (
 from certwatch.repositories.project_repository import PostgresProjectRepository
 from certwatch.services import (
     AssetService,
-    DemoSeedDependencies,
-    DemoSeedService,
     ExpiryClassifier,
     OwnerService,
     RenewalService,
@@ -46,7 +44,6 @@ class AppServices:
     assets: AssetService
     renewals: RenewalService
     reports: ReportService
-    demo_seed: DemoSeedService
     auth: AuthService
     projects: ProjectService
     project_reassignment: ProjectReassignmentService
@@ -104,16 +101,6 @@ def build_services() -> AppServices:
         assets=assets,
         renewals=renewals,
         reports=reports,
-        demo_seed=DemoSeedService(
-            DemoSeedDependencies(
-                owners=owners,
-                assets=assets,
-                projects=projects,
-                auth=auth,
-                renewals=renewals,
-                clock=clock,
-            )
-        ),
         auth=auth,
         projects=projects,
         project_reassignment=project_reassignment,

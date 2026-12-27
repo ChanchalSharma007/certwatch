@@ -62,9 +62,6 @@ class ProjectService:
             raise DuplicateProjectNameError(cleaned_name)
         return self._projects.add(cleaned_name, owner_id)
 
-    def list_projects_for_console(self) -> list[Project]:
-        return self._projects.list_all()
-
     def list_projects(self, account: Account) -> list[ProjectView]:
         assets = self._assets.list_assets()
         owner_names = self._owner_names()

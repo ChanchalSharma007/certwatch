@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from certwatch.api.api_messages import (
     ASSETS_PATH,
+    PROJECT_ASSETS_PATH,
     PROJECT_OWNER_PATH,
     PROJECTS_PATH,
 )
@@ -52,7 +53,7 @@ def test_reassign_project_moves_asset_ownership() -> None:
     )
     bob = TestClient(client.app)
     login(bob, SECOND_OWNER_EMAIL, TEST_OWNER_PASSWORD)
-    response = bob.get(ASSETS_PATH)
+    response = bob.get(PROJECT_ASSETS_PATH.format(project_id=FIRST_PROJECT_ID))
 
     assert response.json()[0]["owner_id"] == SECOND_OWNER_ID
 

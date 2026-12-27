@@ -6,11 +6,11 @@ from http import HTTPStatus
 from fastapi.testclient import TestClient
 
 from certwatch.api.api_messages import (
-    ASSETS_PATH,
     AUTH_LOGIN_PATH,
     AUTH_LOGOUT_PATH,
     AUTH_ME_PATH,
     HEALTH_PATH,
+    PROJECTS_PATH,
 )
 from certwatch.api.app import create_app
 from certwatch.domain.auth_errors import (
@@ -63,10 +63,10 @@ def test_me_returns_the_signed_in_account() -> None:
     assert response.json()["email"] == TEST_ADMIN_EMAIL
 
 
-def test_assets_require_a_login_token() -> None:
+def test_projects_require_a_login_token() -> None:
     client = TestClient(create_app(app_services()))
 
-    response = client.get(ASSETS_PATH)
+    response = client.get(PROJECTS_PATH)
 
     assert response.status_code == HTTPStatus.UNAUTHORIZED
     assert response.json()["detail"] == LOGIN_REQUIRED

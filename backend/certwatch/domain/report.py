@@ -16,4 +16,3 @@ class AssetSummary:
     due_soon_count: int
     ok_count: int
     counts_by_environment: tuple[GroupCount, ...]
-    counts_by_owner: tuple[GroupCount, ...]

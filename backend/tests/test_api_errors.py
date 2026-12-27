@@ -12,7 +12,6 @@ from certwatch.api.app import create_app
 from certwatch.config.settings import MissingSettingsError
 from certwatch.db.connection import DatabaseConnectionError
 from certwatch.domain.asset_errors import AssetNotFoundError, AssetValidationError
-from certwatch.domain.demo_seed_errors import DemoSeedError
 from certwatch.domain.owner_errors import (
     DuplicateOwnerEmailError,
     OwnerNotFoundError,
@@ -31,7 +30,6 @@ MISSING_ASSET_ID = 4
 DUPLICATE_OWNER_EMAIL = "alice@example.com"
 DATABASE_UNAVAILABLE = "Could not connect to PostgreSQL."
 MISSING_SETTINGS = "Missing required environment variables: DB_HOST."
-DEMO_SEED_FAILURE = "Demo owner email is missing: alice@example.com"
 UNEXPECTED_FAILURE = "Could not list assets."
 HTTP_BAD_REQUEST = HTTPStatus.BAD_REQUEST
 HTTP_NOT_FOUND = HTTPStatus.NOT_FOUND
@@ -102,14 +100,6 @@ def test_missing_settings_returns_internal_error() -> None:
     response = _response_for(error)
 
     _assert_error_response(response, HTTP_INTERNAL_ERROR, MISSING_SETTINGS)
-
-
-def test_demo_seed_error_returns_internal_error() -> None:
-    error = DemoSeedError(DEMO_SEED_FAILURE)
-
-    response = _response_for(error)
-
-    _assert_error_response(response, HTTP_INTERNAL_ERROR, DEMO_SEED_FAILURE)
 
 
 def test_unlisted_certwatch_error_returns_internal_error() -> None:

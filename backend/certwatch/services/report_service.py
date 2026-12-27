@@ -1,4 +1,4 @@
-"""Asset summary counts and classified report lists."""
+"""Asset summary counts and classified environment lists."""
 
 from typing import Protocol
 
@@ -14,11 +14,7 @@ from certwatch.domain.report import AssetSummary
 from certwatch.services.asset_validation import require_environment
 from certwatch.services.asset_view import classified_asset_view
 from certwatch.services.expiry_classifier import ExpiryClassifier
-from certwatch.services.report_counts import (
-    environment_counts,
-    owner_counts,
-    status_count,
-)
+from certwatch.services.report_counts import environment_counts, status_count
 
 
 class AssetLister(Protocol):
@@ -64,16 +60,7 @@ class ReportService:
             ),
             ok_count=status_count(classified_assets, EXPIRY_STATUS_OK),
             counts_by_environment=environment_counts(classified_assets),
-            counts_by_owner=owner_counts(classified_assets),
         )
-
-    def list_assets_for_owner(self, owner_id: int) -> list[AssetView]:
-        self._owners.get_by_id(owner_id)
-        return [
-            asset
-            for asset in self._classified_assets()
-            if asset.owner_id == owner_id
-        ]
 
     def list_assets_for_environment(self, environment: str) -> list[AssetView]:
         cleaned_environment = require_environment(environment)
@@ -82,9 +69,6 @@ class ReportService:
             for asset in self._classified_assets()
             if asset.environment == cleaned_environment
         ]
-
-    def classified_assets(self) -> list[AssetView]:
-        return self._classified_assets()
 
     def _classified_assets(self) -> list[AssetView]:
         owner_names = {owner.id: owner.name for owner in self._owners.list_all()}

@@ -1,4 +1,4 @@
-"""HTTP routes for asset add, list, view, and update."""
+"""HTTP routes for asset add, view, and update."""
 
 from http import HTTPStatus
 
@@ -29,17 +29,6 @@ def add_asset(
     services.projects.require_visible_project(account, new_asset.project_id)
     saved_asset = services.assets.add_asset(new_asset)
     return asset_view_json(services.inventory.get_asset(account, saved_asset.id))
-
-
-@asset_router.get(ASSETS_PATH)
-def list_assets(
-    account: Account = Depends(current_account),
-    services: AppServices = Depends(current_services),
-) -> list[dict[str, object]]:
-    return [
-        asset_view_json(asset)
-        for asset in services.inventory.list_assets(account)
-    ]
 
 
 @asset_router.get(ASSET_PATH)

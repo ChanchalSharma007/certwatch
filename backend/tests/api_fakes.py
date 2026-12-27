@@ -7,10 +7,6 @@ from certwatch.api.api_messages import AUTH_LOGIN_PATH, OWNERS_PATH, PROJECTS_PA
 from certwatch.service_wiring import AppServices
 from certwatch.services.asset_service import AssetService, AssetServiceDependencies
 from certwatch.services.auth_service import AuthService
-from certwatch.services.demo_seed_service import (
-    DemoSeedDependencies,
-    DemoSeedService,
-)
 from certwatch.services.inventory_access import InventoryAccess
 from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.owner_service import OwnerService
@@ -100,16 +96,6 @@ def app_services() -> AppServices:
         assets=assets,
         renewals=renewals,
         reports=reports,
-        demo_seed=DemoSeedService(
-            DemoSeedDependencies(
-                owners=owners,
-                assets=assets,
-                projects=projects,
-                auth=auth,
-                renewals=renewals,
-                clock=clock,
-            )
-        ),
         auth=auth,
         projects=projects,
         project_reassignment=project_reassignment,

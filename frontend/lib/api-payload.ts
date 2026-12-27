@@ -148,7 +148,6 @@ export function parseAssetSummary(payload: unknown): AssetSummary {
     due_soon_count: readNumber(body, "due_soon_count"),
     ok_count: readNumber(body, "ok_count"),
     counts_by_environment: parseGroupCounts(body.counts_by_environment),
-    counts_by_owner: parseGroupCounts(body.counts_by_owner),
   };
 }
 

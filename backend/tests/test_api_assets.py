@@ -75,24 +75,6 @@ def test_add_asset_returns_not_found_for_a_missing_owner() -> None:
     )
 
 
-def test_list_assets_returns_an_empty_list() -> None:
-    client = api_client()
-
-    response = client.get(ASSETS_PATH)
-
-    assert response.status_code == HTTPStatus.OK
-    assert response.json() == []
-
-
-def test_list_assets_includes_owner_name() -> None:
-    client = _client_with_owner()
-    client.post(ASSETS_PATH, json=asdict(valid_new_asset()))
-
-    response = client.get(ASSETS_PATH)
-
-    assert response.json()[0]["owner_name"] == DEFAULT_OWNER_NAME
-
-
 def test_view_asset_returns_the_classified_asset_view() -> None:
     client = _client_with_owner()
     client.post(ASSETS_PATH, json=asdict(valid_new_asset()))

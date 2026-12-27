@@ -3,7 +3,6 @@
 from certwatch.api.api_messages import TOKEN_TYPE_BEARER
 from certwatch.domain.account import Account, IssuedToken
 from certwatch.domain.asset import AssetView
-from certwatch.domain.demo_seed import DemoSeedResult
 from certwatch.domain.owner import Owner
 from certwatch.domain.project import Project, ProjectSummary, ProjectView
 from certwatch.domain.renewal import Renewal
@@ -72,18 +71,6 @@ def summary_json(summary: AssetSummary) -> dict[str, object]:
             group_count_json(group_count)
             for group_count in summary.counts_by_environment
         ],
-        "counts_by_owner": [
-            group_count_json(group_count)
-            for group_count in summary.counts_by_owner
-        ],
-    }
-
-
-def demo_seed_json(result: DemoSeedResult) -> dict[str, object]:
-    return {
-        "owner_count": result.owner_count,
-        "asset_count": result.asset_count,
-        "renewal_count": result.renewal_count,
     }
 
 

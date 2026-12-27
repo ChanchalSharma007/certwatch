@@ -19,7 +19,7 @@ Move constants or supporting text to a sibling file when they hide the main flow
 
 Examples:
 
-- `console/asset_actions.py` imports prompts from `console/asset_messages.py`
+- `api/asset_routes.py` imports paths from `api/api_messages.py`
 - `repositories/asset_repository.py` imports SQL from `repositories/asset_sql.py`
 - `config/settings.py` imports env keys from `config/settings_keys.py`
 

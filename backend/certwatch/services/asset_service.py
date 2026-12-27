@@ -9,11 +9,6 @@ from certwatch.domain.asset import (
     AssetView,
     NewAsset,
 )
-from certwatch.domain.asset_values import (
-    EXPIRY_STATUS_DUE_SOON,
-    EXPIRY_STATUS_OVERDUE,
-    LIFECYCLE_STATUS_ACTIVE,
-)
 from certwatch.domain.owner import Owner
 from certwatch.domain.project import Project
 from certwatch.services.asset_validation import as_asset_update, as_new_asset
@@ -72,12 +67,6 @@ class AssetService:
     def list_assets_for_project(self, project_id: int) -> list[AssetView]:
         return self._views_for(self._assets.list_for_project(project_id))
 
-    def list_due_soon_assets(self) -> list[AssetView]:
-        return self._list_active_assets_by_expiry(EXPIRY_STATUS_DUE_SOON)
-
-    def list_overdue_assets(self) -> list[AssetView]:
-        return self._list_active_assets_by_expiry(EXPIRY_STATUS_OVERDUE)
-
     def get_asset(self, asset_id: int) -> AssetView:
         return self._to_view(self._assets.get_by_id(asset_id))
 
@@ -87,13 +76,6 @@ class AssetService:
         self._require_owner(cleaned_update.owner_id)
         self._require_project(cleaned_update.project_id)
         return self._assets.update(asset_id, cleaned_update)
-
-    def _list_active_assets_by_expiry(self, expiry_status: str) -> list[AssetView]:
-        return [
-            asset
-            for asset in self.list_assets()
-            if _is_active_with_expiry(asset, expiry_status)
-        ]
 
     def _views_for(self, assets: list[Asset]) -> list[AssetView]:
         names = self._catalog_names()
@@ -150,9 +132,3 @@ class _NameCache:
         self.owners: dict[int, str] = {}
         self.projects: dict[int, str] = {}
 
-
-def _is_active_with_expiry(asset: AssetView, expiry_status: str) -> bool:
-    return (
-        asset.status == LIFECYCLE_STATUS_ACTIVE
-        and asset.expiry_status == expiry_status
-    )

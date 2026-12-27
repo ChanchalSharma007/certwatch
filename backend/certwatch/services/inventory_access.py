@@ -21,22 +21,6 @@ class InventoryAccess:
             if asset.project_id in visible_ids
         ]
 
-    def list_due_soon_assets(self, account: Account) -> list[AssetView]:
-        visible_ids = self._visible_project_ids(account)
-        return [
-            asset
-            for asset in self._assets.list_due_soon_assets()
-            if asset.project_id in visible_ids
-        ]
-
-    def list_overdue_assets(self, account: Account) -> list[AssetView]:
-        visible_ids = self._visible_project_ids(account)
-        return [
-            asset
-            for asset in self._assets.list_overdue_assets()
-            if asset.project_id in visible_ids
-        ]
-
     def get_asset(self, account: Account, asset_id: int) -> AssetView:
         asset = self._assets.get_asset(asset_id)
         self._projects.require_visible_project(account, asset.project_id)

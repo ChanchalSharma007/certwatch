@@ -123,7 +123,6 @@ export type AssetSummary = {
   due_soon_count: number;
   ok_count: number;
   counts_by_environment: GroupCount[];
-  counts_by_owner: GroupCount[];
 };
 
 export type HealthResponse = {

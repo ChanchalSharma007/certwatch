@@ -18,13 +18,6 @@ from tests.asset_fakes import (
 from tests.owner_fakes import InMemoryOwnerLookup
 from tests.project_fakes import projects_with_default
 
-BOB_OWNER_ID = 2
-CARA_OWNER_ID = 3
-BOB_OWNER_NAME = "Bob Security"
-CARA_OWNER_NAME = "Cara Payments"
-BOB_OWNER_EMAIL = "bob@example.com"
-CARA_OWNER_EMAIL = "cara@example.com"
-
 
 @dataclass(frozen=True)
 class ReportHarness:
@@ -35,14 +28,6 @@ class ReportHarness:
 def harness_with_default_owner(today: date = TEST_TODAY) -> ReportHarness:
     owners = InMemoryOwnerLookup()
     owners.add(_owner(DEFAULT_OWNER_ID, DEFAULT_OWNER_NAME, DEFAULT_OWNER_EMAIL))
-    return _harness(owners, today)
-
-
-def harness_with_named_owners(today: date = TEST_TODAY) -> ReportHarness:
-    owners = InMemoryOwnerLookup()
-    owners.add(_owner(DEFAULT_OWNER_ID, DEFAULT_OWNER_NAME, DEFAULT_OWNER_EMAIL))
-    owners.add(_owner(BOB_OWNER_ID, BOB_OWNER_NAME, BOB_OWNER_EMAIL))
-    owners.add(_owner(CARA_OWNER_ID, CARA_OWNER_NAME, CARA_OWNER_EMAIL))
     return _harness(owners, today)
 
 

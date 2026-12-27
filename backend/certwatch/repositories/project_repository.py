@@ -5,6 +5,7 @@ from certwatch.db.connection import open_connection
 from certwatch.db.session import (
     DatabaseQueryError,
     DatabaseRow,
+    DatabaseSession,
     MissingDatabaseRowError,
     UniqueConstraintError,
 )
@@ -23,6 +24,7 @@ from certwatch.repositories.project_sql import (
     SELECT_PROJECT_NAME_FOR_OWNER,
     SELECT_PROJECTS,
     SELECT_PROJECTS_FOR_OWNER,
+    UPDATE_PROJECT_OWNER,
 )
 
 
@@ -66,6 +68,18 @@ class PostgresProjectRepository:
                 f"Could not load project #{project_id}."
             ) from error
 
+    def update_owner(
+        self, session: DatabaseSession, project_id: int, owner_id: int
+    ) -> Project:
+        try:
+            return self._update_owner_row(session, project_id, owner_id)
+        except MissingDatabaseRowError as error:
+            raise ProjectNotFoundError(project_id) from error
+        except UniqueConstraintError as error:
+            raise DuplicateProjectNameError(
+                self.get_by_id(project_id).name
+            ) from error
+
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool:
         try:
             return self._name_is_registered(owner_id, name)
@@ -106,6 +120,13 @@ class PostgresProjectRepository:
             return self._fetch_project_row(project_id)
         except MissingDatabaseRowError as error:
             raise ProjectNotFoundError(project_id) from error
+
+    def _update_owner_row(
+        self, session: DatabaseSession, project_id: int, owner_id: int
+    ) -> Project:
+        return _project_from_row(
+            session.require_one(UPDATE_PROJECT_OWNER, (owner_id, project_id))
+        )
 
     def _fetch_project_row(self, project_id: int) -> Project:
         with open_connection(self._settings) as session:

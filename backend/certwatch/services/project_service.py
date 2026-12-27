@@ -1,4 +1,4 @@
-"""Project registration, listing, and action summary."""
+"""Project registration, listing, detail, and action summary."""
 
 from typing import Protocol
 
@@ -79,6 +79,10 @@ class ProjectService:
     def get_project(self, account: Account, project_id: int) -> ProjectView:
         project = self._projects.get_by_id(project_id)
         self._require_visible(account, project)
+        return self.view_project(project_id)
+
+    def view_project(self, project_id: int) -> ProjectView:
+        project = self._projects.get_by_id(project_id)
         return self._project_view(
             project,
             self._assets.list_assets_for_project(project_id),

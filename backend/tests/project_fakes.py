@@ -37,6 +37,17 @@ class InMemoryProjectRepository:
                 return project
         raise ProjectNotFoundError(project_id)
 
+    def replace_owner(self, project_id: int, owner_id: int) -> Project:
+        current = self.get_by_id(project_id)
+        if self.name_exists_for_owner(owner_id, current.name):
+            raise DuplicateProjectNameError(current.name)
+        updated = Project(id=current.id, name=current.name, owner_id=owner_id)
+        self._projects = [
+            updated if project.id == project_id else project
+            for project in self._projects
+        ]
+        return updated
+
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool:
         return any(
             project.owner_id == owner_id and project.name == name

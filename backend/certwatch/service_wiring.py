@@ -15,6 +15,9 @@ from certwatch.repositories import (
 from certwatch.repositories.access_token_repository import PostgresAccessTokenRepository
 from certwatch.repositories.account_repository import PostgresAccountRepository
 from certwatch.repositories.owner_login_writer import PostgresOwnerLoginWriter
+from certwatch.repositories.project_reassignment_writer import (
+    PostgresProjectReassignmentWriter,
+)
 from certwatch.repositories.project_repository import PostgresProjectRepository
 from certwatch.services import (
     AssetService,
@@ -30,6 +33,10 @@ from certwatch.services.auth_service import AuthService
 from certwatch.services.inventory_access import InventoryAccess
 from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.password_cipher import PasswordCipher
+from certwatch.services.project_reassignment_service import (
+    ProjectReassignmentDependencies,
+    ProjectReassignmentService,
+)
 from certwatch.services.project_service import ProjectService
 
 
@@ -42,6 +49,7 @@ class AppServices:
     demo_seed: DemoSeedService
     auth: AuthService
     projects: ProjectService
+    project_reassignment: ProjectReassignmentService
     inventory: InventoryAccess
     owner_logins: OwnerLoginService
 
@@ -67,6 +75,16 @@ def build_services() -> AppServices:
         asset_repository, owner_repository, project_repository, expiry
     )
     projects = ProjectService(project_repository, owner_repository, assets)
+    project_reassignment = ProjectReassignmentService(
+        ProjectReassignmentDependencies(
+            projects=project_repository,
+            owners=owner_repository,
+            store=PostgresProjectReassignmentWriter(
+                settings, project_repository, asset_repository
+            ),
+            visibility=projects,
+        )
+    )
     renewals = _renewal_service(settings, asset_repository, clock)
     auth = AuthService(
         account_repository,
@@ -98,6 +116,7 @@ def build_services() -> AppServices:
         ),
         auth=auth,
         projects=projects,
+        project_reassignment=project_reassignment,
         inventory=InventoryAccess(projects, assets),
         owner_logins=owner_logins,
     )

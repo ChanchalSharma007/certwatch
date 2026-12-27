@@ -14,6 +14,10 @@ from certwatch.services.demo_seed_service import (
 from certwatch.services.inventory_access import InventoryAccess
 from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.owner_service import OwnerService
+from certwatch.services.project_reassignment_service import (
+    ProjectReassignmentDependencies,
+    ProjectReassignmentService,
+)
 from certwatch.services.project_service import ProjectService
 from certwatch.services.renewal_service import RenewalService
 from certwatch.services.report_service import ReportService
@@ -37,6 +41,7 @@ from tests.fixed_clock import FixedClock
 from tests.owner_fakes import InMemoryOwnerRepository
 from tests.owner_login_fakes import InMemoryOwnerLoginWriter
 from tests.project_fakes import InMemoryProjectRepository
+from tests.project_reassignment_fakes import InMemoryProjectReassignmentStore
 from tests.renewal_fakes import InMemoryRenewalStore
 
 
@@ -59,6 +64,16 @@ def app_services() -> AppServices:
         asset_repository, owner_repository, project_repository, expiry
     )
     projects = ProjectService(project_repository, owner_repository, assets)
+    project_reassignment = ProjectReassignmentService(
+        ProjectReassignmentDependencies(
+            projects=project_repository,
+            owners=owner_repository,
+            store=InMemoryProjectReassignmentStore(
+                project_repository, asset_repository
+            ),
+            visibility=projects,
+        )
+    )
     renewals = RenewalService(
         asset_repository,
         InMemoryRenewalStore(asset_repository),
@@ -97,6 +112,7 @@ def app_services() -> AppServices:
         ),
         auth=auth,
         projects=projects,
+        project_reassignment=project_reassignment,
         inventory=InventoryAccess(projects, assets),
         owner_logins=owner_logins,
     )

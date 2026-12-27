@@ -22,12 +22,12 @@ export function projectAssetsPath(projectId: number): string {
   return `${projectPath(projectId)}/assets`;
 }
 
-export function assetPath(assetId: number): string {
-  return `${ASSETS_PATH}/${assetId}`;
+export function projectOwnerPath(projectId: number): string {
+  return `${projectPath(projectId)}/owner`;
 }
 
-export function assetOwnerPath(assetId: number): string {
-  return `${assetPath(assetId)}/owner`;
+export function assetPath(assetId: number): string {
+  return `${ASSETS_PATH}/${assetId}`;
 }
 
 export function assetRenewalsPath(assetId: number): string {

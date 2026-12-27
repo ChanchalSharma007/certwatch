@@ -82,10 +82,10 @@ function ShellFrame({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <div className="flex min-h-screen flex-col">
+      <div className="flex h-dvh flex-col overflow-hidden">
         <TopBar />
         <main
-          className={`mx-auto flex w-full ${SHELL_MAX_WIDTH_CLASS} flex-1 flex-col px-4 ${mainPadding} pt-2 md:px-8`}
+          className={`mx-auto flex min-h-0 w-full ${SHELL_MAX_WIDTH_CLASS} flex-1 flex-col overflow-y-auto px-4 ${mainPadding} pt-2 md:px-8`}
           key={refreshKey}
         >
           {children}

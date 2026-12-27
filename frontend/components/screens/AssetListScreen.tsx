@@ -66,64 +66,72 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
   }
 
   return (
-    <div>
-      <PageTrail
-        backHref={PROJECTS_HREF}
-        backLabel={BACK_TO_PROJECTS}
-        crumbs={[
-          { href: PROJECTS_HREF, label: NAV_PROJECTS },
-          { label: data?.project.name ?? NAV_PROJECTS },
-        ]}
-      />
-      <PageHeader
-        title={data?.project.name ?? NAV_PROJECTS}
-        subtitle={PROJECT_ASSETS_SUBTITLE}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => setIsReassigning(true)}
-              disabled={!isOnline || data === null}
-            >
-              {REASSIGN_PROJECT}
-            </Button>
-            <Button onClick={openAddAsset} disabled={!isOnline}>
-              {ADD_ASSET}
-            </Button>
-          </>
-        }
-      />
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isLoading ? <LoadingState /> : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={error.startsWith(PROJECT_NOT_FOUND_PREFIX) ? PROJECT_NOT_FOUND : COULD_NOT_LOAD_ASSETS}
-          error={error}
-          onRetry={() => void retry()}
-          action={
-            <Link href={PROJECTS_HREF}>
-              <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
-            </Link>
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="shrink-0">
+        <PageTrail
+          backHref={PROJECTS_HREF}
+          backLabel={BACK_TO_PROJECTS}
+          crumbs={[
+            { href: PROJECTS_HREF, label: NAV_PROJECTS },
+            { label: data?.project.name ?? NAV_PROJECTS },
+          ]}
+        />
+        <PageHeader
+          title={data?.project.name ?? NAV_PROJECTS}
+          subtitle={PROJECT_ASSETS_SUBTITLE}
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                onClick={() => setIsReassigning(true)}
+                disabled={!isOnline || data === null}
+              >
+                {REASSIGN_PROJECT}
+              </Button>
+              <Button onClick={openAddAsset} disabled={!isOnline}>
+                {ADD_ASSET}
+              </Button>
+            </>
           }
         />
-      ) : null}
-      {data && data.assets.length === 0 ? (
-        <EmptyState
-          title={NO_ASSETS_TITLE}
-          body={NO_ASSETS_LIST}
-          action={<Button onClick={openAddAsset}>{ADD_ASSET_PLAIN}</Button>}
-        />
-      ) : null}
-      {data && data.assets.length > 0 ? (
-        <GlassCard className="p-4" as="div">
-          <AssetFiltersWithStatus
-            assets={data.assets}
-            filters={filters}
-            onChange={setFilters}
+        {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
+        {isLoading ? <LoadingState /> : null}
+        {error && (isOnline || isChecking) ? (
+          <LoadErrorBanner
+            title={error.startsWith(PROJECT_NOT_FOUND_PREFIX) ? PROJECT_NOT_FOUND : COULD_NOT_LOAD_ASSETS}
+            error={error}
+            onRetry={() => void retry()}
+            action={
+              <Link href={PROJECTS_HREF}>
+                <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
+              </Link>
+            }
           />
-          <AssetTable assets={visibleAssets} />
-          <p className="mt-3 text-sm text-muted">{assetCountLabel(visibleAssets.length)}</p>
-        </GlassCard>
+        ) : null}
+        {data && data.assets.length === 0 ? (
+          <EmptyState
+            title={NO_ASSETS_TITLE}
+            body={NO_ASSETS_LIST}
+            action={<Button onClick={openAddAsset}>{ADD_ASSET_PLAIN}</Button>}
+          />
+        ) : null}
+      </div>
+      {data && data.assets.length > 0 ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <GlassCard className="flex max-h-full min-h-0 flex-col p-4" as="div">
+            <div className="shrink-0">
+              <AssetFiltersWithStatus
+                assets={data.assets}
+                filters={filters}
+                onChange={setFilters}
+              />
+            </div>
+            <AssetTable assets={visibleAssets} />
+            <p className="mt-3 shrink-0 text-sm text-muted">
+              {assetCountLabel(visibleAssets.length)}
+            </p>
+          </GlassCard>
+        </div>
       ) : null}
       {isReassigning && data !== null ? (
         <ReassignProjectDialog

@@ -75,46 +75,50 @@ export function EnvironmentReportScreen({
   }
 
   return (
-    <div>
-      <p className="mb-2 text-sm text-brand">
-        <Link href="/reports">{NAV_REPORTS}</Link> / {ENVIRONMENT_REPORT}
-      </p>
-      <PageHeader title={ENVIRONMENT_REPORT} subtitle={ENVIRONMENT_REPORT_SUBTITLE} />
-      <div className="mb-4 flex gap-2">
-        {ENVIRONMENTS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => {
-              setEnvironment(value);
-              setIsLoading(true);
-            }}
-            className={`rounded-md px-3 py-1.5 text-sm ${
-              environment === value
-                ? "bg-brand text-white"
-                : "border border-line bg-surface text-ink"
-            }`}
-          >
-            {ENVIRONMENT_LABELS[value]}
-          </button>
-        ))}
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="shrink-0">
+        <p className="mb-2 text-sm text-brand">
+          <Link href="/reports">{NAV_REPORTS}</Link> / {ENVIRONMENT_REPORT}
+        </p>
+        <PageHeader title={ENVIRONMENT_REPORT} subtitle={ENVIRONMENT_REPORT_SUBTITLE} />
+        <div className="mb-4 flex gap-2">
+          {ENVIRONMENTS.map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setEnvironment(value);
+                setIsLoading(true);
+              }}
+              className={`rounded-md px-3 py-1.5 text-sm ${
+                environment === value
+                  ? "bg-brand text-white"
+                  : "border border-line bg-surface text-ink"
+              }`}
+            >
+              {ENVIRONMENT_LABELS[value]}
+            </button>
+          ))}
+        </div>
+        {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
+        {isLoading ? <LoadingState /> : null}
+        {error && (isOnline || isChecking) ? (
+          <LoadErrorBanner
+            title={COULD_NOT_LOAD_REPORTS}
+            error={error}
+            onRetry={() => void retry()}
+          />
+        ) : null}
+        {!isLoading && !error && assets.length === 0 ? (
+          <EmptyState title={NO_ASSETS_TITLE} body={NO_ASSETS_LIST} />
+        ) : null}
       </div>
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isLoading ? <LoadingState /> : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={COULD_NOT_LOAD_REPORTS}
-          error={error}
-          onRetry={() => void retry()}
-        />
-      ) : null}
-      {!isLoading && !error && assets.length === 0 ? (
-        <EmptyState title={NO_ASSETS_TITLE} body={NO_ASSETS_LIST} />
-      ) : null}
       {!error && assets.length > 0 ? (
-        <div className="glass-card p-4">
-          <AssetTable assets={assets} />
-          <p className="mt-3 text-sm text-muted">{assetCountLabel(assets.length)}</p>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="glass-card flex max-h-full min-h-0 flex-col p-4">
+            <AssetTable assets={assets} />
+            <p className="mt-3 shrink-0 text-sm text-muted">{assetCountLabel(assets.length)}</p>
+          </div>
         </div>
       ) : null}
     </div>

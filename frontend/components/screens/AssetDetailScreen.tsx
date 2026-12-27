@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AssetHeading, AssetMetadataCard } from "@/components/screens/asset-metadata-card";
 import { EditAssetDrawer } from "@/components/screens/edit-asset-drawer";
@@ -9,7 +8,6 @@ import { ReassignDialog } from "@/components/screens/reassign-dialog";
 import { RenewDialog } from "@/components/screens/renew-dialog";
 import { RenewalHistory } from "@/components/screens/renewal-history";
 import {
-  breadcrumbForOrigin,
   isAssetNotFound,
   loadDetail,
   type DetailData,
@@ -25,9 +23,10 @@ import { RenewIcon } from "@/components/icons/NavIcons";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { LoadingState } from "@/components/ui/LoadingState";
+import { PageTrail } from "@/components/ui/PageTrail";
 import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
 import { expiryTimingText } from "@/lib/timing";
-import { BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
+import { BACK_TO_PROJECT, BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
 import {
   ASSET_DETAIL,
   ASSET_NOT_FOUND,
@@ -41,11 +40,9 @@ import {
   COULD_NOT_LOAD_ASSET,
 } from "@/components/screens/load-messages";
 import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import { PROJECTS_HREF } from "@/lib/project-filters";
+import { PROJECTS_HREF, projectAssetsHref } from "@/lib/project-filters";
 
 export function AssetDetailScreen({ assetId }: { assetId: number }) {
-  const searchParams = useSearchParams();
-  const origin = searchParams.get("from") ?? undefined;
   const loader = useCallback(() => loadDetail(assetId), [assetId]);
   const { data, error, isLoading, reload } = useLoadedData(loader);
   const { isOnline, isChecking, refreshHealth } = useHealth();
@@ -73,15 +70,20 @@ export function AssetDetailScreen({ assetId }: { assetId: number }) {
       />
     );
   }
-  return <DetailBody data={data} origin={origin} onReload={reload} />;
+  return <DetailBody data={data} onReload={reload} />;
 }
 
 function AssetMissing({ error }: { error: string }) {
   return (
     <div>
-      <p className="mb-2 text-sm text-brand">
-        <Link href={PROJECTS_HREF}>{NAV_PROJECTS}</Link> / {ASSET_DETAIL}
-      </p>
+      <PageTrail
+        backHref={PROJECTS_HREF}
+        backLabel={BACK_TO_PROJECTS}
+        crumbs={[
+          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { label: ASSET_DETAIL },
+        ]}
+      />
       <h1 className={`mb-4 ${PAGE_TITLE_CLASS}`}>{ASSET_DETAIL}</h1>
       <Banner
         tone="danger"
@@ -99,11 +101,9 @@ function AssetMissing({ error }: { error: string }) {
 
 function DetailBody({
   data,
-  origin,
   onReload,
 }: {
   data: DetailData;
-  origin?: string;
   onReload: () => Promise<void>;
 }) {
   const { asset, renewals } = data;
@@ -112,13 +112,19 @@ function DetailBody({
   const [panel, setPanel] = useState<"edit" | "renew" | "reassign" | null>(null);
   const timing = expiryTimingText(asset.days_until_expiry);
   const showBanner = asset.expiry_status !== "OK";
-  const breadcrumb = breadcrumbForOrigin(origin);
+  const projectHref = projectAssetsHref(asset.project_id);
 
   return (
     <div>
-      <p className="mb-2 text-sm text-brand">
-        <Link href={breadcrumb.href}>{breadcrumb.label}</Link> / {ASSET_DETAIL}
-      </p>
+      <PageTrail
+        backHref={projectHref}
+        backLabel={BACK_TO_PROJECT}
+        crumbs={[
+          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { href: projectHref, label: asset.project_name },
+          { label: asset.name },
+        ]}
+      />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <AssetHeading asset={asset} />
         <div className="flex gap-2">

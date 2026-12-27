@@ -11,6 +11,7 @@ from certwatch.repositories.renewal_sql import (
     COLUMN_NEW_EXPIRY_DATE,
     COLUMN_NOTE,
     COLUMN_OLD_EXPIRY_DATE,
+    COLUMN_RENEWED_AT,
     COLUMN_RENEWED_ON,
     INSERT_RENEWAL,
     SELECT_RENEWALS_FOR_ASSET,
@@ -50,6 +51,7 @@ def _insert_values(new_renewal: NewRenewal) -> tuple[object, ...]:
         new_renewal.old_expiry_date,
         new_renewal.new_expiry_date,
         new_renewal.renewed_on,
+        new_renewal.renewed_at,
         new_renewal.note,
     )
 
@@ -61,5 +63,6 @@ def _renewal_from_row(row: DatabaseRow) -> Renewal:
         old_expiry_date=row.text(COLUMN_OLD_EXPIRY_DATE),
         new_expiry_date=row.text(COLUMN_NEW_EXPIRY_DATE),
         renewed_on=row.text(COLUMN_RENEWED_ON),
+        renewed_at=row.moment(COLUMN_RENEWED_AT),
         note=row.optional_text(COLUMN_NOTE),
     )

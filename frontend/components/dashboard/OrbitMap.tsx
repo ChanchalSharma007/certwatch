@@ -30,9 +30,6 @@ const RING_LABEL: Record<OrbitRing, string> = {
   safe: SAFE_RING_LABEL,
 };
 
-const FOCUS_CLASS =
-  "focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink";
-
 export function OrbitMap({ marks }: { marks: OrbitMark[] }) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
@@ -78,7 +75,7 @@ function OrbitBubble({
       <BubbleSlot mark={mark}>
         <Link
           href={projectsHref("OVERDUE")}
-          className={`flex size-full items-center justify-center rounded-full text-sm font-semibold text-white shadow-lg ${FOCUS_CLASS} ${toneFill}`}
+          className={`flex size-full items-center justify-center rounded-full text-sm font-semibold text-white shadow-lg ${toneFill}`}
           aria-label={`${mark.count} ${EXPIRED_RING_LABEL}`}
           {...interaction}
         >
@@ -93,7 +90,7 @@ function OrbitBubble({
       <BubbleSlot mark={mark}>
         <Link
           href={OVERFLOW_HREF[mark.ring]}
-          className={`flex size-full items-center justify-center rounded-full text-xs font-semibold text-ink shadow-lg ${FOCUS_CLASS} ${toneFill}`}
+          className={`flex size-full items-center justify-center rounded-full text-xs font-semibold text-ink shadow-lg ${toneFill}`}
           aria-label={`${mark.overflowCount} more ${RING_LABEL[mark.ring]} projects`}
           {...interaction}
         >
@@ -111,8 +108,8 @@ function OrbitBubble({
   return (
     <BubbleSlot mark={mark}>
       <Link
-        href={projectAssetsHref(mark.project.id, mark.project.action_status)}
-        className={`relative block size-full rounded-full shadow-[inset_-6px_-8px_14px_rgb(37_38_63/0.12),inset_6px_8px_12px_rgb(255_255_255/0.55)] ${FOCUS_CLASS} ${toneFill}`}
+        href={projectAssetsHref(mark.project.id)}
+        className={`relative block size-full rounded-full shadow-[inset_-6px_-8px_14px_rgb(37_38_63/0.12),inset_6px_8px_12px_rgb(255_255_255/0.55)] ${toneFill}`}
         aria-label={`${mark.project.name}, ${projectActionText(mark.project)}`}
         {...interaction}
       >

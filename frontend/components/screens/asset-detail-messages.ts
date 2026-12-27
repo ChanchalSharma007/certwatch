@@ -26,3 +26,4 @@ export const EMPTY_NOTES_MARK = "—";
 export const RENEWAL_RECORDED = "Renewal recorded";
 export const OWNER_REASSIGNED = "Owner reassigned";
 export const RENEWAL_DATE_SEPARATOR = " → ";
+export const RENEWED_ON_LABEL = "Renewed on";

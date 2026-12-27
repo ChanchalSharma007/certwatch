@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { AssetDetailScreen } from "@/components/screens/AssetDetailScreen";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { PageTrail } from "@/components/ui/PageTrail";
 import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
 import {
   ASSET_DETAIL,
@@ -30,11 +29,7 @@ export default async function AssetDetailPage({
   if (parsedId.kind === "missing") {
     return <MissingAssetPage assetId={assetId} />;
   }
-  return (
-    <Suspense fallback={<LoadingState />}>
-      <AssetDetailScreen assetId={parsedId.assetId} />
-    </Suspense>
-  );
+  return <AssetDetailScreen assetId={parsedId.assetId} />;
 }
 
 function readAssetId(assetId: string): AssetIdRead {
@@ -51,9 +46,14 @@ function readAssetId(assetId: string): AssetIdRead {
 function MissingAssetPage({ assetId }: { assetId: string }) {
   return (
     <div>
-      <p className="mb-2 text-sm text-brand">
-        <Link href={PROJECTS_HREF}>{NAV_PROJECTS}</Link> / {ASSET_DETAIL}
-      </p>
+      <PageTrail
+        backHref={PROJECTS_HREF}
+        backLabel={BACK_TO_PROJECTS}
+        crumbs={[
+          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { label: ASSET_DETAIL },
+        ]}
+      />
       <h1 className={`mb-4 ${PAGE_TITLE_CLASS}`}>{ASSET_DETAIL}</h1>
       <Banner
         tone="danger"

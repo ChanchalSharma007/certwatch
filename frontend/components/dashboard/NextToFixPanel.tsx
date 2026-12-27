@@ -60,7 +60,7 @@ function NextFixBody({ nextFix }: { nextFix: NextFix }) {
     <div className="mt-3">
       <h2 className="text-xl font-semibold text-ink">
         <Link
-          href={projectAssetsHref(project.id, project.action_status)}
+          href={projectAssetsHref(project.id)}
           className="hover:underline"
         >
           {project.name}
@@ -71,7 +71,7 @@ function NextFixBody({ nextFix }: { nextFix: NextFix }) {
         {OWNED_BY_PREFIX} {project.owner_name}
       </p>
       <Link
-        href={projectAssetsHref(project.id, project.action_status)}
+        href={projectAssetsHref(project.id)}
         className={OPEN_PROJECT_BUTTON_CLASS}
       >
         {OPEN_PROJECT}
@@ -85,7 +85,7 @@ function UrgentRow({ project }: { project: ProjectView }) {
   return (
     <li>
       <Link
-        href={projectAssetsHref(project.id, project.action_status)}
+        href={projectAssetsHref(project.id)}
         className="flex items-center justify-between gap-3 py-3"
       >
         <span>

@@ -32,14 +32,8 @@ export function filterProjectsByStatus(
   return projects.filter((project) => project.action_status === status);
 }
 
-export function projectAssetsHref(
-  projectId: number,
-  status: ExpiryStatus | "all" = "all",
-): string {
-  if (status === "all") {
-    return `/assets?project=${projectId}`;
-  }
-  return `/assets?project=${projectId}&status=${status}`;
+export function projectAssetsHref(projectId: number): string {
+  return `/assets?project=${projectId}`;
 }
 
 export function projectsHref(status: ExpiryStatus | "all" = "all"): string {

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { EMPTY_ASSET_FILTERS, filterAssets } from "./asset-filters.ts";
+import {
+  EMPTY_ASSET_FILTERS,
+  filterAssets,
+  hasAppliedAssetFilters,
+} from "./asset-filters.ts";
 import type { AssetView } from "../types/certwatch.ts";
 
 const SAMPLE_ASSETS: AssetView[] = [
@@ -39,6 +43,26 @@ describe("filterAssets", () => {
     });
     assert.equal(overdue.length, 1);
     assert.equal(overdue[0]?.name, "GitHub token");
+  });
+});
+
+describe("hasAppliedAssetFilters", () => {
+  it("treats the empty filter set as neutral", () => {
+    assert.equal(hasAppliedAssetFilters(EMPTY_ASSET_FILTERS), false);
+  });
+
+  it("ignores whitespace-only search text", () => {
+    assert.equal(
+      hasAppliedAssetFilters({ ...EMPTY_ASSET_FILTERS, query: "   " }),
+      false,
+    );
+  });
+
+  it("reports an applied status filter", () => {
+    assert.equal(
+      hasAppliedAssetFilters({ ...EMPTY_ASSET_FILTERS, expiryStatus: "OVERDUE" }),
+      true,
+    );
   });
 });
 

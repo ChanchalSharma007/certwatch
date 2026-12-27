@@ -42,6 +42,7 @@ class RenewalService:
             old_expiry_date=asset.expiry_date,
             new_expiry_date=new_expiry_date,
             renewed_on=self._clock.today().isoformat(),
+            renewed_at=self._clock.now(),
             note=request.note.strip(),
         )
         return self._renewals.record_renewal_and_update_expiry(new_renewal)

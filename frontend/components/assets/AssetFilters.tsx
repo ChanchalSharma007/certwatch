@@ -1,29 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { SelectInput, TextInput } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button";
 import {
-  parseAssetTypeFilter,
-  parseEnvironmentFilter,
-  parseExpiryStatus,
-  parseOwnerFilter,
+  EnvironmentFilter,
+  OwnerFilter,
+  SearchField,
+  StatusFilter,
+  TypeFilter,
+} from "@/components/assets/asset-filter-fields";
+import {
+  EMPTY_ASSET_FILTERS,
+  hasAppliedAssetFilters,
   type AssetFilterState,
 } from "@/lib/asset-filters";
-import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS, EXPIRY_STATUS_LABELS } from "@/lib/labels";
-import {
-  ALL_ENVIRONMENTS,
-  ALL_OWNERS,
-  ALL_STATUSES,
-  ALL_TYPES,
-  SEARCH_ASSETS,
-  SEARCH_PLACEHOLDER,
-} from "@/components/assets/asset-messages";
-import {
-  ASSET_TYPES,
-  ENVIRONMENTS,
-  EXPIRY_STATUSES,
-  type AssetView,
-} from "@/types/certwatch";
+import { CLEAR_FILTERS } from "@/components/assets/asset-messages";
+import type { AssetView } from "@/types/certwatch";
 
 export function AssetFiltersWithStatus({
   assets,
@@ -46,6 +38,11 @@ export function AssetFiltersWithStatus({
           <StatusFilter filters={filters} onChange={onChange} />
         </>
       }
+      clearFilters={
+        hasAppliedAssetFilters(filters) ? (
+          <ClearFiltersButton onClear={() => onChange(EMPTY_ASSET_FILTERS)} />
+        ) : null
+      }
     />
   );
 }
@@ -54,157 +51,44 @@ function FilterLayout({
   gridClass,
   search,
   selects,
+  clearFilters,
 }: {
   gridClass: string;
   search: ReactNode;
   selects: ReactNode;
+  clearFilters: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-end">
-      {search}
-      <div className={`grid gap-2 ${gridClass}`}>{selects}</div>
+    <div className="mb-4 flex flex-col gap-2">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-end">
+        {search}
+        <div className={`grid gap-2 ${gridClass}`}>{selects}</div>
+      </div>
+      {clearFilters}
     </div>
   );
 }
 
-function SearchField({
-  filters,
-  onChange,
-}: {
-  filters: AssetFilterState;
-  onChange: (filters: AssetFilterState) => void;
-}) {
+function ClearFiltersButton({ onClear }: { onClear: () => void }) {
   return (
-    <label className="block min-w-0 flex-1 text-sm font-medium text-ink">
-      {SEARCH_ASSETS}
-      <TextInput
-        value={filters.query}
-        placeholder={SEARCH_PLACEHOLDER}
-        onChange={(event) => onChange({ ...filters, query: event.target.value })}
+    <div>
+      <Button variant="secondary" className="gap-2" onClick={onClear}>
+        <ClearFiltersIcon />
+        {CLEAR_FILTERS}
+      </Button>
+    </div>
+  );
+}
+
+function ClearFiltersIcon() {
+  return (
+    <svg className="size-4" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M6.2 6.2 13.8 13.8M13.8 6.2 6.2 13.8"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
       />
-    </label>
+    </svg>
   );
-}
-
-function TypeFilter({
-  filters,
-  onChange,
-}: {
-  filters: AssetFilterState;
-  onChange: (filters: AssetFilterState) => void;
-}) {
-  return (
-    <SelectInput
-      aria-label={ALL_TYPES}
-      value={filters.assetType}
-      onChange={(event) =>
-        onChange({
-          ...filters,
-          assetType: parseAssetTypeFilter(event.target.value),
-        })
-      }
-    >
-      <option value="all">{ALL_TYPES}</option>
-      {ASSET_TYPES.map((type) => (
-        <option key={type} value={type}>
-          {ASSET_TYPE_LABELS[type]}
-        </option>
-      ))}
-    </SelectInput>
-  );
-}
-
-function EnvironmentFilter({
-  filters,
-  onChange,
-}: {
-  filters: AssetFilterState;
-  onChange: (filters: AssetFilterState) => void;
-}) {
-  return (
-    <SelectInput
-      aria-label={ALL_ENVIRONMENTS}
-      value={filters.environment}
-      onChange={(event) =>
-        onChange({
-          ...filters,
-          environment: parseEnvironmentFilter(event.target.value),
-        })
-      }
-    >
-      <option value="all">{ALL_ENVIRONMENTS}</option>
-      {ENVIRONMENTS.map((environment) => (
-        <option key={environment} value={environment}>
-          {ENVIRONMENT_LABELS[environment]}
-        </option>
-      ))}
-    </SelectInput>
-  );
-}
-
-function OwnerFilter({
-  assets,
-  filters,
-  onChange,
-}: {
-  assets: AssetView[];
-  filters: AssetFilterState;
-  onChange: (filters: AssetFilterState) => void;
-}) {
-  const owners = uniqueOwners(assets);
-  return (
-    <SelectInput
-      aria-label={ALL_OWNERS}
-      value={String(filters.ownerId)}
-      onChange={(event) =>
-        onChange({
-          ...filters,
-          ownerId: parseOwnerFilter(event.target.value),
-        })
-      }
-    >
-      <option value="all">{ALL_OWNERS}</option>
-      {owners.map((owner) => (
-        <option key={owner.id} value={owner.id}>
-          {owner.name}
-        </option>
-      ))}
-    </SelectInput>
-  );
-}
-
-function StatusFilter({
-  filters,
-  onChange,
-}: {
-  filters: AssetFilterState;
-  onChange: (filters: AssetFilterState) => void;
-}) {
-  return (
-    <SelectInput
-      aria-label={ALL_STATUSES}
-      value={filters.expiryStatus}
-      onChange={(event) =>
-        onChange({
-          ...filters,
-          expiryStatus: parseExpiryStatus(event.target.value),
-        })
-      }
-    >
-      <option value="all">{ALL_STATUSES}</option>
-      {EXPIRY_STATUSES.map((status) => (
-        <option key={status} value={status}>
-          {EXPIRY_STATUS_LABELS[status]}
-        </option>
-      ))}
-    </SelectInput>
-  );
-}
-
-function uniqueOwners(assets: AssetView[]): { id: number; name: string }[] {
-  const owners = new Map<number, string>();
-  for (const asset of assets) {
-    owners.set(asset.owner_id, asset.owner_name);
-  }
-  return Array.from(owners.entries()).map(([id, name]) => ({ id, name }));
 }

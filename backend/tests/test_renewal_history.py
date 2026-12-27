@@ -6,6 +6,7 @@ from certwatch.domain.asset_errors import AssetNotFoundError
 from certwatch.domain.renewal import RenewalRequest
 from tests.asset_builders import DEFAULT_EXPIRY_DATE, valid_new_asset
 from tests.asset_fakes import TEST_TODAY
+from tests.fixed_clock import FixedClock
 from tests.renewal_fakes import RenewalHarness, harness_with_asset
 
 MISSING_ASSET_ID = 9
@@ -47,6 +48,14 @@ def test_list_renewal_history_includes_renewed_on() -> None:
     history = harness.service.list_renewal_history(harness.asset.id)
 
     assert history[0].renewed_on == RENEWED_ON
+
+
+def test_list_renewal_history_includes_renewed_at() -> None:
+    harness = _harness_after_first_renewal()
+
+    history = harness.service.list_renewal_history(harness.asset.id)
+
+    assert history[0].renewed_at == FixedClock(TEST_TODAY).now()
 
 
 def test_list_renewal_history_includes_the_note() -> None:

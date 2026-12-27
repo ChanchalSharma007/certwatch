@@ -31,8 +31,8 @@ async function AssetsWithQuery({
   if (projectFilter.kind === "one") {
     return (
       <AssetListScreen
+        key={projectFilter.projectId}
         projectId={projectFilter.projectId}
-        initialExpiryStatus={expiryStatus}
       />
     );
   }

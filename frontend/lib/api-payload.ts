@@ -134,6 +134,7 @@ export function parseRenewal(payload: unknown): Renewal {
     old_expiry_date: readString(body, "old_expiry_date"),
     new_expiry_date: readString(body, "new_expiry_date"),
     renewed_on: readString(body, "renewed_on"),
+    renewed_at: readString(body, "renewed_at"),
     note: readString(body, "note"),
   };
 }

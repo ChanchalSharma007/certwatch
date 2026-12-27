@@ -53,14 +53,9 @@ body {
   backdrop-filter: blur(24px);
 }
 
-:focus-visible,
-a:focus,
-button:focus,
-input:focus,
-select:focus,
-textarea:focus {
-  outline: 2px solid #25263f;
-  outline-offset: 3px;
+:focus,
+:focus-visible {
+  outline: none;
 }
 
 @keyframes orbit-bubble-float {

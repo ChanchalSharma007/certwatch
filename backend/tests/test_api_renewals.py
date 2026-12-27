@@ -11,6 +11,7 @@ from certwatch.services.renewal_messages import NEW_EXPIRY_MUST_BE_LATER
 from tests.api_fakes import api_client, seed_owner_and_project
 from tests.asset_builders import DEFAULT_EXPIRY_DATE, valid_new_asset
 from tests.asset_fakes import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME, TEST_TODAY
+from tests.fixed_clock import FixedClock
 
 FIRST_ASSET_ID = 1
 MISSING_ASSET_ID = 9
@@ -19,6 +20,7 @@ SAME_EXPIRY_DATE = DEFAULT_EXPIRY_DATE
 RENEWAL_NOTE = "rotated after audit"
 PADDED_NOTE = "  rotated after audit  "
 RENEWED_ON = TEST_TODAY.isoformat()
+RENEWED_AT = FixedClock(TEST_TODAY).now().isoformat()
 FIRST_RENEWAL_ID = 1
 
 
@@ -37,6 +39,7 @@ def test_renew_asset_returns_the_recorded_renewal() -> None:
         "old_expiry_date": DEFAULT_EXPIRY_DATE,
         "new_expiry_date": LATER_EXPIRY_DATE,
         "renewed_on": RENEWED_ON,
+        "renewed_at": RENEWED_AT,
         "note": RENEWAL_NOTE,
     }
 

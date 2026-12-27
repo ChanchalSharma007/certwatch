@@ -3,19 +3,33 @@ import {
   NO_RENEWALS,
   RENEWAL_DATE_SEPARATOR,
   RENEWAL_HISTORY,
+  RENEWED_ON_LABEL,
 } from "@/components/screens/asset-detail-messages";
+import { formatDisplayDate, formatRenewedOn } from "@/lib/display-date";
 import type { Renewal } from "@/types/certwatch";
 
+const LATEST_RENEWAL_INDEX = 0;
+
+type RenewalPlace = {
+  isLatest: boolean;
+  isLast: boolean;
+};
+
 export function RenewalHistory({ renewals }: { renewals: Renewal[] }) {
+  const newestFirst = newestRenewalsFirst(renewals);
   return (
     <section className="glass-card p-4">
       <h2 className="mb-3 text-sm font-semibold">{RENEWAL_HISTORY}</h2>
-      {renewals.length === 0 ? (
+      {newestFirst.length === 0 ? (
         <p className="text-sm text-muted">{NO_RENEWALS}</p>
       ) : (
-        <ol className="space-y-4">
-          {renewals.map((renewal) => (
-            <RenewalItem key={renewal.id} renewal={renewal} />
+        <ol>
+          {newestFirst.map((renewal, index) => (
+            <RenewalItem
+              key={renewal.id}
+              renewal={renewal}
+              place={renewalPlace(index, newestFirst.length)}
+            />
           ))}
         </ol>
       )}
@@ -23,18 +37,71 @@ export function RenewalHistory({ renewals }: { renewals: Renewal[] }) {
   );
 }
 
-function RenewalItem({ renewal }: { renewal: Renewal }) {
+function newestRenewalsFirst(renewals: Renewal[]): Renewal[] {
+  return [...renewals].reverse();
+}
+
+function renewalPlace(index: number, total: number): RenewalPlace {
+  return {
+    isLatest: index === LATEST_RENEWAL_INDEX,
+    isLast: index === total - 1,
+  };
+}
+
+function RenewalItem({
+  renewal,
+  place,
+}: {
+  renewal: Renewal;
+  place: RenewalPlace;
+}) {
   return (
-    <li className="relative border-l-2 border-brand pl-4">
-      <span className="absolute -left-[5px] top-1.5 h-2 w-2 rounded-full bg-brand" />
-      <p className="text-sm font-medium">{EXPIRY_RENEWED}</p>
-      <p className="text-xs text-muted">{renewal.renewed_on}</p>
-      <p className="text-sm">
-        {renewal.old_expiry_date}
+    <li className="relative pb-5 pl-5 last:pb-0">
+      <TimelineRail place={place} />
+      <span
+        className={`absolute left-0 top-1.5 h-2 w-2 rounded-full ${
+          place.isLatest ? "bg-brand" : "bg-muted"
+        }`}
+      />
+      {place.isLatest ? (
+        <p className="text-sm font-medium text-ink">{EXPIRY_RENEWED}</p>
+      ) : null}
+      <p
+        className={
+          place.isLatest
+            ? "text-sm font-semibold text-ink"
+            : "text-sm font-medium text-muted"
+        }
+      >
+        {formatDisplayDate(renewal.old_expiry_date)}
         {RENEWAL_DATE_SEPARATOR}
-        {renewal.new_expiry_date}
+        {formatDisplayDate(renewal.new_expiry_date)}
+      </p>
+      <p className="text-xs text-muted">
+        {RENEWED_ON_LABEL} {formatRenewedOn(renewal.renewed_on, renewal.renewed_at)}
       </p>
       {renewal.note ? <p className="text-sm text-muted">{renewal.note}</p> : null}
     </li>
   );
+}
+
+function TimelineRail({ place }: { place: RenewalPlace }) {
+  if (place.isLatest && place.isLast) {
+    return null;
+  }
+  return (
+    <span
+      className={`absolute left-[3px] w-0.5 bg-brand ${railSpanClass(place)}`}
+    />
+  );
+}
+
+function railSpanClass(place: RenewalPlace): string {
+  if (place.isLatest) {
+    return "top-2.5 bottom-0";
+  }
+  if (place.isLast) {
+    return "top-0 h-2.5";
+  }
+  return "top-0 bottom-0";
 }

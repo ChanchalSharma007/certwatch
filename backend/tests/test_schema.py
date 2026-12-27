@@ -60,6 +60,15 @@ def test_each_create_table_includes_created_at_and_updated_at() -> None:
         assert UPDATED_AT_COLUMN in statement
 
 
+def test_schema_adds_renewed_at_to_existing_renewal_rows() -> None:
+    schema_sql = "\n".join(SCHEMA_STATEMENTS).lower()
+
+    assert "renewed_at timestamptz not null" in schema_sql
+    assert "add column if not exists renewed_at timestamptz" in schema_sql
+    assert "set renewed_at = created_at" in schema_sql
+    assert "alter column renewed_at set not null" in schema_sql
+
+
 def test_schema_adds_timestamp_columns_to_existing_tables() -> None:
     schema_sql = "\n".join(SCHEMA_STATEMENTS).lower()
 

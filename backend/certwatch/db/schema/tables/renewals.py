@@ -7,6 +7,7 @@ from certwatch.db.schema.timestamps import (
 )
 
 RENEWALS_TABLE = "renewals"
+RENEWED_AT_COLUMN = "renewed_at"
 
 CREATE_RENEWALS_TABLE = f"""
 CREATE TABLE IF NOT EXISTS {RENEWALS_TABLE} (
@@ -15,11 +16,32 @@ CREATE TABLE IF NOT EXISTS {RENEWALS_TABLE} (
     old_expiry_date TEXT NOT NULL,
     new_expiry_date TEXT NOT NULL,
     renewed_on TEXT NOT NULL,
+    {RENEWED_AT_COLUMN} TIMESTAMPTZ NOT NULL,
     note TEXT,
     {timestamp_columns_sql()}
 )
 """
 
+ADD_RENEWED_AT_COLUMN = (
+    f"ALTER TABLE {RENEWALS_TABLE} "
+    f"ADD COLUMN IF NOT EXISTS {RENEWED_AT_COLUMN} TIMESTAMPTZ"
+)
+BACKFILL_RENEWED_AT = (
+    f"UPDATE {RENEWALS_TABLE} "
+    f"SET {RENEWED_AT_COLUMN} = created_at "
+    f"WHERE {RENEWED_AT_COLUMN} IS NULL"
+)
+REQUIRE_RENEWED_AT = (
+    f"ALTER TABLE {RENEWALS_TABLE} "
+    f"ALTER COLUMN {RENEWED_AT_COLUMN} SET NOT NULL"
+)
+
 
 def renewals_schema_statements() -> tuple[str, ...]:
-    return (CREATE_RENEWALS_TABLE, *timestamp_migration_statements(RENEWALS_TABLE))
+    return (
+        CREATE_RENEWALS_TABLE,
+        *timestamp_migration_statements(RENEWALS_TABLE),
+        ADD_RENEWED_AT_COLUMN,
+        BACKFILL_RENEWED_AT,
+        REQUIRE_RENEWED_AT,
+    )

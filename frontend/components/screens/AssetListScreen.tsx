@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { PageTrail } from "@/components/ui/PageTrail";
 import {
   EMPTY_ASSET_FILTERS,
   filterAssets,
@@ -22,7 +23,7 @@ import {
 } from "@/lib/asset-filters";
 import { assetCountLabel } from "@/lib/dashboard-copy";
 import { fetchProject, fetchProjectAssets } from "@/lib/certwatch-api";
-import { projectsHref } from "@/lib/project-filters";
+import { PROJECTS_HREF } from "@/lib/project-filters";
 import {
   ADD_ASSET,
   BACK_TO_PROJECTS,
@@ -37,33 +38,23 @@ import {
   PROJECT_NOT_FOUND_PREFIX,
 } from "@/components/screens/load-messages";
 import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import type { AssetView, ExpiryStatus, ProjectView } from "@/types/certwatch";
+import type { AssetView, ProjectView } from "@/types/certwatch";
 
 type ProjectAssetsData = {
   project: ProjectView;
   assets: AssetView[];
 };
 
-export function AssetListScreen({
-  projectId,
-  initialExpiryStatus = "all",
-}: {
-  projectId: number;
-  initialExpiryStatus?: ExpiryStatus | "all";
-}) {
+export function AssetListScreen({ projectId }: { projectId: number }) {
   const { isOnline, isChecking, refreshHealth } = useHealth();
   const { openAddAsset } = useOverlay();
   const loader = useCallback(() => loadProjectAssets(projectId), [projectId]);
   const { data, error, isLoading, reload } = useLoadedData(loader);
-  const [filters, setFilters] = useState<AssetFilterState>({
-    ...EMPTY_ASSET_FILTERS,
-    expiryStatus: initialExpiryStatus,
-  });
+  const [filters, setFilters] = useState<AssetFilterState>(EMPTY_ASSET_FILTERS);
   const visibleAssets = useMemo(
     () => (data ? filterAssets(data.assets, filters) : []),
     [data, filters],
   );
-  const projectsListHref = projectsHref(initialExpiryStatus);
 
   async function retry() {
     await retryAfterHealth(refreshHealth, reload);
@@ -71,9 +62,14 @@ export function AssetListScreen({
 
   return (
     <div>
-      <p className="mb-2 text-sm text-brand">
-        <Link href={projectsListHref}>{NAV_PROJECTS}</Link> / {data?.project.name ?? NAV_PROJECTS}
-      </p>
+      <PageTrail
+        backHref={PROJECTS_HREF}
+        backLabel={BACK_TO_PROJECTS}
+        crumbs={[
+          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { label: data?.project.name ?? NAV_PROJECTS },
+        ]}
+      />
       <PageHeader
         title={data?.project.name ?? NAV_PROJECTS}
         subtitle={PROJECT_ASSETS_SUBTITLE}
@@ -91,7 +87,7 @@ export function AssetListScreen({
           error={error}
           onRetry={() => void retry()}
           action={
-            <Link href={projectsListHref}>
+            <Link href={PROJECTS_HREF}>
               <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
             </Link>
           }
@@ -111,7 +107,7 @@ export function AssetListScreen({
             filters={filters}
             onChange={setFilters}
           />
-          <AssetTable assets={visibleAssets} origin={`project-${projectId}`} />
+          <AssetTable assets={visibleAssets} />
           <p className="mt-3 text-sm text-muted">{assetCountLabel(visibleAssets.length)}</p>
         </GlassCard>
       ) : null}

@@ -63,12 +63,8 @@ describe("projectsHref", () => {
 });
 
 describe("projectAssetsHref", () => {
-  it("opens one project's assets", () => {
+  it("opens one project's assets with no status query", () => {
     assert.equal(projectAssetsHref(4), "/assets?project=4");
-  });
-
-  it("carries the selected status into the project asset list", () => {
-    assert.equal(projectAssetsHref(4, "DUE_SOON"), "/assets?project=4&status=DUE_SOON");
   });
 });
 

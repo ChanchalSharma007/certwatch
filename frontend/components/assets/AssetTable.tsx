@@ -23,13 +23,7 @@ const TIMING_CLASS = {
   OK: "text-ok",
 } as const;
 
-export function AssetTable({
-  assets,
-  origin = "assets",
-}: {
-  assets: AssetView[];
-  origin?: string;
-}) {
+export function AssetTable({ assets }: { assets: AssetView[] }) {
   return (
     <>
       <div className="hidden overflow-x-auto md:block">
@@ -51,7 +45,7 @@ export function AssetTable({
             {assets.map((asset) => (
               <tr key={asset.id} className="border-b border-line last:border-0">
                 <td className="px-3 py-3 font-medium">
-                  <Link href={assetHref(asset.id, origin)} className="hover:text-brand">
+                  <Link href={assetHref(asset.id)} className="hover:text-brand">
                     {asset.name}
                   </Link>
                 </td>
@@ -80,7 +74,7 @@ export function AssetTable({
         {assets.map((asset) => (
           <Link
             key={asset.id}
-            href={assetHref(asset.id, origin)}
+            href={assetHref(asset.id)}
             className="glass-card block p-4"
           >
             <div className="flex items-start justify-between gap-3">
@@ -103,9 +97,6 @@ export function AssetTable({
   );
 }
 
-function assetHref(assetId: number, origin: string): string {
-  if (origin === "assets") {
-    return `/assets/${assetId}`;
-  }
-  return `/assets/${assetId}?from=${origin}`;
+function assetHref(assetId: number): string {
+  return `/assets/${assetId}`;
 }

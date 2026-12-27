@@ -102,6 +102,7 @@ export type Renewal = {
   old_expiry_date: string;
   new_expiry_date: string;
   renewed_on: string;
+  renewed_at: string;
   note: string;
 };
 

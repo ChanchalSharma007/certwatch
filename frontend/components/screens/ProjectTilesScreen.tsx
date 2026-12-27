@@ -99,7 +99,7 @@ export function ProjectTilesScreen({
       ) : null}
       {visibleProjects.length > 0 ? (
         <div>
-          <ProjectTiles projects={visibleProjects} status={initialStatus} />
+          <ProjectTiles projects={visibleProjects} />
           <p className="mt-3 text-sm text-muted">{projectCountLabel(visibleProjects.length)}</p>
         </div>
       ) : null}

@@ -1,6 +1,7 @@
 """Renewal domain models."""
 
 from dataclasses import dataclass
+from datetime import datetime
 
 
 @dataclass(frozen=True)
@@ -16,6 +17,7 @@ class NewRenewal:
     old_expiry_date: str
     new_expiry_date: str
     renewed_on: str
+    renewed_at: datetime
     note: str = ""
 
 
@@ -26,4 +28,5 @@ class Renewal:
     old_expiry_date: str
     new_expiry_date: str
     renewed_on: str
+    renewed_at: datetime
     note: str

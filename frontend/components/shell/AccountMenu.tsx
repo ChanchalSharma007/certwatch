@@ -12,8 +12,6 @@ import { accountInitials } from "@/lib/account-initials";
 import { ACCOUNT_MENU, SIGN_OUT } from "@/components/shell/shell-messages";
 
 const ESCAPE_KEY = "Escape";
-const FOCUS_CLASS =
-  "focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-ink";
 
 export function AccountMenu({
   displayName,
@@ -44,7 +42,7 @@ export function AccountMenu({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         onClick={toggleMenu}
-        className={`inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white ${FOCUS_CLASS}`}
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white"
       >
         {accountInitials(displayName)}
       </button>
@@ -72,7 +70,7 @@ function AccountMenuPanel({
         type="button"
         role="menuitem"
         onClick={onSignOut}
-        className={`w-full rounded-full px-3 py-2 text-left text-sm text-muted hover:bg-white hover:text-ink ${FOCUS_CLASS}`}
+        className="w-full rounded-full px-3 py-2 text-left text-sm text-muted hover:bg-white hover:text-ink"
       >
         {SIGN_OUT}
       </button>

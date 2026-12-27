@@ -44,6 +44,7 @@ def renewal_json(renewal: Renewal) -> dict[str, object]:
         "old_expiry_date": renewal.old_expiry_date,
         "new_expiry_date": renewal.new_expiry_date,
         "renewed_on": renewal.renewed_on,
+        "renewed_at": renewal.renewed_at.isoformat(),
         "note": renewal.note,
     }
 

@@ -79,5 +79,6 @@ def _recorded_renewal(renewal_id: int, new_renewal: NewRenewal) -> Renewal:
         old_expiry_date=new_renewal.old_expiry_date,
         new_expiry_date=new_renewal.new_expiry_date,
         renewed_on=new_renewal.renewed_on,
+        renewed_at=new_renewal.renewed_at,
         note=new_renewal.note,
     )

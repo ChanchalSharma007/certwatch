@@ -66,6 +66,16 @@ export function filterAssets(
   return assets.filter((asset) => matchesFilters(asset, filters));
 }
 
+export function hasAppliedAssetFilters(filters: AssetFilterState): boolean {
+  return (
+    filters.query.trim() !== "" ||
+    filters.assetType !== "all" ||
+    filters.environment !== "all" ||
+    filters.ownerId !== "all" ||
+    filters.expiryStatus !== "all"
+  );
+}
+
 function matchesFilters(asset: AssetView, filters: AssetFilterState): boolean {
   return (
     matchesQuery(asset, filters.query) &&

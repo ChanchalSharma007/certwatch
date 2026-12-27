@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { AssetHeading, AssetMetadataCard } from "@/components/screens/asset-metadata-card";
 import { EditAssetDrawer } from "@/components/screens/edit-asset-drawer";
-import { ReassignDialog } from "@/components/screens/reassign-dialog";
 import { RenewDialog } from "@/components/screens/renew-dialog";
 import { RenewalHistory } from "@/components/screens/renewal-history";
 import {
@@ -17,8 +16,6 @@ import { LoadErrorBanner } from "@/components/screens/load-error-banner";
 import { OfflineBanner } from "@/components/screens/offline-banner";
 import { retryAfterHealth } from "@/components/screens/retry-after-health";
 import { useHealth } from "@/components/shell/HealthProvider";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
-import { isAdmin } from "@/lib/account-role";
 import { RenewIcon } from "@/components/icons/NavIcons";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
@@ -31,7 +28,6 @@ import {
   ASSET_DETAIL,
   ASSET_NOT_FOUND,
   EDIT_LABEL,
-  REASSIGN_LABEL,
   RENEW_LABEL,
   RENEW_TO_RECORD,
 } from "@/components/screens/asset-detail-messages";
@@ -107,9 +103,7 @@ function DetailBody({
   onReload: () => Promise<void>;
 }) {
   const { asset, renewals } = data;
-  const { account } = useAuth();
-  const canReassignOwner = isAdmin(signedInAccount(account));
-  const [panel, setPanel] = useState<"edit" | "renew" | "reassign" | null>(null);
+  const [panel, setPanel] = useState<"edit" | "renew" | null>(null);
   const timing = expiryTimingText(asset.days_until_expiry);
   const showBanner = asset.expiry_status !== "OK";
   const projectHref = projectAssetsHref(asset.project_id);
@@ -131,11 +125,6 @@ function DetailBody({
           <Button variant="secondary" onClick={() => setPanel("edit")}>
             {EDIT_LABEL}
           </Button>
-          {canReassignOwner ? (
-            <Button variant="secondary" onClick={() => setPanel("reassign")}>
-              {REASSIGN_LABEL}
-            </Button>
-          ) : null}
           <Button onClick={() => setPanel("renew")}>
             <RenewIcon className="mr-1 h-4 w-4" />
             {RENEW_LABEL}
@@ -166,16 +155,6 @@ function DetailBody({
       ) : null}
       {panel === "renew" ? (
         <RenewDialog
-          asset={asset}
-          onClose={() => setPanel(null)}
-          onSaved={async () => {
-            setPanel(null);
-            await onReload();
-          }}
-        />
-      ) : null}
-      {panel === "reassign" && canReassignOwner ? (
-        <ReassignDialog
           asset={asset}
           onClose={() => setPanel(null)}
           onSaved={async () => {

@@ -20,6 +20,11 @@ SELECT_PROJECT_BY_ID = (
 SELECT_PROJECT_NAME_FOR_OWNER = (
     f"SELECT 1 FROM {PROJECTS_TABLE} WHERE owner_id = %s AND name = %s"
 )
+UPDATE_PROJECT_OWNER = (
+    f"UPDATE {PROJECTS_TABLE} SET owner_id = %s "
+    f"WHERE id = %s "
+    f"RETURNING {PROJECT_COLUMNS}"
+)
 
 COLUMN_ID = "id"
 COLUMN_NAME = "name"

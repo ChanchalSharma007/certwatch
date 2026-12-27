@@ -24,7 +24,7 @@ from certwatch.repositories.asset_sql import (
     SELECT_ASSETS_FOR_PROJECT,
     UPDATE_ASSET,
     UPDATE_ASSET_EXPIRY,
-    UPDATE_ASSET_OWNER,
+    UPDATE_ASSET_OWNERS_FOR_PROJECT,
 )
 
 
@@ -78,15 +78,10 @@ class PostgresAssetRepository:
                 f"Could not update asset #{asset_id}."
             ) from error
 
-    def update_owner(self, asset_id: int, owner_id: int) -> Asset:
-        try:
-            return self._update_owner(asset_id, owner_id)
-        except ForeignKeyConstraintError as error:
-            raise OwnerNotFoundError(owner_id) from error
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError(
-                f"Could not update owner for asset #{asset_id}."
-            ) from error
+    def update_owners_for_project(
+        self, session: DatabaseSession, project_id: int, owner_id: int
+    ) -> None:
+        session.execute(UPDATE_ASSET_OWNERS_FOR_PROJECT, (owner_id, project_id))
 
     def update_expiry(
         self, session: DatabaseSession, asset_id: int, expiry_date: str
@@ -142,20 +137,6 @@ class PostgresAssetRepository:
         with open_connection(self._settings) as session:
             row = session.require_one(
                 UPDATE_ASSET, update_values(asset_id, asset_update)
-            )
-            session.commit()
-        return asset_from_row(row)
-
-    def _update_owner(self, asset_id: int, owner_id: int) -> Asset:
-        try:
-            return self._update_owner_row(asset_id, owner_id)
-        except MissingDatabaseRowError as error:
-            raise AssetNotFoundError(asset_id) from error
-
-    def _update_owner_row(self, asset_id: int, owner_id: int) -> Asset:
-        with open_connection(self._settings) as session:
-            row = session.require_one(
-                UPDATE_ASSET_OWNER, (owner_id, asset_id)
             )
             session.commit()
         return asset_from_row(row)

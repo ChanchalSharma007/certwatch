@@ -1,4 +1,4 @@
-"""JSON request bodies for owner, asset, renewal, and reassignment writes."""
+"""JSON request bodies for owner, asset, renewal, and project handover writes."""
 
 from pydantic import BaseModel
 
@@ -28,6 +28,10 @@ class ProjectCreateRequest(BaseModel):
     owner_id: int | None = None
 
 
+class ProjectReassignRequest(BaseModel):
+    owner_id: int
+
+
 class AssetWriteRequest(BaseModel):
     name: str
     asset_type: str
@@ -42,10 +46,6 @@ class AssetWriteRequest(BaseModel):
 class RenewalCreateRequest(BaseModel):
     new_expiry_date: str
     note: str = ""
-
-
-class OwnerReassignRequest(BaseModel):
-    owner_id: int
 
 
 def new_asset_from_request(payload: AssetWriteRequest) -> NewAsset:

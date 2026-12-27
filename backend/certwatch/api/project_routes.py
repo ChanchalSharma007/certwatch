@@ -1,4 +1,4 @@
-"""HTTP routes for project create, list, detail, and project assets."""
+"""HTTP routes for project create, list, detail, assets, and handover."""
 
 from http import HTTPStatus
 
@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends
 
 from certwatch.api.api_messages import (
     PROJECT_ASSETS_PATH,
+    PROJECT_OWNER_PATH,
     PROJECT_PATH,
     PROJECTS_PATH,
     REPORTS_PROJECTS_PATH,
@@ -17,7 +18,7 @@ from certwatch.api.json_mapping import (
     project_summary_json,
     project_view_json,
 )
-from certwatch.api.request_models import ProjectCreateRequest
+from certwatch.api.request_models import ProjectCreateRequest, ProjectReassignRequest
 from certwatch.api.service_access import current_services
 from certwatch.domain.account import Account
 from certwatch.domain.auth_errors import AccessDeniedError
@@ -76,6 +77,20 @@ def list_project_assets(
         asset_view_json(asset)
         for asset in services.projects.list_project_assets(account, project_id)
     ]
+
+
+@project_router.put(PROJECT_OWNER_PATH)
+def reassign_project(
+    project_id: int,
+    payload: ProjectReassignRequest,
+    account: Account = Depends(current_account),
+    services: AppServices = Depends(current_services),
+) -> dict[str, object]:
+    return project_view_json(
+        services.project_reassignment.reassign_project(
+            account, project_id, payload.owner_id
+        )
+    )
 
 
 def _project_owner_id(account: Account, requested_owner_id: int | None) -> int:

@@ -27,11 +27,11 @@ import {
   PROJECTS_PATH,
   REPORTS_PROJECTS_PATH,
   REPORTS_SUMMARY_PATH,
-  assetOwnerPath,
   assetPath,
   assetRenewalsPath,
   environmentReportPath,
   projectAssetsPath,
+  projectOwnerPath,
   projectPath,
 } from "@/lib/api-paths";
 import type {
@@ -106,6 +106,15 @@ export async function createProject(payload: ProjectCreate): Promise<Project> {
   return parseProject(await apiPost<unknown>(PROJECTS_PATH, payload));
 }
 
+export async function reassignProject(
+  projectId: number,
+  ownerId: number,
+): Promise<ProjectView> {
+  return parseProjectView(
+    await apiPut<unknown>(projectOwnerPath(projectId), { owner_id: ownerId }),
+  );
+}
+
 export async function fetchProjectSummary(): Promise<ProjectSummary> {
   return parseProjectSummary(await apiGet<unknown>(REPORTS_PROJECTS_PATH));
 }
@@ -123,13 +132,6 @@ export async function updateAsset(
   payload: AssetWrite,
 ): Promise<AssetView> {
   return parseAsset(await apiPut<unknown>(assetPath(assetId), payload));
-}
-
-export async function reassignOwner(
-  assetId: number,
-  ownerId: number,
-): Promise<AssetView> {
-  return parseAsset(await apiPut<unknown>(assetOwnerPath(assetId), { owner_id: ownerId }));
 }
 
 export async function fetchRenewals(assetId: number): Promise<Renewal[]> {

@@ -67,13 +67,13 @@ class InMemoryAssetRepository:
                 return updated_asset
         raise AssetNotFoundError(asset_id)
 
-    def update_owner(self, asset_id: int, owner_id: int) -> Asset:
-        for index, asset in enumerate(self._assets):
-            if asset.id == asset_id:
-                updated_asset = replace(asset, owner_id=owner_id)
-                self._assets[index] = updated_asset
-                return updated_asset
-        raise AssetNotFoundError(asset_id)
+    def update_owners_for_project(self, project_id: int, owner_id: int) -> None:
+        self._assets = [
+            replace(asset, owner_id=owner_id)
+            if asset.project_id == project_id
+            else asset
+            for asset in self._assets
+        ]
 
     def update_expiry(self, asset_id: int, expiry_date: str) -> Asset:
         for index, asset in enumerate(self._assets):

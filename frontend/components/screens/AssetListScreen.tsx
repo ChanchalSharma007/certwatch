@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { AssetFiltersWithStatus } from "@/components/assets/AssetFilters";
 import { AssetTable } from "@/components/assets/AssetTable";
+import { ReassignProjectDialog } from "@/components/projects/reassign-project-dialog";
+import { REASSIGN_PROJECT } from "@/components/projects/reassign-project-messages";
 import { useLoadedData } from "@/components/screens/useLoadedData";
 import { LoadErrorBanner } from "@/components/screens/load-error-banner";
 import { OfflineBanner } from "@/components/screens/offline-banner";
@@ -46,11 +49,13 @@ type ProjectAssetsData = {
 };
 
 export function AssetListScreen({ projectId }: { projectId: number }) {
+  const router = useRouter();
   const { isOnline, isChecking, refreshHealth } = useHealth();
   const { openAddAsset } = useOverlay();
   const loader = useCallback(() => loadProjectAssets(projectId), [projectId]);
   const { data, error, isLoading, reload } = useLoadedData(loader);
   const [filters, setFilters] = useState<AssetFilterState>(EMPTY_ASSET_FILTERS);
+  const [isReassigning, setIsReassigning] = useState(false);
   const visibleAssets = useMemo(
     () => (data ? filterAssets(data.assets, filters) : []),
     [data, filters],
@@ -74,9 +79,18 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
         title={data?.project.name ?? NAV_PROJECTS}
         subtitle={PROJECT_ASSETS_SUBTITLE}
         actions={
-          <Button onClick={openAddAsset} disabled={!isOnline}>
-            {ADD_ASSET}
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => setIsReassigning(true)}
+              disabled={!isOnline || data === null}
+            >
+              {REASSIGN_PROJECT}
+            </Button>
+            <Button onClick={openAddAsset} disabled={!isOnline}>
+              {ADD_ASSET}
+            </Button>
+          </>
         }
       />
       {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
@@ -110,6 +124,16 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
           <AssetTable assets={visibleAssets} />
           <p className="mt-3 text-sm text-muted">{assetCountLabel(visibleAssets.length)}</p>
         </GlassCard>
+      ) : null}
+      {isReassigning && data !== null ? (
+        <ReassignProjectDialog
+          project={data.project}
+          onClose={() => setIsReassigning(false)}
+          onReassigned={() => {
+            setIsReassigning(false);
+            router.push(PROJECTS_HREF);
+          }}
+        />
       ) : null}
     </div>
   );

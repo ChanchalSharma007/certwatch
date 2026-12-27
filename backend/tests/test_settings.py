@@ -14,7 +14,9 @@ from certwatch.config.settings_keys import (
     DB_PORT_KEY,
     DB_USER_KEY,
     DUE_SOON_DAYS_KEY,
+    SECRET_KEY_KEY,
 )
+from tests.auth_cipher import TEST_SECRET_KEY
 
 
 def test_load_settings_raises_when_required_keys_are_missing(
@@ -64,6 +66,7 @@ def _settings_from_complete_environment(
     monkeypatch.setenv(DB_USER_KEY, "cert_user")
     monkeypatch.setenv(DB_PASSWORD_KEY, "secret")
     monkeypatch.setenv(DUE_SOON_DAYS_KEY, "7")
+    monkeypatch.setenv(SECRET_KEY_KEY, TEST_SECRET_KEY)
     empty_env = tmp_path / ".env"
     empty_env.write_text("", encoding="utf-8")
     return load_settings_from(empty_env)

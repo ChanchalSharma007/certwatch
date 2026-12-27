@@ -5,6 +5,10 @@ export const AUTH_LOGIN_PATH = "/auth/login";
 export const AUTH_LOGOUT_PATH = "/auth/logout";
 export const AUTH_ME_PATH = "/auth/me";
 export const OWNERS_PATH = "/owners";
+
+export function ownerPath(ownerId: number): string {
+  return `${OWNERS_PATH}/${ownerId}`;
+}
 export const PROJECTS_PATH = "/projects";
 export const ASSETS_PATH = "/assets";
 export const REPORTS_SUMMARY_PATH = "/reports/summary";
@@ -28,10 +32,6 @@ export function assetOwnerPath(assetId: number): string {
 
 export function assetRenewalsPath(assetId: number): string {
   return `${assetPath(assetId)}/renewals`;
-}
-
-export function ownerReportPath(ownerId: number): string {
-  return `/reports/owners/${ownerId}`;
 }
 
 export function environmentReportPath(environment: string): string {

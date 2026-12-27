@@ -55,6 +55,7 @@ export function parseOwner(payload: unknown): Owner {
     id: readNumber(body, "id"),
     name: readString(body, "name"),
     email: readString(body, "email"),
+    password: readOptionalPassword(body.password),
   };
 }
 
@@ -191,6 +192,16 @@ function readString(body: Record<string, unknown>, key: string): string {
 function readNumber(body: Record<string, unknown>, key: string): number {
   const value = body[key];
   if (typeof value !== "number" || Number.isNaN(value)) {
+    throw invalidPayload();
+  }
+  return value;
+}
+
+function readOptionalPassword(value: unknown): string | null {
+  if (value === undefined || value === null) {
+    return null;
+  }
+  if (typeof value !== "string") {
     throw invalidPayload();
   }
   return value;

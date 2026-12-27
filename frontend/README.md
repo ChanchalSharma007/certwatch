@@ -43,8 +43,7 @@ The browser calls `/certwatch-api/...`. Next.js forwards those requests to the F
 | `/assets/[assetId]` | Asset detail |
 | `/assets`, `/due-soon`, `/overdue` | Redirect to Projects, keeping the matching status filter |
 | `/owners` | Owners |
-| `/reports` | Summary report |
-| `/reports/owners` | Assets by owner |
+| `/reports` | Project counts, grouped by environment and project |
 | `/reports/environments` | Assets by environment |
 
 ## Other commands

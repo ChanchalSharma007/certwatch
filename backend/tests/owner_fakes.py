@@ -38,6 +38,19 @@ class InMemoryOwnerRepository:
     def email_exists(self, email: str) -> bool:
         return any(owner.email == email for owner in self._owners)
 
+    def email_belongs_to_other(self, email: str, owner_id: int) -> bool:
+        return any(
+            owner.email == email and owner.id != owner_id for owner in self._owners
+        )
+
+    def update(self, owner_id: int, name: str, email: str) -> Owner:
+        current = self.get_by_id(owner_id)
+        updated = Owner(id=current.id, name=name, email=email)
+        self._owners = [
+            updated if owner.id == owner_id else owner for owner in self._owners
+        ]
+        return updated
+
     def get_by_id(self, owner_id: int) -> Owner:
         for owner in self._owners:
             if owner.id == owner_id:

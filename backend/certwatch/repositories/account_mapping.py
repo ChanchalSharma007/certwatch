@@ -9,6 +9,7 @@ from certwatch.repositories.account_sql import (
     COLUMN_ID,
     COLUMN_IS_ACTIVE,
     COLUMN_OWNER_ID,
+    COLUMN_PASSWORD_CIPHER,
     COLUMN_PASSWORD_HASH,
     COLUMN_ROLE,
 )
@@ -18,12 +19,14 @@ from certwatch.repositories.account_sql import (
 class StoredAccount:
     account: Account
     password_hash: str
+    password_cipher: str
 
 
 def stored_account_from_row(row: DatabaseRow, display_name: str) -> StoredAccount:
     return StoredAccount(
         account=account_from_row(row, display_name),
         password_hash=row.text(COLUMN_PASSWORD_HASH),
+        password_cipher=row.optional_text(COLUMN_PASSWORD_CIPHER),
     )
 
 

@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { displayGroupLabel, sortEnvironmentCounts } from "@/lib/environment-label";
-import type { GroupCount } from "@/types/certwatch";
+import type { BreakdownRow } from "@/lib/report-breakdown";
 
 export function BreakdownCard({
   title,
@@ -11,10 +10,9 @@ export function BreakdownCard({
   title: string;
   actionHref: string;
   actionLabel: string;
-  rows: GroupCount[];
+  rows: BreakdownRow[];
 }) {
-  const orderedRows = sortEnvironmentCounts(rows);
-  const maxCount = Math.max(...orderedRows.map((row) => row.count), 1);
+  const maxCount = Math.max(...rows.map((row) => row.count), 1);
 
   return (
     <section className="glass-card p-4">
@@ -25,10 +23,10 @@ export function BreakdownCard({
         </Link>
       </div>
       <div className="space-y-3">
-        {orderedRows.map((row) => (
-          <div key={row.label}>
+        {rows.map((row) => (
+          <div key={row.key}>
             <div className="mb-1 flex items-center justify-between text-sm">
-              <span>{displayGroupLabel(row.label)}</span>
+              <span>{row.label}</span>
               <span className="text-muted">{row.count}</span>
             </div>
             <div className="h-1.5 rounded-full bg-canvas">

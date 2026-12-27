@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PILL_NAV_ITEMS, isActivePath } from "@/components/shell/nav-items";
+import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
+import { isActivePath, navItemsForAccount } from "@/components/shell/nav-items";
 import { PRIMARY_NAV_LABEL } from "@/components/shell/shell-messages";
 
 export function FloatingNav() {
   const pathname = usePathname();
+  const { account } = useAuth();
+  const items = navItemsForAccount(signedInAccount(account));
+
+  if (items.length < 2) {
+    return null;
+  }
 
   return (
     <nav
@@ -14,7 +21,7 @@ export function FloatingNav() {
       className="fixed bottom-4 left-1/2 z-30 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
     >
       <ul className="glass-card flex w-max max-w-full items-center gap-1 overflow-x-auto px-2 py-2">
-        {PILL_NAV_ITEMS.map((item) => {
+        {items.map((item) => {
           const active = isActivePath(pathname, item.href);
           return (
             <li key={item.href} className="shrink-0">

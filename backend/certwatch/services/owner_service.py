@@ -18,6 +18,10 @@ class OwnerStore(Protocol):
 
     def email_exists(self, email: str) -> bool: ...
 
+    def email_belongs_to_other(self, email: str, owner_id: int) -> bool: ...
+
+    def update(self, owner_id: int, name: str, email: str) -> Owner: ...
+
     def get_by_id(self, owner_id: int) -> Owner: ...
 
 
@@ -34,6 +38,22 @@ class OwnerService:
 
     def list_owners(self) -> list[Owner]:
         return self._owners.list_all()
+
+    def update_owner(self, owner_id: int, name: str, email: str) -> Owner:
+        cleaned_name, cleaned_email = self.require_owner_update(
+            owner_id, name, email
+        )
+        return self._owners.update(owner_id, cleaned_name, cleaned_email)
+
+    def require_owner_update(
+        self, owner_id: int, name: str, email: str
+    ) -> tuple[str, str]:
+        self._owners.get_by_id(owner_id)
+        cleaned_name = _require_name(name)
+        cleaned_email = _require_email(email)
+        if self._owners.email_belongs_to_other(cleaned_email, owner_id):
+            raise DuplicateOwnerEmailError(cleaned_email)
+        return cleaned_name, cleaned_email
 
 
 def _require_name(name: str) -> str:

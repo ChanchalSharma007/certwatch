@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { AssetForm } from "@/components/forms/AssetForm";
-import { OwnerForm } from "@/components/forms/OwnerForm";
 import { ProjectForm } from "@/components/forms/ProjectForm";
+import { AddOwnerDrawer, EditOwnerDrawer } from "@/components/shell/owner-drawers";
 import { Drawer } from "@/components/ui/Drawer";
 import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
@@ -12,15 +12,12 @@ import { isAdmin } from "@/lib/account-role";
 import { detailFromUnknown } from "@/lib/api-error";
 import {
   createAsset,
-  createOwner,
   createProject,
   fetchOwners,
   fetchProjects,
 } from "@/lib/certwatch-api";
 import {
   ADD_ASSET_TITLE,
-  ADD_OWNER_SUBTITLE,
-  ADD_OWNER_TITLE,
   ADD_PROJECT_SUBTITLE,
   ADD_PROJECT_TITLE,
   ASSET_FORM_SUBTITLE,
@@ -28,6 +25,7 @@ import {
   OWNER_SAVED,
   PROJECT_SAVED,
 } from "@/components/forms/form-messages";
+import { OWNER_UPDATED } from "@/components/screens/owners-messages";
 import { CHECK_CONNECTION } from "@/components/screens/load-messages";
 import { LOADING_LABEL } from "@/components/ui/ui-messages";
 import type { Owner, ProjectView } from "@/types/certwatch";
@@ -35,7 +33,8 @@ import type { Owner, ProjectView } from "@/types/certwatch";
 export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   const { account } = useAuth();
   const signedIn = signedInAccount(account);
-  const { overlay, openAddOwner, openAddProject, closeOverlay } = useOverlay();
+  const { overlay, editingOwner, openAddOwner, openAddProject, closeOverlay } =
+    useOverlay();
   const { showToast } = useToast();
   const [owners, setOwners] = useState<Owner[]>([]);
   const [projects, setProjects] = useState<ProjectView[]>([]);
@@ -127,6 +126,22 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         onSubmitError={setSubmitError}
         onSaved={() => {
           showToast(OWNER_SAVED);
+          closeOverlay();
+          onChanged();
+        }}
+      />
+    );
+  }
+
+  if (overlay === "editOwner" && canManageOwners && editingOwner !== null) {
+    return (
+      <EditOwnerDrawer
+        owner={editingOwner}
+        submitError={submitError}
+        onClose={closeOverlay}
+        onSubmitError={setSubmitError}
+        onSaved={() => {
+          showToast(OWNER_UPDATED);
           closeOverlay();
           onChanged();
         }}
@@ -243,35 +258,3 @@ function AddProjectDrawer({
   );
 }
 
-function AddOwnerDrawer({
-  submitError,
-  onClose,
-  onSubmitError,
-  onSaved,
-}: {
-  submitError: string;
-  onClose: () => void;
-  onSubmitError: (message: string) => void;
-  onSaved: () => void;
-}) {
-  return (
-    <Drawer
-      title={ADD_OWNER_TITLE}
-      subtitle={ADD_OWNER_SUBTITLE}
-      onClose={onClose}
-    >
-      <OwnerForm
-        submitError={submitError}
-        onCancel={onClose}
-        onSubmit={async (payload) => {
-          try {
-            await createOwner(payload);
-            onSaved();
-          } catch (error: unknown) {
-            onSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-          }
-        }}
-      />
-    </Drawer>
-  );
-}

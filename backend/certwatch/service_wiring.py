@@ -14,6 +14,7 @@ from certwatch.repositories import (
 )
 from certwatch.repositories.access_token_repository import PostgresAccessTokenRepository
 from certwatch.repositories.account_repository import PostgresAccountRepository
+from certwatch.repositories.owner_login_writer import PostgresOwnerLoginWriter
 from certwatch.repositories.project_repository import PostgresProjectRepository
 from certwatch.services import (
     AssetService,
@@ -27,6 +28,8 @@ from certwatch.services import (
 from certwatch.services.asset_service import AssetServiceDependencies
 from certwatch.services.auth_service import AuthService
 from certwatch.services.inventory_access import InventoryAccess
+from certwatch.services.owner_login_service import OwnerLoginService
+from certwatch.services.password_cipher import PasswordCipher
 from certwatch.services.project_service import ProjectService
 
 
@@ -40,11 +43,13 @@ class AppServices:
     auth: AuthService
     projects: ProjectService
     inventory: InventoryAccess
+    owner_logins: OwnerLoginService
 
 
 def build_services() -> AppServices:
     settings = load_settings()
     owner_repository = PostgresOwnerRepository(settings)
+    account_repository = PostgresAccountRepository(settings, owner_repository)
     asset_repository = PostgresAssetRepository(settings)
     project_repository = PostgresProjectRepository(settings)
     clock = SystemClock()
@@ -64,10 +69,16 @@ def build_services() -> AppServices:
     projects = ProjectService(project_repository, owner_repository, assets)
     renewals = _renewal_service(settings, asset_repository, clock)
     auth = AuthService(
-        PostgresAccountRepository(settings, owner_repository),
+        account_repository,
         PostgresAccessTokenRepository(settings),
         clock,
         settings.token_hours,
+        PasswordCipher(settings.secret_key),
+    )
+    owner_logins = OwnerLoginService(
+        owners,
+        auth,
+        PostgresOwnerLoginWriter(settings, owner_repository, account_repository),
     )
     _ensure_admin(settings, auth)
     return AppServices(
@@ -88,6 +99,7 @@ def build_services() -> AppServices:
         auth=auth,
         projects=projects,
         inventory=InventoryAccess(projects, assets),
+        owner_logins=owner_logins,
     )
 
 

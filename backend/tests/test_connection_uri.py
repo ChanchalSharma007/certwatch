@@ -41,4 +41,5 @@ def _settings(
         admin_name=DEFAULT_ADMIN_NAME,
         admin_email="",
         admin_password="",
+        secret_key="test-secret",
     )

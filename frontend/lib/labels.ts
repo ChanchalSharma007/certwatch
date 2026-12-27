@@ -1,4 +1,4 @@
-import type { AssetType, Environment, ExpiryStatus } from "@/types/certwatch";
+import type { AssetType, Environment, ExpiryStatus } from "../types/certwatch.ts";
 
 export const ASSET_TYPE_LABELS: Record<AssetType, string> = {
   certificate: "Certificate",

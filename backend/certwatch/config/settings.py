@@ -22,7 +22,8 @@ from certwatch.config.settings_keys import (
     DUE_SOON_DAYS_KEY,
     ENV_FILE_NAME,
     MINIMUM_POSITIVE_VALUE,
-    REQUIRED_DATABASE_KEYS,
+    REQUIRED_SETTING_KEYS,
+    SECRET_KEY_KEY,
     TOKEN_HOURS_KEY,
 )
 from certwatch.errors import CertWatchError
@@ -44,6 +45,7 @@ class Settings:
     admin_name: str
     admin_email: str
     admin_password: str
+    secret_key: str
 
 
 def load_settings() -> Settings:
@@ -70,6 +72,7 @@ def _load_settings_from_path(env_file_path: Path) -> Settings:
         admin_name=_read_optional_text(ADMIN_NAME_KEY, DEFAULT_ADMIN_NAME),
         admin_email=_read_optional_text(ADMIN_EMAIL_KEY, ""),
         admin_password=_read_optional_text(ADMIN_PASSWORD_KEY, ""),
+        secret_key=os.environ[SECRET_KEY_KEY].strip(),
     )
 
 
@@ -79,7 +82,7 @@ def _default_env_file_path() -> Path:
 
 
 def _require_database_keys() -> None:
-    missing_keys = [key for key in REQUIRED_DATABASE_KEYS if not os.getenv(key)]
+    missing_keys = [key for key in REQUIRED_SETTING_KEYS if not os.getenv(key)]
     if missing_keys:
         raise MissingSettingsError(_missing_keys_message(missing_keys))
 

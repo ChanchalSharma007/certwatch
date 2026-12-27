@@ -19,6 +19,7 @@ export type Owner = {
   id: number;
   name: string;
   email: string;
+  password: string | null;
 };
 
 export type Account = {

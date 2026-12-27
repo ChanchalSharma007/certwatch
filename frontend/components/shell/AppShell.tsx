@@ -9,7 +9,13 @@ import { OverlayHost } from "@/components/shell/OverlayHost";
 import { OverlayProvider } from "@/components/shell/OverlayProvider";
 import { ToastProvider } from "@/components/shell/ToastProvider";
 import { TopBar } from "@/components/shell/TopBar";
+import { isAdmin } from "@/lib/account-role";
 import { LOGIN_PATH } from "@/lib/auth-keys";
+import {
+  homePathForAccount,
+  shouldLeaveAdminPortal,
+  shouldLeaveOwnerPortal,
+} from "@/lib/portal-home";
 import { CHECKING_SESSION, SHELL_MAX_WIDTH_CLASS } from "@/components/shell/shell-messages";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -29,9 +35,11 @@ export function AppShell({ children }: { children: ReactNode }) {
 function ShellFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { isReady, isSignedIn } = useAuth();
+  const { account, isReady, isSignedIn } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
   const isLoginPath = pathname === LOGIN_PATH;
+  const signedIn = account;
+  const isRedirecting = needsPortalRedirect(signedIn, pathname, isLoginPath);
 
   useEffect(() => {
     if (!isReady) {
@@ -41,12 +49,23 @@ function ShellFrame({ children }: { children: ReactNode }) {
       router.replace(LOGIN_PATH);
       return;
     }
-    if (isSignedIn && isLoginPath) {
-      router.replace("/");
+    if (signedIn === null) {
+      return;
     }
-  }, [isLoginPath, isReady, isSignedIn, router]);
+    if (isLoginPath) {
+      router.replace(homePathForAccount(signedIn));
+      return;
+    }
+    if (shouldLeaveAdminPortal(signedIn, pathname)) {
+      router.replace(homePathForAccount(signedIn));
+      return;
+    }
+    if (shouldLeaveOwnerPortal(signedIn, pathname)) {
+      router.replace(homePathForAccount(signedIn));
+    }
+  }, [isLoginPath, isReady, isSignedIn, pathname, router, signedIn]);
 
-  if (!isReady || (!isSignedIn && !isLoginPath) || (isSignedIn && isLoginPath)) {
+  if (!isReady || (!isSignedIn && !isLoginPath) || isRedirecting) {
     return (
       <div className="flex min-h-screen items-center justify-center px-4">
         <p className="text-sm text-muted">{CHECKING_SESSION}</p>
@@ -58,19 +77,39 @@ function ShellFrame({ children }: { children: ReactNode }) {
     return children;
   }
 
+  const isAdminPortal = signedIn !== null && isAdmin(signedIn);
+  const mainPadding = isAdminPortal ? "pb-10" : "pb-28";
+
   return (
     <>
       <div className="flex min-h-screen flex-col">
         <TopBar />
         <main
-          className={`mx-auto flex w-full ${SHELL_MAX_WIDTH_CLASS} flex-1 flex-col px-4 pb-28 pt-2 md:px-8`}
+          className={`mx-auto flex w-full ${SHELL_MAX_WIDTH_CLASS} flex-1 flex-col px-4 ${mainPadding} pt-2 md:px-8`}
           key={refreshKey}
         >
           {children}
         </main>
-        <FloatingNav />
+        {isAdminPortal ? null : <FloatingNav />}
       </div>
       <OverlayHost onChanged={() => setRefreshKey((value) => value + 1)} />
     </>
+  );
+}
+
+function needsPortalRedirect(
+  account: ReturnType<typeof useAuth>["account"],
+  pathname: string,
+  isLoginPath: boolean,
+): boolean {
+  if (account === null) {
+    return false;
+  }
+  if (isLoginPath) {
+    return true;
+  }
+  return (
+    shouldLeaveAdminPortal(account, pathname) ||
+    shouldLeaveOwnerPortal(account, pathname)
   );
 }

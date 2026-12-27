@@ -12,6 +12,7 @@ from certwatch.services.demo_seed_service import (
     DemoSeedService,
 )
 from certwatch.services.inventory_access import InventoryAccess
+from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.owner_service import OwnerService
 from certwatch.services.project_service import ProjectService
 from certwatch.services.renewal_service import RenewalService
@@ -21,6 +22,7 @@ from tests.asset_fakes import (
     InMemoryAssetRepository,
     default_expiry_classifier,
 )
+from tests.auth_cipher import build_test_password_cipher
 from tests.auth_fakes import (
     TEST_ADMIN_EMAIL,
     TEST_ADMIN_NAME,
@@ -33,6 +35,7 @@ from tests.auth_fakes import (
 from tests.project_fakes import DEFAULT_PROJECT_NAME
 from tests.fixed_clock import FixedClock
 from tests.owner_fakes import InMemoryOwnerRepository
+from tests.owner_login_fakes import InMemoryOwnerLoginWriter
 from tests.project_fakes import InMemoryProjectRepository
 from tests.renewal_fakes import InMemoryRenewalStore
 
@@ -61,11 +64,18 @@ def app_services() -> AppServices:
         InMemoryRenewalStore(asset_repository),
         clock,
     )
+    account_repository = InMemoryAccountRepository()
     auth = AuthService(
-        InMemoryAccountRepository(),
+        account_repository,
         InMemoryAccessTokenRepository(),
         clock,
         TEST_TOKEN_HOURS,
+        build_test_password_cipher(),
+    )
+    owner_logins = OwnerLoginService(
+        owners,
+        auth,
+        InMemoryOwnerLoginWriter(owner_repository, account_repository),
     )
     auth.ensure_admin_account(
         TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME
@@ -88,6 +98,7 @@ def app_services() -> AppServices:
         auth=auth,
         projects=projects,
         inventory=InventoryAccess(projects, assets),
+        owner_logins=owner_logins,
     )
 
 

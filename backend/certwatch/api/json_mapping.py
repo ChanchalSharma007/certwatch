@@ -18,6 +18,12 @@ def owner_json(owner: Owner) -> dict[str, object]:
     }
 
 
+def admin_owner_json(owner: Owner, password: str) -> dict[str, object]:
+    payload = owner_json(owner)
+    payload["password"] = password if password != "" else None
+    return payload
+
+
 def asset_view_json(asset: AssetView) -> dict[str, object]:
     return {
         "id": asset.id,

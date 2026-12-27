@@ -53,6 +53,11 @@ body {
   backdrop-filter: blur(24px);
 }
 
+.owner-tile {
+  border-radius: 20px;
+  box-shadow: 0 12px 36px rgb(37 38 63 / 0.08);
+}
+
 :focus,
 :focus-visible {
   outline: none;

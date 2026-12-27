@@ -56,3 +56,22 @@ def test_list_owners_returns_saved_owners() -> None:
         "alice@example.com",
         "bob@example.com",
     ]
+
+
+def test_update_owner_changes_name_and_email() -> None:
+    service = OwnerService(InMemoryOwnerRepository())
+    owner = service.add_owner("Alice Platform", "alice@example.com")
+
+    updated = service.update_owner(owner.id, "Alice Renewals", "Alice.Renewals@example.com")
+
+    assert updated.name == "Alice Renewals"
+    assert updated.email == "alice.renewals@example.com"
+
+
+def test_update_owner_rejects_another_owners_email() -> None:
+    service = OwnerService(InMemoryOwnerRepository())
+    owner = service.add_owner("Alice Platform", "alice@example.com")
+    service.add_owner("Bob Security", "bob@example.com")
+
+    with pytest.raises(DuplicateOwnerEmailError, match="bob@example.com"):
+        service.update_owner(owner.id, "Alice Platform", "bob@example.com")

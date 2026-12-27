@@ -30,6 +30,7 @@ class InMemoryAccountRepository:
         role: str,
         owner_id: int | None,
         display_name: str,
+        password_cipher: str,
     ) -> Account:
         if self.email_exists(email):
             raise DuplicateAccountEmailError(email)
@@ -42,7 +43,11 @@ class InMemoryAccountRepository:
             display_name=display_name,
         )
         self._accounts.append(
-            StoredAccount(account=account, password_hash=password_hash)
+            StoredAccount(
+                account=account,
+                password_hash=password_hash,
+                password_cipher=password_cipher,
+            )
         )
         self._next_id += 1
         return account
@@ -53,6 +58,12 @@ class InMemoryAccountRepository:
                 return stored
         raise AccountNotFoundError(email)
 
+    def get_stored_by_owner_id(self, owner_id: int) -> StoredAccount:
+        for stored in self._accounts:
+            if stored.account.owner_id == owner_id:
+                return stored
+        raise AccountNotFoundError(str(owner_id))
+
     def get_by_id(self, account_id: int) -> Account:
         for stored in self._accounts:
             if stored.account.id == account_id:
@@ -61,6 +72,41 @@ class InMemoryAccountRepository:
 
     def email_exists(self, email: str) -> bool:
         return any(stored.account.email == email for stored in self._accounts)
+
+    def email_belongs_to_other(self, email: str, account_id: int) -> bool:
+        return any(
+            stored.account.email == email and stored.account.id != account_id
+            for stored in self._accounts
+        )
+
+    def update_owner_login(
+        self,
+        owner_id: int,
+        email: str,
+        password_hash: str,
+        password_cipher: str,
+    ) -> Account:
+        stored = self.get_stored_by_owner_id(owner_id)
+        if self.email_belongs_to_other(email, stored.account.id):
+            raise DuplicateAccountEmailError(email)
+        updated = Account(
+            id=stored.account.id,
+            email=email,
+            role=stored.account.role,
+            owner_id=owner_id,
+            is_active=stored.account.is_active,
+            display_name=stored.account.display_name,
+        )
+        replacement = StoredAccount(
+            account=updated,
+            password_hash=password_hash,
+            password_cipher=password_cipher,
+        )
+        self._accounts = [
+            replacement if item.account.id == stored.account.id else item
+            for item in self._accounts
+        ]
+        return updated
 
 
 class InMemoryAccessTokenRepository:

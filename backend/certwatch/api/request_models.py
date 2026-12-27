@@ -12,6 +12,12 @@ class OwnerCreateRequest(BaseModel):
     password: str
 
 
+class OwnerUpdateRequest(BaseModel):
+    name: str
+    email: str
+    password: str = ""
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str

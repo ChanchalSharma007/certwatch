@@ -2,10 +2,14 @@
 
 from http import HTTPStatus
 
+from fastapi.testclient import TestClient
+
 from certwatch.api.api_messages import OWNERS_PATH
+from certwatch.domain.auth_errors import ACCESS_DENIED
 from certwatch.domain.owner_errors import DuplicateOwnerEmailError
+from certwatch.services.auth_messages import SHORT_PASSWORD
 from certwatch.services.owner_service import EMPTY_OWNER_NAME
-from tests.api_fakes import api_client
+from tests.api_fakes import api_client, login, seed_owner
 from tests.auth_fakes import TEST_OWNER_PASSWORD
 
 OWNER_NAME = "Alice Platform"
@@ -14,10 +18,15 @@ PADDED_OWNER_NAME = "  Alice Platform  "
 MIXED_CASE_EMAIL = "Alice@Example.COM"
 SECOND_OWNER_NAME = "Bob Security"
 SECOND_OWNER_EMAIL = "bob@example.com"
+UPDATED_OWNER_NAME = "Alice Renewals"
+UPDATED_OWNER_EMAIL = "alice.renewals@example.com"
+UPDATED_OWNER_PASSWORD = "renewed-pass"
+SHORT_OWNER_PASSWORD = "short"
 FIRST_OWNER_ID = 1
+OWNER_ITEM_PATH = f"{OWNERS_PATH}/{FIRST_OWNER_ID}"
 
 
-def test_add_owner_returns_the_saved_owner() -> None:
+def test_add_owner_returns_the_saved_owner_and_password() -> None:
     client = api_client()
 
     response = client.post(
@@ -29,6 +38,7 @@ def test_add_owner_returns_the_saved_owner() -> None:
         "id": FIRST_OWNER_ID,
         "name": OWNER_NAME,
         "email": OWNER_EMAIL,
+        "password": TEST_OWNER_PASSWORD,
     }
 
 
@@ -88,7 +98,7 @@ def test_list_owners_returns_an_empty_list() -> None:
     assert response.json() == []
 
 
-def test_list_owners_returns_saved_owners() -> None:
+def test_list_owners_returns_saved_owners_with_passwords_for_admin() -> None:
     client = api_client()
     client.post(OWNERS_PATH, json={"name": OWNER_NAME, "email": OWNER_EMAIL, "password": TEST_OWNER_PASSWORD})
     client.post(
@@ -106,3 +116,96 @@ def test_list_owners_returns_saved_owners() -> None:
         OWNER_EMAIL,
         SECOND_OWNER_EMAIL,
     ]
+    assert [owner["password"] for owner in response.json()] == [
+        TEST_OWNER_PASSWORD,
+        TEST_OWNER_PASSWORD,
+    ]
+
+
+def test_list_owners_hides_passwords_from_an_owner() -> None:
+    client = api_client()
+    seed_owner(client, OWNER_NAME, OWNER_EMAIL)
+    owner_client = TestClient(client.app)
+    login(owner_client, OWNER_EMAIL, TEST_OWNER_PASSWORD)
+
+    response = owner_client.get(OWNERS_PATH)
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json() == [
+        {"id": FIRST_OWNER_ID, "name": OWNER_NAME, "email": OWNER_EMAIL}
+    ]
+
+
+def test_update_owner_changes_name_email_and_password() -> None:
+    client = api_client()
+    seed_owner(client, OWNER_NAME, OWNER_EMAIL)
+
+    response = client.put(
+        OWNER_ITEM_PATH,
+        json={
+            "name": UPDATED_OWNER_NAME,
+            "email": UPDATED_OWNER_EMAIL,
+            "password": UPDATED_OWNER_PASSWORD,
+        },
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json() == {
+        "id": FIRST_OWNER_ID,
+        "name": UPDATED_OWNER_NAME,
+        "email": UPDATED_OWNER_EMAIL,
+        "password": UPDATED_OWNER_PASSWORD,
+    }
+
+
+def test_update_owner_keeps_the_password_when_it_is_blank() -> None:
+    client = api_client()
+    seed_owner(client, OWNER_NAME, OWNER_EMAIL)
+
+    response = client.put(
+        OWNER_ITEM_PATH,
+        json={"name": UPDATED_OWNER_NAME, "email": OWNER_EMAIL, "password": ""},
+    )
+
+    assert response.json()["password"] == TEST_OWNER_PASSWORD
+    owner_client = TestClient(client.app)
+    token = login(owner_client, OWNER_EMAIL, TEST_OWNER_PASSWORD)
+    assert token != ""
+
+
+def test_update_owner_keeps_the_saved_owner_when_the_password_is_too_short() -> None:
+    client = api_client()
+    seed_owner(client, OWNER_NAME, OWNER_EMAIL)
+
+    response = client.put(
+        OWNER_ITEM_PATH,
+        json={
+            "name": UPDATED_OWNER_NAME,
+            "email": UPDATED_OWNER_EMAIL,
+            "password": SHORT_OWNER_PASSWORD,
+        },
+    )
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert response.json()["detail"] == SHORT_PASSWORD
+    owners = client.get(OWNERS_PATH).json()
+    assert owners[0]["name"] == OWNER_NAME
+    assert owners[0]["email"] == OWNER_EMAIL
+    owner_client = TestClient(client.app)
+    token = login(owner_client, OWNER_EMAIL, TEST_OWNER_PASSWORD)
+    assert token != ""
+
+
+def test_owner_cannot_update_an_owner() -> None:
+    client = api_client()
+    seed_owner(client, OWNER_NAME, OWNER_EMAIL)
+    owner_client = TestClient(client.app)
+    login(owner_client, OWNER_EMAIL, TEST_OWNER_PASSWORD)
+
+    response = owner_client.put(
+        OWNER_ITEM_PATH,
+        json={"name": UPDATED_OWNER_NAME, "email": OWNER_EMAIL, "password": ""},
+    )
+
+    assert response.status_code == HTTPStatus.FORBIDDEN
+    assert response.json()["detail"] == ACCESS_DENIED

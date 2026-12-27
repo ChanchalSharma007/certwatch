@@ -1,19 +1,21 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PasswordField } from "@/components/forms/PasswordField";
 import { Button } from "@/components/ui/Button";
 import { Field, TextInput } from "@/components/ui/Field";
 import {
+  EDIT_PASSWORD_HELPER,
   FIELD_EMAIL,
   FIELD_NAME,
-  FIELD_PASSWORD,
   PASSWORD_HELPER,
   PLACEHOLDER_OWNER_EMAIL,
   PLACEHOLDER_OWNER_NAME,
-  PLACEHOLDER_PASSWORD,
   SAVE_OWNER,
+  SAVE_OWNER_CHANGES,
 } from "@/components/forms/form-messages";
 import { CANCEL_LABEL } from "@/components/ui/ui-messages";
+import type { Owner } from "@/types/certwatch";
 
 export type OwnerWrite = {
   name: string;
@@ -22,20 +24,25 @@ export type OwnerWrite = {
 };
 
 export function OwnerForm({
+  owner,
   submitError,
   onCancel,
   onSubmit,
 }: {
+  owner?: Owner;
   submitError: string;
   onCancel: () => void;
   onSubmit: (payload: OwnerWrite) => Promise<void>;
 }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [name, setName] = useState(owner?.name ?? "");
+  const [email, setEmail] = useState(owner?.email ?? "");
+  const [password, setPassword] = useState(owner?.password ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const isEditing = owner !== undefined;
   const emailHasError = submitError.toLowerCase().includes("email");
   const passwordHasError = submitError.toLowerCase().includes("password");
+  const passwordHint = isEditing ? EDIT_PASSWORD_HELPER : PASSWORD_HELPER;
+  const saveLabel = isEditing ? SAVE_OWNER_CHANGES : SAVE_OWNER;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -68,25 +75,18 @@ export function OwnerForm({
           onChange={(event) => setEmail(event.target.value)}
         />
       </Field>
-      <Field
-        label={FIELD_PASSWORD}
-        hint={PASSWORD_HELPER}
+      <PasswordField
+        value={password}
+        hint={passwordHint}
         error={passwordHasError ? submitError : undefined}
-      >
-        <TextInput
-          type="password"
-          value={password}
-          placeholder={PLACEHOLDER_PASSWORD}
-          hasError={passwordHasError}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </Field>
+        onChange={setPassword}
+      />
       <div className="flex justify-end gap-2 pt-2">
         <Button variant="ghost" onClick={onCancel}>
           {CANCEL_LABEL}
         </Button>
         <Button type="submit" disabled={isSaving}>
-          {SAVE_OWNER}
+          {saveLabel}
         </Button>
       </div>
     </form>

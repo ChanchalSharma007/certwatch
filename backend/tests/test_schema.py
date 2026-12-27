@@ -90,6 +90,7 @@ def test_schema_does_not_store_secret_value_columns() -> None:
         assert column_name not in schema_sql
     assert RAW_PASSWORD_COLUMN not in schema_sql
     assert "password_hash" in schema_sql
+    assert "password_cipher" in schema_sql
 
 
 def test_schema_defaults_new_assets_to_active() -> None:

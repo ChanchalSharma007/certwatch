@@ -23,6 +23,7 @@ import {
   AUTH_ME_PATH,
   HEALTH_PATH,
   OWNERS_PATH,
+  ownerPath,
   PROJECTS_PATH,
   REPORTS_PROJECTS_PATH,
   REPORTS_SUMMARY_PATH,
@@ -30,7 +31,6 @@ import {
   assetPath,
   assetRenewalsPath,
   environmentReportPath,
-  ownerReportPath,
   projectAssetsPath,
   projectPath,
 } from "@/lib/api-paths";
@@ -77,6 +77,17 @@ export async function createOwner(owner: {
   password: string;
 }): Promise<Owner> {
   return parseOwner(await apiPost<unknown>(OWNERS_PATH, owner));
+}
+
+export async function updateOwner(
+  ownerId: number,
+  owner: {
+    name: string;
+    email: string;
+    password: string;
+  },
+): Promise<Owner> {
+  return parseOwner(await apiPut<unknown>(ownerPath(ownerId), owner));
 }
 
 export async function fetchProjects(): Promise<ProjectView[]> {
@@ -134,10 +145,6 @@ export async function createRenewal(
 
 export async function fetchSummary(): Promise<AssetSummary> {
   return parseAssetSummary(await apiGet<unknown>(REPORTS_SUMMARY_PATH));
-}
-
-export async function fetchOwnerReport(ownerId: number): Promise<AssetView[]> {
-  return parseAssets(await apiGet<unknown>(ownerReportPath(ownerId)));
 }
 
 export async function fetchEnvironmentReport(

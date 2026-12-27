@@ -17,6 +17,7 @@ from tests.asset_fakes import (
     InMemoryAssetRepository,
     default_expiry_classifier,
 )
+from tests.auth_cipher import build_test_password_cipher
 from tests.auth_fakes import (
     TEST_TOKEN_HOURS,
     InMemoryAccessTokenRepository,
@@ -62,6 +63,7 @@ def demo_seed_harness(today: date = TEST_TODAY) -> DemoSeedHarness:
         InMemoryAccessTokenRepository(),
         clock,
         TEST_TOKEN_HOURS,
+        build_test_password_cipher(),
     )
     return DemoSeedHarness(
         seed=DemoSeedService(

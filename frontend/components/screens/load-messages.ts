@@ -9,4 +9,3 @@ export const COULD_NOT_LOAD_REPORTS = "Could not load reports";
 export const COULD_NOT_LOAD_ASSET = "Could not load asset";
 export const ASSET_NOT_FOUND_PREFIX = "Asset not found:";
 export const PROJECT_NOT_FOUND_PREFIX = "Project not found:";
-export const OWNER_NOT_FOUND_PREFIX = "Owner not found:";

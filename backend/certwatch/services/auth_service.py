@@ -8,6 +8,7 @@ from certwatch.domain.account import Account, IssuedToken
 from certwatch.domain.account_errors import (
     AccessTokenNotFoundError,
     AccountNotFoundError,
+    DuplicateAccountEmailError,
 )
 from certwatch.domain.auth_errors import (
     AccountValidationError,
@@ -28,6 +29,7 @@ from certwatch.services.auth_messages import (
     SHORT_PASSWORD,
 )
 from certwatch.services.owner_service import EMAIL_PATTERN
+from certwatch.services.password_cipher import PasswordCipher
 from certwatch.services.password_hash import hash_password, password_matches
 from certwatch.services.token_secret import hash_access_token, new_access_token
 
@@ -40,13 +42,18 @@ class AccountStore(Protocol):
         role: str,
         owner_id: int | None,
         display_name: str,
+        password_cipher: str,
     ) -> Account: ...
 
     def get_stored_by_email(self, email: str) -> StoredAccount: ...
 
+    def get_stored_by_owner_id(self, owner_id: int) -> StoredAccount: ...
+
     def get_by_id(self, account_id: int) -> Account: ...
 
     def email_exists(self, email: str) -> bool: ...
+
+    def email_belongs_to_other(self, email: str, account_id: int) -> bool: ...
 
 
 class AccessTokenStore(Protocol):
@@ -66,11 +73,13 @@ class AuthService:
         tokens: AccessTokenStore,
         clock: Clock,
         token_hours: int,
+        password_cipher: PasswordCipher,
     ) -> None:
         self._accounts = accounts
         self._tokens = tokens
         self._clock = clock
         self._token_hours = token_hours
+        self._password_cipher = password_cipher
 
     def login(self, email: str, password: str) -> IssuedToken:
         stored = self._stored_account(email)
@@ -100,7 +109,24 @@ class AuthService:
             ROLE_OWNER,
             owner.id,
             owner.name,
+            self._password_cipher.encrypt(cleaned_password),
         )
+
+    def copyable_password_for_owner(self, owner_id: int) -> str:
+        try:
+            stored = self._accounts.get_stored_by_owner_id(owner_id)
+        except AccountNotFoundError:
+            return ""
+        if stored.password_cipher == "":
+            return ""
+        return self._password_cipher.decrypt(stored.password_cipher)
+
+    def prepared_owner_login(
+        self, owner_id: int, email: str, password: str
+    ) -> tuple[str, str]:
+        stored = self._accounts.get_stored_by_owner_id(owner_id)
+        self._require_available_email(email, stored.account.id)
+        return self._login_secret(stored, password)
 
     def ensure_admin_account(
         self, email: str, password: str, display_name: str
@@ -115,7 +141,23 @@ class AuthService:
             ROLE_ADMIN,
             None,
             display_name,
+            "",
         )
+
+    def _login_secret(
+        self, stored: StoredAccount, password: str
+    ) -> tuple[str, str]:
+        if password.strip() == "":
+            return stored.password_hash, stored.password_cipher
+        cleaned_password = _require_password_text(password)
+        return (
+            hash_password(cleaned_password),
+            self._password_cipher.encrypt(cleaned_password),
+        )
+
+    def _require_available_email(self, email: str, account_id: int) -> None:
+        if self._accounts.email_belongs_to_other(email, account_id):
+            raise DuplicateAccountEmailError(email)
 
     def _stored_account(self, email: str) -> StoredAccount:
         cleaned_email = email.strip().lower()

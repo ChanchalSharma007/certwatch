@@ -1,5 +1,5 @@
-import { ENVIRONMENT_LABELS } from "@/lib/labels";
-import { ENVIRONMENTS, type Environment } from "@/types/certwatch";
+import { ENVIRONMENT_LABELS } from "./labels.ts";
+import { ENVIRONMENTS, type Environment } from "../types/certwatch.ts";
 
 const ENVIRONMENT_DISPLAY_ORDER = ["prod", "qa", "dev"] as const;
 

@@ -8,43 +8,43 @@ import {
 import {
   DUE_SOON_HINT,
   DUE_SOON_LABEL,
-  OK_HINT,
-  OK_LABEL,
   OVERDUE_HINT,
   OVERDUE_LABEL,
-  TOTAL_ASSETS,
-  TOTAL_ASSETS_HINT,
+  SAFE_HINT,
+  SAFE_LABEL,
+  TOTAL_PROJECTS,
+  TOTAL_PROJECTS_HINT,
 } from "@/components/dashboard/dashboard-messages";
-import type { AssetSummary } from "@/types/certwatch";
+import type { ProjectSummary } from "@/types/certwatch";
 
-export function MetricCards({ summary }: { summary: AssetSummary }) {
+export function MetricCards({ summary }: { summary: ProjectSummary }) {
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       <MetricCard
-        label={TOTAL_ASSETS}
-        value={summary.total_assets}
-        hint={TOTAL_ASSETS_HINT}
+        label={TOTAL_PROJECTS}
+        value={summary.total_projects}
+        hint={TOTAL_PROJECTS_HINT}
         tone="teal"
         icon={<DashboardIcon className="h-3.5 w-3.5" />}
       />
       <MetricCard
         label={OVERDUE_LABEL}
-        value={summary.overdue_count}
+        value={summary.overdue_project_count}
         hint={OVERDUE_HINT}
         tone="danger"
         icon={<WarningIcon className="h-3.5 w-3.5" />}
       />
       <MetricCard
         label={DUE_SOON_LABEL}
-        value={summary.due_soon_count}
+        value={summary.due_soon_project_count}
         hint={DUE_SOON_HINT}
         tone="amber"
         icon={<ClockIcon className="h-3.5 w-3.5" />}
       />
       <MetricCard
-        label={OK_LABEL}
-        value={summary.ok_count}
-        hint={OK_HINT}
+        label={SAFE_LABEL}
+        value={summary.ok_project_count}
+        hint={SAFE_HINT}
         tone="ok"
         icon={<CheckIcon className="h-3.5 w-3.5" />}
       />

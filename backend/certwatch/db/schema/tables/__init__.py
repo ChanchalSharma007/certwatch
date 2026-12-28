@@ -4,10 +4,16 @@ from certwatch.db.schema.tables.access_tokens import (
     ACCESS_TOKENS_TABLE,
     access_tokens_schema_statements,
 )
-from certwatch.db.schema.tables.accounts import ACCOUNTS_TABLE, accounts_schema_statements
+from certwatch.db.schema.tables.accounts import (
+    ACCOUNTS_TABLE,
+    accounts_schema_statements,
+)
 from certwatch.db.schema.tables.assets import ASSETS_TABLE, assets_schema_statements
 from certwatch.db.schema.tables.owners import OWNERS_TABLE, owners_schema_statements
-from certwatch.db.schema.tables.projects import PROJECTS_TABLE, projects_schema_statements
+from certwatch.db.schema.tables.projects import (
+    PROJECTS_TABLE,
+    projects_schema_statements,
+)
 from certwatch.db.schema.tables.renewals import (
     RENEWALS_TABLE,
     renewals_schema_statements,

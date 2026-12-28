@@ -4,7 +4,11 @@ from datetime import datetime
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
-from certwatch.db.session import DatabaseQueryError, DatabaseRow, MissingDatabaseRowError
+from certwatch.db.session import (
+    DatabaseQueryError,
+    DatabaseRow,
+    MissingDatabaseRowError,
+)
 from certwatch.domain.account_errors import AccessTokenNotFoundError
 from certwatch.errors import CertWatchError
 from certwatch.repositories.access_token_sql import (

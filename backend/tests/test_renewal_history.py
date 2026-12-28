@@ -71,8 +71,12 @@ def test_list_renewal_history_includes_the_note() -> None:
 
 def test_list_renewal_history_keeps_oldest_first_order() -> None:
     harness = harness_with_asset()
-    harness.service.renew_asset(_renewal_request(harness.asset.id, FIRST_NEW_EXPIRY_DATE))
-    harness.service.renew_asset(_renewal_request(harness.asset.id, SECOND_NEW_EXPIRY_DATE))
+    harness.service.renew_asset(
+        _renewal_request(harness.asset.id, FIRST_NEW_EXPIRY_DATE)
+    )
+    harness.service.renew_asset(
+        _renewal_request(harness.asset.id, SECOND_NEW_EXPIRY_DATE)
+    )
 
     history = harness.service.list_renewal_history(harness.asset.id)
 
@@ -92,7 +96,9 @@ def test_list_renewal_history_rejects_a_missing_asset() -> None:
 def test_list_renewal_history_stays_on_the_renewed_asset() -> None:
     harness = harness_with_asset()
     other_asset = harness.assets.add(valid_new_asset(name=SECOND_ASSET_NAME))
-    harness.service.renew_asset(_renewal_request(harness.asset.id, FIRST_NEW_EXPIRY_DATE))
+    harness.service.renew_asset(
+        _renewal_request(harness.asset.id, FIRST_NEW_EXPIRY_DATE)
+    )
 
     history = harness.service.list_renewal_history(other_asset.id)
 

@@ -12,9 +12,7 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(CertWatchError, handle_certwatch_error)
 
 
-def handle_certwatch_error(
-    request: Request, error: CertWatchError
-) -> JSONResponse:
+def handle_certwatch_error(request: Request, error: CertWatchError) -> JSONResponse:
     return JSONResponse(
         status_code=status_code_for(error),
         content={ERROR_DETAIL_KEY: str(error)},

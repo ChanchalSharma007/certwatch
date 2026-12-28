@@ -37,9 +37,7 @@ def test_summary_returns_zero_totals_when_no_assets_exist() -> None:
 
 def test_summary_counts_an_ok_asset() -> None:
     client = _client_with_owner()
-    client.post(
-        ASSETS_PATH, json=asdict(valid_new_asset(expiry_date=OK_EXPIRY_DATE))
-    )
+    client.post(ASSETS_PATH, json=asdict(valid_new_asset(expiry_date=OK_EXPIRY_DATE)))
 
     response = client.get(REPORTS_SUMMARY_PATH)
 
@@ -59,18 +57,14 @@ def test_environment_report_returns_matching_assets() -> None:
     client.post(
         ASSETS_PATH,
         json=asdict(
-            valid_new_asset(
-                name="staging.internal TLS", environment=ENVIRONMENT_QA
-            )
+            valid_new_asset(name="staging.internal TLS", environment=ENVIRONMENT_QA)
         ),
     )
 
     response = client.get(_environment_report_path(ENVIRONMENT_PROD))
 
     assert response.status_code == HTTPStatus.OK
-    assert [asset["environment"] for asset in response.json()] == [
-        ENVIRONMENT_PROD
-    ]
+    assert [asset["environment"] for asset in response.json()] == [ENVIRONMENT_PROD]
 
 
 def test_environment_report_rejects_an_unknown_environment() -> None:

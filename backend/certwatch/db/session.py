@@ -66,9 +66,7 @@ class DatabaseSession:
     def __init__(self, connection: psycopg.Connection) -> None:
         self._connection = connection
 
-    def execute(
-        self, statement: str, parameters: tuple[object, ...] = ()
-    ) -> None:
+    def execute(self, statement: str, parameters: tuple[object, ...] = ()) -> None:
         self._run(statement, parameters)
 
     def require_one(
@@ -87,10 +85,7 @@ class DatabaseSession:
     def fetch_all(
         self, statement: str, parameters: tuple[object, ...] = ()
     ) -> list[DatabaseRow]:
-        return [
-            DatabaseRow(row)
-            for row in self._run(statement, parameters).fetchall()
-        ]
+        return [DatabaseRow(row) for row in self._run(statement, parameters).fetchall()]
 
     def commit(self) -> None:
         self._connection.commit()

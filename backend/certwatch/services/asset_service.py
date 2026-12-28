@@ -131,4 +131,3 @@ class _NameCache:
     def __init__(self) -> None:
         self.owners: dict[int, str] = {}
         self.projects: dict[int, str] = {}
-

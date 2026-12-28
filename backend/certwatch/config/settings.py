@@ -1,20 +1,20 @@
 """Application settings loaded from environment variables."""
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 from certwatch.config.settings_keys import (
+    ADMIN_EMAIL_KEY,
+    ADMIN_NAME_KEY,
+    ADMIN_PASSWORD_KEY,
     DB_HOST_KEY,
     DB_NAME_KEY,
     DB_PASSWORD_KEY,
     DB_PORT_KEY,
     DB_USER_KEY,
-    ADMIN_EMAIL_KEY,
-    ADMIN_NAME_KEY,
-    ADMIN_PASSWORD_KEY,
     DEFAULT_ADMIN_NAME,
     DEFAULT_DB_PORT,
     DEFAULT_DUE_SOON_DAYS,

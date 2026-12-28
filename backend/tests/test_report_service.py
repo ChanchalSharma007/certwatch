@@ -161,8 +161,6 @@ def _harness_with_mixed_environments() -> ReportHarness:
         valid_new_asset(name=OK_ASSET_NAME, environment=ENVIRONMENT_PROD)
     )
     harness.assets.add_asset(
-        valid_new_asset(
-            name=OVERDUE_ASSET_NAME, environment=ENVIRONMENT_PROD
-        )
+        valid_new_asset(name=OVERDUE_ASSET_NAME, environment=ENVIRONMENT_PROD)
     )
     return harness

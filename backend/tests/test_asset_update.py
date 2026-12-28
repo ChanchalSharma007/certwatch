@@ -127,9 +127,7 @@ def test_update_asset_rejects_missing_owner() -> None:
     saved = service.add_asset(valid_new_asset())
 
     with pytest.raises(OwnerNotFoundError, match=str(MISSING_OWNER_ID)):
-        service.update_asset(
-            saved.id, valid_asset_update(owner_id=MISSING_OWNER_ID)
-        )
+        service.update_asset(saved.id, valid_asset_update(owner_id=MISSING_OWNER_ID))
 
 
 def test_update_asset_rejects_empty_name() -> None:
@@ -153,9 +151,7 @@ def test_update_asset_rejects_invalid_expiry_date() -> None:
     saved = service.add_asset(valid_new_asset())
 
     with pytest.raises(AssetValidationError, match="Expiry date"):
-        service.update_asset(
-            saved.id, valid_asset_update(expiry_date="15-01-2027")
-        )
+        service.update_asset(saved.id, valid_asset_update(expiry_date="15-01-2027"))
 
 
 def _service_with_alice_and_bob() -> AssetService:
@@ -163,7 +159,5 @@ def _service_with_alice_and_bob() -> AssetService:
     owners.add(
         Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
     )
-    owners.add(
-        Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com")
-    )
+    owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
     return asset_service(InMemoryAssetRepository(), owners)

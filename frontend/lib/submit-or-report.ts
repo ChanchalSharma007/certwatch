@@ -1,5 +1,5 @@
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
-import { detailFromUnknown } from "@/lib/api-error";
+import { CHECK_CONNECTION } from "../components/screens/load-messages.ts";
+import { detailFromUnknown } from "./api-error.ts";
 
 export async function submitOrReport(
   save: () => Promise<void>,

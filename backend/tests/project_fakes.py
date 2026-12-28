@@ -1,7 +1,10 @@
 """In-memory fakes for project storage."""
 
 from certwatch.domain.project import Project
-from certwatch.domain.project_errors import DuplicateProjectNameError, ProjectNotFoundError
+from certwatch.domain.project_errors import (
+    DuplicateProjectNameError,
+    ProjectNotFoundError,
+)
 
 DEFAULT_PROJECT_ID = 1
 DEFAULT_PROJECT_NAME = "Edge Gateway"
@@ -25,11 +28,7 @@ class InMemoryProjectRepository:
         return sorted(self._projects, key=_project_list_order)
 
     def list_for_owner(self, owner_id: int) -> list[Project]:
-        return [
-            project
-            for project in self.list_all()
-            if project.owner_id == owner_id
-        ]
+        return [project for project in self.list_all() if project.owner_id == owner_id]
 
     def get_by_id(self, project_id: int) -> Project:
         for project in self._projects:

@@ -27,9 +27,7 @@ def test_connection_uri_encodes_user_special_characters() -> None:
     assert "cert%20user" in uri
 
 
-def _settings(
-    db_user: str = "cert_user", db_password: str = "secret"
-) -> Settings:
+def _settings(db_user: str = "cert_user", db_password: str = "secret") -> Settings:
     return Settings(
         db_host="localhost",
         db_port=DEFAULT_DB_PORT,

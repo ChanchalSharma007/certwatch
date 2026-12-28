@@ -64,9 +64,7 @@ class PostgresAssetRepository:
         try:
             return self._fetch_asset(asset_id)
         except DatabaseQueryError as error:
-            raise AssetRepositoryError(
-                f"Could not load asset #{asset_id}."
-            ) from error
+            raise AssetRepositoryError(f"Could not load asset #{asset_id}.") from error
 
     def update(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
         try:
@@ -123,9 +121,7 @@ class PostgresAssetRepository:
 
     def _fetch_asset_row(self, asset_id: int) -> Asset:
         with open_connection(self._settings) as session:
-            return asset_from_row(
-                session.require_one(SELECT_ASSET_BY_ID, (asset_id,))
-            )
+            return asset_from_row(session.require_one(SELECT_ASSET_BY_ID, (asset_id,)))
 
     def _update_asset(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
         try:
@@ -147,4 +143,3 @@ class PostgresAssetRepository:
         return asset_from_row(
             session.require_one(UPDATE_ASSET_EXPIRY, (expiry_date, asset_id))
         )
-

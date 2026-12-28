@@ -75,9 +75,7 @@ class PostgresOwnerRepository:
                 f"Could not update owner #{owner_id}."
             ) from error
 
-    def insert_row(
-        self, session: DatabaseSession, name: str, email: str
-    ) -> Owner:
+    def insert_row(self, session: DatabaseSession, name: str, email: str) -> Owner:
         row = session.require_one(INSERT_OWNER, (name, email))
         return _owner_from_row(row)
 
@@ -98,9 +96,7 @@ class PostgresOwnerRepository:
         try:
             return self._fetch_owner(owner_id)
         except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not load owner #{owner_id}."
-            ) from error
+            raise OwnerRepositoryError(f"Could not load owner #{owner_id}.") from error
 
     def _insert_owner(self, name: str, email: str) -> Owner:
         try:
@@ -145,9 +141,7 @@ class PostgresOwnerRepository:
 
     def _fetch_owner_row(self, owner_id: int) -> Owner:
         with open_connection(self._settings) as session:
-            return _owner_from_row(
-                session.require_one(SELECT_OWNER_BY_ID, (owner_id,))
-            )
+            return _owner_from_row(session.require_one(SELECT_OWNER_BY_ID, (owner_id,)))
 
 
 def _owner_from_row(row: DatabaseRow) -> Owner:

@@ -16,7 +16,10 @@ from certwatch.domain.account_errors import (
 )
 from certwatch.domain.roles import ROLE_OWNER
 from certwatch.errors import CertWatchError
-from certwatch.repositories.account_mapping import StoredAccount, stored_account_from_row
+from certwatch.repositories.account_mapping import (
+    StoredAccount,
+    stored_account_from_row,
+)
 from certwatch.repositories.account_sql import (
     COLUMN_EMAIL,
     COLUMN_OWNER_ID,
@@ -36,9 +39,7 @@ class AccountRepositoryError(CertWatchError):
 
 
 class PostgresAccountRepository:
-    def __init__(
-        self, settings: Settings, owners: PostgresOwnerRepository
-    ) -> None:
+    def __init__(self, settings: Settings, owners: PostgresOwnerRepository) -> None:
         self._settings = settings
         self._owners = owners
 

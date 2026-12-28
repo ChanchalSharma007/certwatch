@@ -76,9 +76,7 @@ def test_renew_asset_returns_not_found_for_a_missing_asset() -> None:
     )
 
     assert response.status_code == HTTPStatus.NOT_FOUND
-    assert response.json()["detail"] == str(
-        AssetNotFoundError(MISSING_ASSET_ID)
-    )
+    assert response.json()["detail"] == str(AssetNotFoundError(MISSING_ASSET_ID))
 
 
 def test_renewal_history_returns_an_empty_list() -> None:
@@ -109,9 +107,7 @@ def test_renewal_history_returns_not_found_for_a_missing_asset() -> None:
     response = client.get(_renewals_path(MISSING_ASSET_ID))
 
     assert response.status_code == HTTPStatus.NOT_FOUND
-    assert response.json()["detail"] == str(
-        AssetNotFoundError(MISSING_ASSET_ID)
-    )
+    assert response.json()["detail"] == str(AssetNotFoundError(MISSING_ASSET_ID))
 
 
 def _client_with_asset() -> TestClient:

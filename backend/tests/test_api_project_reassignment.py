@@ -81,9 +81,7 @@ def test_new_owner_can_open_the_reassigned_project() -> None:
     login(bob, SECOND_OWNER_EMAIL, TEST_OWNER_PASSWORD)
     response = bob.get(PROJECTS_PATH)
 
-    assert [project["name"] for project in response.json()] == [
-        DEFAULT_PROJECT_NAME
-    ]
+    assert [project["name"] for project in response.json()] == [DEFAULT_PROJECT_NAME]
 
 
 def test_reassign_project_rejects_the_current_owner() -> None:

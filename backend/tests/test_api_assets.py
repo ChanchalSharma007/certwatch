@@ -50,23 +50,21 @@ def test_add_asset_returns_the_classified_asset_view() -> None:
     assert response.json()["owner_name"] == DEFAULT_OWNER_NAME
     assert response.json()["status"] == LIFECYCLE_STATUS_ACTIVE
     assert response.json()["expiry_status"] == EXPIRY_STATUS_OK
-    assert response.json()["days_until_expiry"] == _days_until(
-        DEFAULT_EXPIRY_DATE
-    )
+    assert response.json()["days_until_expiry"] == _days_until(DEFAULT_EXPIRY_DATE)
 
 
 def test_add_asset_rejects_an_empty_name() -> None:
     client = _client_with_owner()
 
-    response = client.post(
-        ASSETS_PATH, json=asdict(valid_new_asset(name="   "))
-    )
+    response = client.post(ASSETS_PATH, json=asdict(valid_new_asset(name="   ")))
 
     assert response.status_code == HTTPStatus.BAD_REQUEST
     assert response.json()["detail"] == EMPTY_ASSET_NAME
 
 
-def test_add_asset_uses_the_project_owner_when_the_request_names_another_owner() -> None:
+def test_add_asset_uses_the_project_owner_when_the_request_names_another_owner() -> (
+    None
+):
     client = _client_with_owner()
     seed_owner(client, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
     login(client, DEFAULT_OWNER_EMAIL, TEST_OWNER_PASSWORD)
@@ -110,9 +108,7 @@ def test_view_asset_returns_not_found_for_a_missing_asset() -> None:
     response = client.get(_asset_path(MISSING_ASSET_ID))
 
     assert response.status_code == HTTPStatus.NOT_FOUND
-    assert response.json()["detail"] == str(
-        AssetNotFoundError(MISSING_ASSET_ID)
-    )
+    assert response.json()["detail"] == str(AssetNotFoundError(MISSING_ASSET_ID))
 
 
 def test_update_asset_returns_the_classified_asset_view() -> None:
@@ -138,7 +134,9 @@ def test_update_asset_returns_the_classified_asset_view() -> None:
     assert response.json()["expiry_status"] == EXPIRY_STATUS_OK
 
 
-def test_update_asset_uses_the_project_owner_when_the_request_names_another_owner() -> None:
+def test_update_asset_uses_the_project_owner_when_the_request_names_another_owner() -> (
+    None
+):
     client = _client_with_owner()
     client.post(ASSETS_PATH, json=asdict(valid_new_asset()))
     seed_owner(client, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
@@ -163,9 +161,7 @@ def test_update_asset_returns_not_found_for_a_missing_asset() -> None:
     )
 
     assert response.status_code == HTTPStatus.NOT_FOUND
-    assert response.json()["detail"] == str(
-        AssetNotFoundError(MISSING_ASSET_ID)
-    )
+    assert response.json()["detail"] == str(AssetNotFoundError(MISSING_ASSET_ID))
 
 
 def _client_with_owner() -> TestClient:

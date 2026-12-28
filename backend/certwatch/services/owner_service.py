@@ -44,9 +44,7 @@ class OwnerService:
         return self._owners.list_all()
 
     def update_owner(self, owner_id: int, name: str, email: str) -> Owner:
-        cleaned_name, cleaned_email = self.require_owner_update(
-            owner_id, name, email
-        )
+        cleaned_name, cleaned_email = self.require_owner_update(owner_id, name, email)
         return self._owners.update(owner_id, cleaned_name, cleaned_email)
 
     def require_owner_update(

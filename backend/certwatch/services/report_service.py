@@ -52,12 +52,8 @@ class ReportService:
     def build_summary_from(self, classified_assets: list[AssetView]) -> AssetSummary:
         return AssetSummary(
             total_assets=len(classified_assets),
-            overdue_count=status_count(
-                classified_assets, EXPIRY_STATUS_OVERDUE
-            ),
-            due_soon_count=status_count(
-                classified_assets, EXPIRY_STATUS_DUE_SOON
-            ),
+            overdue_count=status_count(classified_assets, EXPIRY_STATUS_OVERDUE),
+            due_soon_count=status_count(classified_assets, EXPIRY_STATUS_DUE_SOON),
             ok_count=status_count(classified_assets, EXPIRY_STATUS_OK),
             counts_by_environment=environment_counts(classified_assets),
         )
@@ -102,9 +98,7 @@ class ReportService:
         owner_names[owner_id] = owner_name
         return owner_name
 
-    def _project_name(
-        self, project_id: int, project_names: dict[int, str]
-    ) -> str:
+    def _project_name(self, project_id: int, project_names: dict[int, str]) -> str:
         cached_name = project_names.get(project_id)
         if cached_name is not None:
             return cached_name

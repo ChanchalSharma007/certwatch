@@ -8,6 +8,7 @@ frontend/
   components/    Shared UI pieces
   lib/           API client and other helpers
   types/         JSON types that match the FastAPI payloads
+  test-support/  Shared sample data and fakes for unit tests
   public/        Static files
 ```
 

@@ -2,8 +2,8 @@
 
 from fastapi.testclient import TestClient
 
-from certwatch.api.app import create_app
 from certwatch.api.api_messages import AUTH_LOGIN_PATH, OWNERS_PATH, PROJECTS_PATH
+from certwatch.api.app import create_app
 from certwatch.service_wiring import AppServices
 from certwatch.services.asset_service import AssetService, AssetServiceDependencies
 from certwatch.services.auth_service import AuthService
@@ -32,11 +32,10 @@ from tests.auth_fakes import (
     InMemoryAccessTokenRepository,
     InMemoryAccountRepository,
 )
-from tests.project_fakes import DEFAULT_PROJECT_NAME
 from tests.fixed_clock import FixedClock
 from tests.owner_fakes import InMemoryOwnerRepository
 from tests.owner_login_fakes import InMemoryOwnerLoginWriter
-from tests.project_fakes import InMemoryProjectRepository
+from tests.project_fakes import DEFAULT_PROJECT_NAME, InMemoryProjectRepository
 from tests.project_reassignment_fakes import InMemoryProjectReassignmentStore
 from tests.renewal_fakes import InMemoryRenewalStore
 
@@ -88,9 +87,7 @@ def app_services() -> AppServices:
         auth,
         InMemoryOwnerLoginWriter(owner_repository, account_repository),
     )
-    auth.ensure_admin_account(
-        TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME
-    )
+    auth.ensure_admin_account(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME)
     return AppServices(
         owners=owners,
         assets=assets,
@@ -123,9 +120,7 @@ def seed_owner(
     )
 
 
-def seed_owner_and_project(
-    client: TestClient, name: str, email: str
-) -> None:
+def seed_owner_and_project(client: TestClient, name: str, email: str) -> None:
     seed_owner(client, name, email)
     client.post(
         PROJECTS_PATH,
@@ -134,9 +129,7 @@ def seed_owner_and_project(
 
 
 def login(client: TestClient, email: str, password: str) -> str:
-    response = client.post(
-        AUTH_LOGIN_PATH, json={"email": email, "password": password}
-    )
+    response = client.post(AUTH_LOGIN_PATH, json={"email": email, "password": password})
     token = str(response.json()["token"])
     client.headers["Authorization"] = f"Bearer {token}"
     return token

@@ -13,7 +13,3 @@ export async function loadDetail(assetId: number): Promise<DetailData> {
   ]);
   return { asset, renewals };
 }
-
-export function isAssetNotFound(detail: string, prefix: string): boolean {
-  return detail.startsWith(prefix);
-}

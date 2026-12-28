@@ -10,6 +10,8 @@ from certwatch.api.api_messages import (
     AUTH_LOGOUT_PATH,
     AUTH_ME_PATH,
     HEALTH_PATH,
+    LOGOUT_STATUS_KEY,
+    LOGOUT_STATUS_SIGNED_OUT,
     PROJECTS_PATH,
 )
 from certwatch.api.app import create_app
@@ -20,12 +22,14 @@ from certwatch.domain.auth_errors import (
 )
 from certwatch.domain.roles import ROLE_ADMIN, ROLE_OWNER
 from tests.api_fakes import api_client, app_services, login, seed_owner
-from tests.asset_fakes import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME, TEST_TODAY
+from tests.asset_fakes import TEST_TODAY
 from tests.auth_fakes import (
     TEST_ADMIN_EMAIL,
     TEST_ADMIN_PASSWORD,
     TEST_OWNER_PASSWORD,
 )
+from tests.fixed_clock import FixedClock
+from tests.owner_builders import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME
 
 
 def test_login_returns_a_bearer_token() -> None:
@@ -80,6 +84,14 @@ def test_health_stays_public() -> None:
     assert response.status_code == HTTPStatus.OK
 
 
+def test_logout_reports_that_the_account_is_signed_out() -> None:
+    client = api_client()
+
+    response = client.post(AUTH_LOGOUT_PATH)
+
+    assert response.json() == {LOGOUT_STATUS_KEY: LOGOUT_STATUS_SIGNED_OUT}
+
+
 def test_logout_revokes_the_login_token() -> None:
     client = api_client()
 
@@ -104,9 +116,10 @@ def test_owner_can_log_in_with_email_and_password() -> None:
 
 
 def test_expired_token_cannot_read_the_current_account() -> None:
-    services = app_services()
+    clock = FixedClock(TEST_TODAY)
+    services = app_services(clock)
     issued = services.auth.login(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD)
-    services.auth._clock._today = TEST_TODAY + timedelta(days=1)
+    clock.advance(timedelta(days=1))
     client = TestClient(create_app(services))
     client.headers["Authorization"] = f"Bearer {issued.token}"
 

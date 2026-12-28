@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
-import { isActivePath, navItemsForAccount } from "@/features/shell/nav-items";
+import { navItemsForAccount } from "@/features/shell/nav-items";
+import { isActivePath } from "@/shared/domain/active-path";
 import { PRIMARY_NAV_LABEL } from "@/shared/config/shell-messages";
 
 export function FloatingNav() {

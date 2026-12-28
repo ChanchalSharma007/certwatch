@@ -1,6 +1,7 @@
 """Checks for owner password encryption."""
 
 import pytest
+from cryptography.fernet import Fernet
 
 from certwatch.services.password_cipher import (
     InvalidSecretKeyError,
@@ -43,6 +44,4 @@ def test_password_cipher_rejects_an_invalid_secret_key() -> None:
 
 
 def _other_secret_key() -> str:
-    from cryptography.fernet import Fernet
-
     return Fernet.generate_key().decode("utf-8")

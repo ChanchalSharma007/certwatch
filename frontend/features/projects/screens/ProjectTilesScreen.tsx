@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { ProjectStatusFilters } from "@/features/projects/components/ProjectStatusFilters";
 import { ProjectTiles } from "@/features/projects/components/ProjectTiles";
 import { LoadStatus } from "@/shared/loading/LoadStatus";
@@ -54,8 +53,7 @@ export function ProjectTilesScreen({
 }) {
   const { isOnline, isChecking } = useHealth();
   const { openAddProject } = useOverlay();
-  const loader = useCallback(() => fetchProjects(), []);
-  const { data, error, isLoading, reload } = useLoadedData(loader);
+  const { data, error, isLoading, reload } = useLoadedData(fetchProjects);
   const visibleProjects = data ? filterProjectsByStatus(data, initialStatus) : [];
 
   const retry = useRetry(reload);

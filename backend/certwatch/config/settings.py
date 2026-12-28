@@ -33,6 +33,10 @@ class MissingSettingsError(CertWatchError):
     """Raised when required environment settings are missing."""
 
 
+class InvalidSettingError(MissingSettingsError):
+    """Raised when an environment setting has an invalid value."""
+
+
 @dataclass(frozen=True)
 class Settings:
     db_host: str
@@ -50,17 +54,13 @@ class Settings:
 
 def load_settings() -> Settings:
     """Load settings from the default .env file and process environment."""
-    return _load_settings_from_path(_default_env_file_path())
+    return load_settings_from(_default_env_file_path())
 
 
 def load_settings_from(env_file_path: Path) -> Settings:
     """Load settings from a chosen env file and process environment."""
-    return _load_settings_from_path(env_file_path)
-
-
-def _load_settings_from_path(env_file_path: Path) -> Settings:
     load_dotenv(env_file_path)
-    _require_database_keys()
+    _require_settings_keys()
     return Settings(
         db_host=os.environ[DB_HOST_KEY],
         db_port=_read_positive_int(DB_PORT_KEY, DEFAULT_DB_PORT),
@@ -81,7 +81,7 @@ def _default_env_file_path() -> Path:
     return project_root / ENV_FILE_NAME
 
 
-def _require_database_keys() -> None:
+def _require_settings_keys() -> None:
     missing_keys = [key for key in REQUIRED_SETTING_KEYS if not os.getenv(key)]
     if missing_keys:
         raise MissingSettingsError(_missing_keys_message(missing_keys))
@@ -113,11 +113,11 @@ def _parse_positive_int(key: str, raw_value: str) -> int:
     try:
         value = int(raw_value)
     except ValueError as error:
-        raise MissingSettingsError(
+        raise InvalidSettingError(
             f"Environment variable {key} must be an integer, got: {raw_value!r}"
         ) from error
     if value < MINIMUM_POSITIVE_VALUE:
-        raise MissingSettingsError(
+        raise InvalidSettingError(
             f"Environment variable {key} must be a positive integer, got: {value}"
         )
     return value

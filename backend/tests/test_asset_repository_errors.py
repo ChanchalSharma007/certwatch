@@ -23,13 +23,9 @@ from certwatch.repositories.asset_sql import (
     UPDATE_ASSET,
     UPDATE_ASSET_EXPIRY,
 )
-from tests.asset_builders import (
-    DEFAULT_ASSET_NAME,
-    DEFAULT_OWNER_ID,
-    valid_asset_update,
-    valid_new_asset,
-)
+from tests.asset_builders import DEFAULT_ASSET_NAME, valid_asset_update, valid_new_asset
 from tests.database_fakes import ROW_DATE, ROW_ID, TEST_SETTINGS, ScriptedSession
+from tests.owner_builders import DEFAULT_OWNER_ID
 
 RepositoryCall = Callable[[PostgresAssetRepository], object]
 

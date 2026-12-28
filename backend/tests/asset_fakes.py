@@ -7,17 +7,14 @@ from certwatch.config.settings_keys import DEFAULT_DUE_SOON_DAYS
 from certwatch.domain.asset import Asset, AssetUpdate, NewAsset
 from certwatch.domain.asset_errors import AssetNotFoundError
 from certwatch.domain.asset_values import LIFECYCLE_STATUS_ACTIVE
-from certwatch.domain.owner import Owner
 from certwatch.policies.expiry_policy import DefaultExpiryPolicy
 from certwatch.services.asset_service import AssetService, AssetServiceDependencies
 from certwatch.services.expiry_classifier import ExpiryClassifier
 from tests.fixed_clock import FixedClock
+from tests.owner_builders import DEFAULT_OWNER
 from tests.owner_fakes import InMemoryOwnerLookup
 from tests.project_fakes import InMemoryProjectRepository, projects_with_default
 
-DEFAULT_OWNER_ID = 1
-DEFAULT_OWNER_NAME = "Alice Platform"
-DEFAULT_OWNER_EMAIL = "alice@example.com"
 TEST_TODAY = date(2026, 12, 24)
 
 
@@ -106,13 +103,7 @@ def asset_service(
 
 def service_with_owner() -> AssetService:
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(
-            id=DEFAULT_OWNER_ID,
-            name=DEFAULT_OWNER_NAME,
-            email=DEFAULT_OWNER_EMAIL,
-        )
-    )
+    owners.add(DEFAULT_OWNER)
     return asset_service(InMemoryAssetRepository(), owners)
 
 

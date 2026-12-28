@@ -5,7 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from certwatch.config.settings import MissingSettingsError, Settings, load_settings_from
+from certwatch.config.settings import (
+    InvalidSettingError,
+    MissingSettingsError,
+    Settings,
+    load_settings_from,
+)
 from certwatch.config.settings_keys import (
     CERTWATCH_ENV_PREFIX,
     DB_HOST_KEY,
@@ -56,9 +61,33 @@ def test_load_settings_reads_due_soon_days(
     assert settings.due_soon_days == 7
 
 
+def test_load_settings_rejects_a_non_integer_setting(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    env_file = _complete_environment(monkeypatch, tmp_path)
+    monkeypatch.setenv(DB_PORT_KEY, "not-a-port")
+
+    with pytest.raises(InvalidSettingError):
+        load_settings_from(env_file)
+
+
+def test_load_settings_rejects_a_non_positive_setting(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    env_file = _complete_environment(monkeypatch, tmp_path)
+    monkeypatch.setenv(DUE_SOON_DAYS_KEY, "0")
+
+    with pytest.raises(InvalidSettingError):
+        load_settings_from(env_file)
+
+
 def _settings_from_complete_environment(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> Settings:
+    return load_settings_from(_complete_environment(monkeypatch, tmp_path))
+
+
+def _complete_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     _clear_certwatch_env(monkeypatch)
     monkeypatch.setenv(DB_HOST_KEY, "db.local")
     monkeypatch.setenv(DB_PORT_KEY, "5433")
@@ -69,7 +98,7 @@ def _settings_from_complete_environment(
     monkeypatch.setenv(SECRET_KEY_KEY, TEST_SECRET_KEY)
     empty_env = tmp_path / ".env"
     empty_env.write_text("", encoding="utf-8")
-    return load_settings_from(empty_env)
+    return empty_env
 
 
 def _clear_certwatch_env(monkeypatch: pytest.MonkeyPatch) -> None:

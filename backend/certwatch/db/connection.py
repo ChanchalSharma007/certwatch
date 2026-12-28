@@ -5,19 +5,19 @@ from contextlib import contextmanager
 from urllib.parse import quote
 
 import psycopg
+from psycopg_pool import PoolTimeout
 
 from certwatch.config.settings import Settings
-from certwatch.db.connection_pool import (
-    pool_timeout_error,
-    pooled_connection,
-    release_connection,
+from certwatch.db.connection_messages import (
+    CONNECTION_FAILED_MESSAGE,
+    PING_NO_ROW_MESSAGE,
+    URI_SAFE_CHARACTERS,
 )
+from certwatch.db.connection_pool import pooled_connection, release_connection
 from certwatch.db.connection_sql import (
     DATABASE_NAME_COLUMN,
     DATABASE_USER_COLUMN,
-    PING_NO_ROW_MESSAGE,
     PING_QUERY,
-    URI_SAFE_CHARACTERS,
 )
 from certwatch.db.session import (
     DatabaseRow,
@@ -81,11 +81,13 @@ def _ping_connected_database(settings: Settings) -> str:
 def _borrow_connection(settings: Settings, connection_uri: str) -> psycopg.Connection:
     try:
         return pooled_connection(connection_uri)
-    except (psycopg.Error, pool_timeout_error()) as error:
+    except (psycopg.Error, PoolTimeout) as error:
         raise DatabaseConnectionError(
-            f"Could not connect to PostgreSQL database "
-            f"'{settings.db_name}' on {settings.db_host}:{settings.db_port}. "
-            f"Check that the database exists and .env credentials are correct."
+            CONNECTION_FAILED_MESSAGE.format(
+                db_name=settings.db_name,
+                db_host=settings.db_host,
+                db_port=settings.db_port,
+            )
         ) from error
 
 

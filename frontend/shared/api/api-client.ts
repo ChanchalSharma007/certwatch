@@ -1,6 +1,6 @@
 import type { ApiErrorBody } from "@/shared/types/certwatch";
 import { ROUTES } from "../config/routes.ts";
-import { ApiError } from "./api-error.ts";
+import { ApiError, NO_HTTP_STATUS } from "./api-error.ts";
 import { API_RESPONSE_INVALID, API_UNREACHABLE } from "./api-messages.ts";
 import {
   AUTH_LOGIN_PATH,
@@ -16,6 +16,7 @@ import { clearStoredLogin, dropExpiredLogin, readLiveToken } from "./auth-storag
 
 const JSON_CONTENT_TYPE = "application/json";
 const PUBLIC_PATHS = new Set([HEALTH_PATH, AUTH_LOGIN_PATH]);
+// Concurrent GETs for the same path share one request instead of calling the API twice.
 const pendingGets = new Map<string, Promise<unknown>>();
 
 export async function apiGet(path: string): Promise<unknown> {
@@ -55,8 +56,8 @@ async function fetchFromApi(path: string, init: RequestInit): Promise<Response> 
       headers: requestHeaders(path, init.headers),
       cache: "no-store",
     });
-  } catch {
-    throw new ApiError(API_UNREACHABLE, 0);
+  } catch (cause: unknown) {
+    throw new ApiError(API_UNREACHABLE, NO_HTTP_STATUS, cause);
   }
 }
 
@@ -67,8 +68,8 @@ async function readPayload(response: Response): Promise<unknown> {
   }
   try {
     return JSON.parse(text) as unknown;
-  } catch {
-    throw new ApiError(API_RESPONSE_INVALID, response.status);
+  } catch (cause: unknown) {
+    throw new ApiError(API_RESPONSE_INVALID, response.status, cause);
   }
 }
 

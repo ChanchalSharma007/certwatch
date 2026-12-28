@@ -23,11 +23,10 @@ from certwatch.services.asset_messages import EMPTY_ASSET_NAME
 from certwatch.services.owner_service import EMPTY_OWNER_NAME
 from certwatch.services.renewal_messages import NEW_EXPIRY_MUST_BE_LATER
 from tests.api_fakes import app_services
+from tests.owner_builders import DEFAULT_OWNER_EMAIL, MISSING_OWNER_ID
 
 ERROR_PROBE_PATH = "/error-probe"
-MISSING_OWNER_ID = 9
 MISSING_ASSET_ID = 4
-DUPLICATE_OWNER_EMAIL = "alice@example.com"
 DATABASE_UNAVAILABLE = "Could not connect to PostgreSQL."
 MISSING_SETTINGS = "Missing required environment variables: DB_HOST."
 UNEXPECTED_FAILURE = "Could not list assets."
@@ -79,7 +78,7 @@ def test_renewal_validation_returns_bad_request() -> None:
 
 
 def test_duplicate_owner_email_returns_conflict() -> None:
-    error = DuplicateOwnerEmailError(DUPLICATE_OWNER_EMAIL)
+    error = DuplicateOwnerEmailError(DEFAULT_OWNER_EMAIL)
 
     response = _response_for(error)
 

@@ -19,6 +19,7 @@ export function unitFromKey(key: string, salt: number): number {
   return (avalanche(hash) >>> 0) / HASH_RANGE;
 }
 
+// Spreads each input bit across the result so similar keys land far apart.
 function avalanche(hash: number): number {
   let value = hash >>> 0;
   value ^= value >>> MIX_SHIFT;

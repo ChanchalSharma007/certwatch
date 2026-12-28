@@ -3,8 +3,8 @@
 from certwatch.domain.asset_values import EXPIRY_STATUS_OK, EXPIRY_STATUS_OVERDUE
 from certwatch.domain.project import Project
 from certwatch.services.project_view import project_summary, project_view
-from tests.asset_builders import DEFAULT_OWNER_ID, DEFAULT_PROJECT_ID, valid_new_asset
-from tests.asset_fakes import DEFAULT_OWNER_NAME
+from tests.asset_builders import DEFAULT_PROJECT_ID, valid_new_asset
+from tests.owner_builders import DEFAULT_OWNER_ID, DEFAULT_OWNER_NAME
 from tests.project_fakes import DEFAULT_PROJECT_NAME
 from tests.report_fakes import harness_with_default_owner
 

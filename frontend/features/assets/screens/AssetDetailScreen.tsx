@@ -5,11 +5,8 @@ import { AssetHeading, AssetMetadataCard } from "@/features/assets/components/As
 import { EditAssetDrawer } from "@/features/assets/components/EditAssetDrawer";
 import { RenewDialog } from "@/features/assets/components/RenewDialog";
 import { RenewalHistory } from "@/features/assets/components/RenewalHistory";
-import {
-  isAssetNotFound,
-  loadDetail,
-  type DetailData,
-} from "@/features/assets/lib/asset-detail-data";
+import { loadDetail, type DetailData } from "@/features/assets/lib/asset-detail-data";
+import { isNotFoundMessage } from "@/shared/loading/not-found-message";
 import { AssetNotFound } from "@/features/assets/components/AssetNotFound";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
@@ -40,7 +37,7 @@ export function AssetDetailScreen({ assetId }: { assetId: number }) {
   const loader = useCallback(() => loadDetail(assetId), [assetId]);
   const { data, error, isLoading, reload } = useLoadedData(loader);
   const { isOnline, isChecking } = useHealth();
-  const notFound = isAssetNotFound(error, ASSET_NOT_FOUND_PREFIX);
+  const notFound = isNotFoundMessage(error, ASSET_NOT_FOUND_PREFIX);
   const retry = useRetry(reload);
 
   if (isLoading) {

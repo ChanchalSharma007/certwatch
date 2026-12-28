@@ -19,23 +19,23 @@ from tests.api_fakes import api_client, login, seed_owner, seed_owner_and_projec
 from tests.asset_builders import (
     DEFAULT_ASSET_NAME,
     DEFAULT_EXPIRY_DATE,
-    DEFAULT_OWNER_ID,
     valid_asset_update,
     valid_new_asset,
 )
-from tests.asset_fakes import (
-    DEFAULT_OWNER_EMAIL,
-    DEFAULT_OWNER_NAME,
-    TEST_TODAY,
-)
+from tests.asset_fakes import TEST_TODAY
 from tests.auth_fakes import TEST_OWNER_PASSWORD
+from tests.owner_builders import (
+    DEFAULT_OWNER_EMAIL,
+    DEFAULT_OWNER_ID,
+    DEFAULT_OWNER_NAME,
+    MISSING_OWNER_ID,
+    SECOND_OWNER_EMAIL,
+    SECOND_OWNER_ID,
+    SECOND_OWNER_NAME,
+)
 
 FIRST_ASSET_ID = 1
 MISSING_ASSET_ID = 9
-MISSING_OWNER_ID = 7
-SECOND_OWNER_ID = 2
-SECOND_OWNER_NAME = "Bob Security"
-SECOND_OWNER_EMAIL = "bob@example.com"
 UPDATED_ASSET_NAME = "staging.internal TLS"
 
 

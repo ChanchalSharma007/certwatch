@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { OwnerCard } from "@/features/owners/components/OwnerCard";
 import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
@@ -38,8 +38,7 @@ export function OwnersScreen() {
   const { openAddOwner, openEditOwner } = useOverlay();
   const { showToast } = useToast();
   const [query, setQuery] = useState("");
-  const loader = useCallback(() => fetchOwners(), []);
-  const { data, error, isLoading, reload } = useLoadedData(loader);
+  const { data, error, isLoading, reload } = useLoadedData(fetchOwners);
   const visibleOwners = useMemo(
     () => matchingOwners(data ?? [], query),
     [data, query],

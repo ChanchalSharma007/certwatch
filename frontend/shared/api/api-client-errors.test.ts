@@ -13,7 +13,7 @@ import {
   type FakeBrowser,
 } from "../../test-support/fake-browser.ts";
 import { apiGet, apiPost } from "./api-client.ts";
-import { isApiError } from "./api-error.ts";
+import { NO_HTTP_STATUS, isApiError } from "./api-error.ts";
 import { API_RESPONSE_INVALID, API_UNREACHABLE } from "./api-messages.ts";
 import { AUTH_LOGIN_PATH, OWNERS_PATH } from "./api-paths.ts";
 import { ROUTES } from "../config/routes.ts";
@@ -24,7 +24,7 @@ const TOKEN = "session-token";
 const FAILURE_DETAIL = "Owner not found.";
 const NOT_FOUND_STATUS = 404;
 const BAD_GATEWAY_STATUS = 502;
-const NO_HTTP_STATUS = 0;
+const NOT_JSON = "<html></html>";
 
 describe("api client errors", () => {
   let browser: FakeBrowser;
@@ -45,12 +45,30 @@ describe("api client errors", () => {
     await assert.rejects(apiGet(OWNERS_PATH), apiErrorWith(API_UNREACHABLE, NO_HTTP_STATUS));
   });
 
+  it("keeps the connection failure as the cause of an unreachable API", async () => {
+    failToConnect();
+
+    await assert.rejects(
+      apiGet(OWNERS_PATH),
+      (error: unknown) => isApiError(error) && error.cause instanceof TypeError,
+    );
+  });
+
   it("reports an invalid response when the body is not JSON", async () => {
-    answerWithText("<html></html>", BAD_GATEWAY_STATUS);
+    answerWithText(NOT_JSON, BAD_GATEWAY_STATUS);
 
     await assert.rejects(
       apiGet(OWNERS_PATH),
       apiErrorWith(API_RESPONSE_INVALID, BAD_GATEWAY_STATUS),
+    );
+  });
+
+  it("keeps the parse failure as the cause of an invalid response", async () => {
+    answerWithText(NOT_JSON, BAD_GATEWAY_STATUS);
+
+    await assert.rejects(
+      apiGet(OWNERS_PATH),
+      (error: unknown) => isApiError(error) && error.cause instanceof SyntaxError,
     );
   });
 

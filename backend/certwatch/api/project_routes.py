@@ -21,9 +21,6 @@ from certwatch.api.json_mapping import (
 from certwatch.api.request_models import ProjectCreateRequest, ProjectReassignRequest
 from certwatch.api.service_access import current_services
 from certwatch.domain.account import Account
-from certwatch.domain.auth_errors import AccessDeniedError
-from certwatch.domain.project_errors import ProjectValidationError
-from certwatch.domain.roles import ROLE_ADMIN
 from certwatch.service_wiring import AppServices
 
 project_router = APIRouter()
@@ -35,8 +32,11 @@ def add_project(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
-    owner_id = _project_owner_id(account, payload.owner_id)
-    return project_json(services.projects.add_project(payload.name, owner_id))
+    return project_json(
+        services.projects.add_project_for_account(
+            account, payload.name, payload.owner_id
+        )
+    )
 
 
 @project_router.get(PROJECTS_PATH)
@@ -91,13 +91,3 @@ def reassign_project(
             account, project_id, payload.owner_id
         )
     )
-
-
-def _project_owner_id(account: Account, requested_owner_id: int | None) -> int:
-    if account.role == ROLE_ADMIN:
-        if requested_owner_id is None:
-            raise ProjectValidationError("Project owner is required.")
-        return requested_owner_id
-    if account.owner_id is None:
-        raise AccessDeniedError()
-    return account.owner_id

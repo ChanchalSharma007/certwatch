@@ -7,9 +7,9 @@ from certwatch.domain.owner import Owner, OwnerLogin
 
 
 class OwnerRules(Protocol):
-    def require_new_owner(self, name: str, email: str) -> tuple[str, str]: ...
+    def validated_new_owner(self, name: str, email: str) -> tuple[str, str]: ...
 
-    def require_owner_update(
+    def validated_owner_update(
         self, owner_id: int, name: str, email: str
     ) -> tuple[str, str]: ...
 
@@ -40,7 +40,7 @@ class OwnerLoginService:
         self._writer = writer
 
     def add_owner(self, name: str, email: str, password: str) -> Owner:
-        cleaned_name, cleaned_email = self._owners.require_new_owner(name, email)
+        cleaned_name, cleaned_email = self._owners.validated_new_owner(name, email)
         secret = self._credentials.new_owner_login_secret(cleaned_email, password)
         return self._writer.add_owner_login(
             OwnerLogin(name=cleaned_name, email=cleaned_email, secret=secret)
@@ -49,7 +49,7 @@ class OwnerLoginService:
     def update_owner(
         self, owner_id: int, name: str, email: str, password: str
     ) -> Owner:
-        cleaned_name, cleaned_email = self._owners.require_owner_update(
+        cleaned_name, cleaned_email = self._owners.validated_owner_update(
             owner_id, name, email
         )
         secret = self._credentials.updated_owner_login_secret(

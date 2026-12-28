@@ -14,7 +14,7 @@ from certwatch.domain.asset_values import ENVIRONMENT_PROD, ENVIRONMENT_QA
 from certwatch.services.asset_messages import ASSET_ENVIRONMENT_FIELD
 from tests.api_fakes import api_client, seed_owner_and_project
 from tests.asset_builders import valid_new_asset
-from tests.asset_fakes import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME
+from tests.owner_builders import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME
 
 INVALID_ENVIRONMENT = "staging"
 OK_EXPIRY_DATE = "2027-01-15"

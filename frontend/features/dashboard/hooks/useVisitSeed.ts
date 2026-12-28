@@ -14,6 +14,7 @@ export function useVisitSeed(): string | null {
   const pathname = usePathname();
   const [visit, setVisit] = useState<Visit | null>(null);
 
+  // Set during render so the first client frame already uses this visit's seed.
   if (isClient && (visit === null || visit.pathname !== pathname)) {
     const nextVisit = { pathname, seed: createVisitSeed() };
     setVisit(nextVisit);

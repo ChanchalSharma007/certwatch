@@ -17,17 +17,20 @@ from certwatch.domain.project_errors import DuplicateProjectNameError
 from certwatch.services.project_messages import SAME_PROJECT_OWNER
 from tests.api_fakes import api_client, login, login_as_admin, seed_owner
 from tests.asset_builders import valid_new_asset
-from tests.asset_fakes import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME
 from tests.auth_fakes import TEST_OWNER_PASSWORD
+from tests.owner_builders import (
+    DEFAULT_OWNER_EMAIL,
+    DEFAULT_OWNER_ID,
+    DEFAULT_OWNER_NAME,
+    MISSING_OWNER_ID,
+    SECOND_OWNER_EMAIL,
+    SECOND_OWNER_ID,
+    SECOND_OWNER_NAME,
+)
 from tests.project_fakes import DEFAULT_PROJECT_NAME
 
-SECOND_OWNER_NAME = "Bob Security"
-SECOND_OWNER_EMAIL = "bob@example.com"
 FIRST_PROJECT_ID = 1
-FIRST_OWNER_ID = 1
-SECOND_OWNER_ID = 2
 MISSING_PROJECT_ID = 9
-MISSING_OWNER_ID = 7
 
 
 def test_reassign_project_returns_the_updated_project_view() -> None:
@@ -89,7 +92,7 @@ def test_reassign_project_rejects_the_current_owner() -> None:
 
     response = client.put(
         _owner_path(FIRST_PROJECT_ID),
-        json={"owner_id": FIRST_OWNER_ID},
+        json={"owner_id": DEFAULT_OWNER_ID},
     )
 
     assert response.status_code == HTTPStatus.BAD_REQUEST
@@ -125,7 +128,7 @@ def test_owner_cannot_reassign_another_owners_project() -> None:
     seed_owner(admin, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
     admin.post(
         PROJECTS_PATH,
-        json={"name": DEFAULT_PROJECT_NAME, "owner_id": FIRST_OWNER_ID},
+        json={"name": DEFAULT_PROJECT_NAME, "owner_id": DEFAULT_OWNER_ID},
     )
     bob = TestClient(admin.app)
     login(bob, SECOND_OWNER_EMAIL, TEST_OWNER_PASSWORD)
@@ -166,7 +169,7 @@ def _alice_client_with_project() -> TestClient:
     seed_owner(admin, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
     admin.post(
         PROJECTS_PATH,
-        json={"name": DEFAULT_PROJECT_NAME, "owner_id": FIRST_OWNER_ID},
+        json={"name": DEFAULT_PROJECT_NAME, "owner_id": DEFAULT_OWNER_ID},
     )
     owner = TestClient(admin.app)
     login(owner, DEFAULT_OWNER_EMAIL, TEST_OWNER_PASSWORD)

@@ -10,8 +10,9 @@ from certwatch.domain.asset_errors import AssetNotFoundError
 from certwatch.services.renewal_messages import NEW_EXPIRY_MUST_BE_LATER
 from tests.api_fakes import api_client, seed_owner_and_project
 from tests.asset_builders import DEFAULT_EXPIRY_DATE, valid_new_asset
-from tests.asset_fakes import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME, TEST_TODAY
+from tests.asset_fakes import TEST_TODAY
 from tests.fixed_clock import FixedClock
+from tests.owner_builders import DEFAULT_OWNER_EMAIL, DEFAULT_OWNER_NAME
 
 FIRST_ASSET_ID = 1
 MISSING_ASSET_ID = 9

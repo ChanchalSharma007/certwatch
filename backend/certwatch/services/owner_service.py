@@ -22,7 +22,7 @@ class OwnerService:
     def __init__(self, owners: OwnerStore) -> None:
         self._owners = owners
 
-    def require_new_owner(self, name: str, email: str) -> tuple[str, str]:
+    def validated_new_owner(self, name: str, email: str) -> tuple[str, str]:
         cleaned_name = _require_name(name)
         cleaned_email = _require_email(email)
         if self._owners.email_exists(cleaned_email):
@@ -32,7 +32,7 @@ class OwnerService:
     def list_owners(self) -> list[Owner]:
         return self._owners.list_all()
 
-    def require_owner_update(
+    def validated_owner_update(
         self, owner_id: int, name: str, email: str
     ) -> tuple[str, str]:
         self._owners.get_by_id(owner_id)

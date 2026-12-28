@@ -8,17 +8,20 @@ from certwatch.domain.asset_values import (
     ENVIRONMENT_QA,
     LIFECYCLE_STATUS_ACTIVE,
 )
-from certwatch.domain.owner import Owner
 from certwatch.domain.owner_errors import OwnerNotFoundError
 from certwatch.services.asset_service import AssetService
 from tests.asset_builders import valid_asset_update, valid_new_asset
 from tests.asset_fakes import InMemoryAssetRepository, asset_service, service_with_owner
+from tests.owner_builders import (
+    DEFAULT_OWNER,
+    MISSING_OWNER_ID,
+    SECOND_OWNER,
+    SECOND_OWNER_ID,
+    SECOND_OWNER_NAME,
+)
 from tests.owner_fakes import InMemoryOwnerLookup
 
-FIRST_OWNER_ID = 1
-SECOND_OWNER_ID = 2
 MISSING_ASSET_ID = 9
-MISSING_OWNER_ID = 7
 
 
 def test_update_asset_trims_name() -> None:
@@ -79,7 +82,7 @@ def test_update_asset_refreshes_owner_name_after_reassignment() -> None:
 
     asset = service.get_asset(saved.id)
 
-    assert asset.owner_name == "Bob Security"
+    assert asset.owner_name == SECOND_OWNER_NAME
 
 
 def test_update_asset_can_change_expiry_date() -> None:
@@ -156,8 +159,6 @@ def test_update_asset_rejects_invalid_expiry_date() -> None:
 
 def _service_with_alice_and_bob() -> AssetService:
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
-    )
-    owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
+    owners.add(DEFAULT_OWNER)
+    owners.add(SECOND_OWNER)
     return asset_service(InMemoryAssetRepository(), owners)

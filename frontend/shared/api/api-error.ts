@@ -1,9 +1,11 @@
+export const NO_HTTP_STATUS = 0;
+
 export class ApiError extends Error {
   readonly detail: string;
   readonly status: number;
 
-  constructor(detail: string, status: number) {
-    super(detail);
+  constructor(detail: string, status: number, cause?: unknown) {
+    super(detail, cause === undefined ? undefined : { cause });
     this.name = "ApiError";
     this.detail = detail;
     this.status = status;

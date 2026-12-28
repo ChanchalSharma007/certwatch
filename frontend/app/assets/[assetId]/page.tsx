@@ -1,8 +1,8 @@
-import { AssetDetailScreen } from "@/components/screens/AssetDetailScreen";
-import { AssetNotFound } from "@/components/screens/asset-not-found";
-import { ASSET_NOT_FOUND_PREFIX } from "@/components/screens/load-messages";
-import { isMissingIdError } from "@/lib/missing-id";
-import { parsePositiveId } from "@/lib/parse-id";
+import { AssetDetailScreen } from "@/features/assets/screens/AssetDetailScreen";
+import { AssetNotFound } from "@/features/assets/components/AssetNotFound";
+import { ASSET_NOT_FOUND_PREFIX } from "@/shared/loading/load-messages";
+import { isMissingIdError } from "@/shared/domain/missing-id";
+import { parsePositiveId } from "@/shared/domain/parse-id";
 
 type AssetIdRead =
   | { kind: "ok"; assetId: number }

@@ -1,4 +1,4 @@
-import type { ProjectView } from "../types/certwatch.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
 
 const DEFAULT_PROJECT_ID = 1;
 const DEFAULT_OWNER_ID = 1;

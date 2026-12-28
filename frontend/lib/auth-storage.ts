@@ -1,7 +1,4 @@
-import {
-  TOKEN_EXPIRES_AT_KEY,
-  TOKEN_STORAGE_KEY,
-} from "@/lib/auth-keys";
+import { TOKEN_EXPIRES_AT_KEY, TOKEN_STORAGE_KEY } from "./auth-keys.ts";
 
 export type StoredLogin = {
   token: string;

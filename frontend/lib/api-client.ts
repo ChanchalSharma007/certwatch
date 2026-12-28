@@ -1,18 +1,18 @@
 import type { ApiErrorBody } from "@/types/certwatch";
-import { ApiError } from "@/lib/api-error";
-import { API_RESPONSE_INVALID, API_UNREACHABLE } from "@/lib/api-messages";
+import { ApiError } from "./api-error.ts";
+import { API_RESPONSE_INVALID, API_UNREACHABLE } from "./api-messages.ts";
 import {
   AUTH_LOGIN_PATH,
   API_PROXY_PREFIX,
   HEALTH_PATH,
-} from "@/lib/api-paths";
+} from "./api-paths.ts";
 import {
   AUTHORIZATION_HEADER,
   BEARER_PREFIX,
   LOGIN_PATH,
   UNAUTHORIZED_STATUS,
-} from "@/lib/auth-keys";
-import { clearStoredLogin, dropExpiredLogin, readLiveToken } from "@/lib/auth-storage";
+} from "./auth-keys.ts";
+import { clearStoredLogin, dropExpiredLogin, readLiveToken } from "./auth-storage.ts";
 
 const JSON_CONTENT_TYPE = "application/json";
 const PUBLIC_PATHS = new Set([HEALTH_PATH, AUTH_LOGIN_PATH]);

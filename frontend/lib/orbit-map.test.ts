@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { buildOrbitMarks, markFitsInRing, marksOverlap } from "./orbit-map.ts";
+import { sampleProject } from "../test-support/project-samples.ts";
+import {
+  buildOrbitMarks,
+  markFitsInRing,
+  marksOverlap,
+  type OrbitMark,
+  type OrbitRing,
+} from "./orbit-map.ts";
 import {
   BUBBLE_SIZE_MIN,
   INNER_RING_COUNT_ONLY_LIMIT,
@@ -46,11 +53,13 @@ describe("buildOrbitMarks", () => {
     }
   });
 
-  it("shows up to ten due-soon bubbles before switching to overflow", () => {
+  it("shows every due-soon bubble when the outer ring has ten or fewer", () => {
     const full = orbitMarks([], dueSoonProjects(OUTER_RING_FULL_LIMIT), []);
     assert.equal(projectMarks(full, "dueSoon").length, OUTER_RING_FULL_LIMIT);
     assert.equal(overflowCount(full, "dueSoon"), 0);
+  });
 
+  it("switches to a plus overflow once the outer ring has more than ten", () => {
     const overflowed = orbitMarks(
       [],
       dueSoonProjects(OUTER_RING_FULL_LIMIT + 3),
@@ -141,14 +150,7 @@ describe("buildOrbitMarks", () => {
         safeProjects(10),
         visitSeed,
       );
-      for (let left = 0; left < marks.length; left += 1) {
-        for (let right = left + 1; right < marks.length; right += 1) {
-          const first = marks[left];
-          const second = marks[right];
-          assert.ok(first !== undefined && second !== undefined);
-          assert.equal(marksOverlap(first, second), false);
-        }
-      }
+      assert.deepEqual(overlappingPairs(marks), []);
     }
   });
 });
@@ -162,24 +164,27 @@ function orbitMarks(
   return buildOrbitMarks({ expired, dueSoon, safe, visitSeed });
 }
 
-function bubblePlaces(marks: ReturnType<typeof buildOrbitMarks>): string[] {
+function overlappingPairs(marks: OrbitMark[]): [OrbitMark, OrbitMark][] {
+  return marks.flatMap((first, index) =>
+    marks
+      .slice(index + 1)
+      .filter((second) => marksOverlap(first, second))
+      .map((second): [OrbitMark, OrbitMark] => [first, second]),
+  );
+}
+
+function bubblePlaces(marks: OrbitMark[]): string[] {
   return marks.map((mark) => `${mark.x},${mark.y}`);
 }
 
-function projectMarks(
-  marks: ReturnType<typeof buildOrbitMarks>,
-  ring: "expired" | "dueSoon" | "safe",
-) {
+function projectMarks(marks: OrbitMark[], ring: OrbitRing) {
   return marks.filter(
-    (mark): mark is Extract<(typeof marks)[number], { kind: "project" }> =>
+    (mark): mark is Extract<OrbitMark, { kind: "project" }> =>
       mark.kind === "project" && mark.ring === ring,
   );
 }
 
-function overflowCount(
-  marks: ReturnType<typeof buildOrbitMarks>,
-  ring: "expired" | "dueSoon" | "safe",
-): number {
+function overflowCount(marks: OrbitMark[], ring: OrbitRing): number {
   const overflow = marks.find(
     (mark) => mark.kind === "overflow" && mark.ring === ring,
   );
@@ -188,37 +193,18 @@ function overflowCount(
 
 function expiredProjects(count: number): ProjectView[] {
   return Array.from({ length: count }, (_, index) =>
-    sampleProject(index + 1, "OVERDUE", count - index, 0),
+    sampleProject({ id: index + 1, action_status: "OVERDUE", overdue_count: count - index }),
   );
 }
 
 function dueSoonProjects(count: number): ProjectView[] {
   return Array.from({ length: count }, (_, index) =>
-    sampleProject(100 + index, "DUE_SOON", 0, index + 1),
+    sampleProject({ id: 100 + index, action_status: "DUE_SOON", due_soon_count: index + 1 }),
   );
 }
 
 function safeProjects(count: number): ProjectView[] {
   return Array.from({ length: count }, (_, index) =>
-    sampleProject(200 + index, "OK", 0, 0),
+    sampleProject({ id: 200 + index, action_status: "OK", ok_count: 1 }),
   );
-}
-
-function sampleProject(
-  id: number,
-  actionStatus: ProjectView["action_status"],
-  overdueCount: number,
-  dueSoonCount: number,
-): ProjectView {
-  return {
-    id,
-    name: `project-${id}`,
-    owner_id: 1,
-    owner_name: "Cara Payments",
-    asset_count: overdueCount + dueSoonCount,
-    overdue_count: overdueCount,
-    due_soon_count: dueSoonCount,
-    ok_count: actionStatus === "OK" ? 1 : 0,
-    action_status: actionStatus,
-  };
 }

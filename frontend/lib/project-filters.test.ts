@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { sampleProject } from "../test-support/project-samples.ts";
 import {
   filterProjectsByStatus,
   projectAssetsHref,
@@ -9,9 +10,9 @@ import {
 import type { ProjectView } from "../types/certwatch.ts";
 
 const SAMPLE_PROJECTS: ProjectView[] = [
-  sampleProject({ id: 1, name: "Payments", actionStatus: "OVERDUE" }),
-  sampleProject({ id: 2, name: "Portal", actionStatus: "DUE_SOON" }),
-  sampleProject({ id: 3, name: "Docs", actionStatus: "OK" }),
+  sampleProject({ id: 1, name: "Payments", action_status: "OVERDUE", overdue_count: 1 }),
+  sampleProject({ id: 2, name: "Portal", action_status: "DUE_SOON", due_soon_count: 1 }),
+  sampleProject({ id: 3, name: "Docs", action_status: "OK", ok_count: 1 }),
 ];
 
 describe("readProjectFilter", () => {
@@ -67,25 +68,3 @@ describe("projectAssetsHref", () => {
     assert.equal(projectAssetsHref(4), "/assets?project=4");
   });
 });
-
-function sampleProject({
-  id,
-  name,
-  actionStatus,
-}: {
-  id: number;
-  name: string;
-  actionStatus: ProjectView["action_status"];
-}): ProjectView {
-  return {
-    id,
-    name,
-    owner_id: 1,
-    owner_name: "Alice Platform",
-    asset_count: 2,
-    overdue_count: actionStatus === "OVERDUE" ? 1 : 0,
-    due_soon_count: actionStatus === "DUE_SOON" ? 1 : 0,
-    ok_count: actionStatus === "OK" ? 2 : 1,
-    action_status: actionStatus,
-  };
-}

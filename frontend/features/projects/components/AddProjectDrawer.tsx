@@ -7,7 +7,7 @@ import { submitOrReport } from "@/shared/forms/submit-or-report";
 import {
   ADD_PROJECT_SUBTITLE,
   ADD_PROJECT_TITLE,
-} from "@/shared/forms/form-messages";
+} from "@/features/projects/project-form-messages";
 import { LOADING_LABEL } from "@/shared/ui/ui-messages";
 import type { Owner } from "@/shared/types/certwatch";
 

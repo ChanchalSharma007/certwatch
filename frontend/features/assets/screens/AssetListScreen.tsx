@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
-import { AssetFiltersWithStatus } from "@/features/assets/components/AssetFilters";
+import { AssetFilterBar } from "@/features/assets/components/AssetFilterBar";
 import { AssetTableCard } from "@/features/assets/components/AssetTableCard";
 import { ReassignProjectDialog } from "@/features/projects/components/ReassignProjectDialog";
 import { REASSIGN_PROJECT } from "@/features/projects/reassign-project-messages";
@@ -22,7 +22,7 @@ import {
   type AssetFilterState,
 } from "@/features/assets/lib/asset-filters";
 import { fetchProject, fetchProjectAssets } from "@/shared/api/certwatch-api";
-import { PROJECTS_HREF } from "@/shared/domain/project-filters";
+import { ROUTES } from "@/shared/config/routes";
 import {
   ADD_ASSET,
   BACK_TO_PROJECTS,
@@ -30,7 +30,7 @@ import {
   PROJECT_NOT_FOUND,
 } from "@/features/assets/asset-messages";
 import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/shared/ui/ui-messages";
-import { ADD_ASSET_PLAIN } from "@/shared/forms/form-messages";
+import { ADD_ASSET_PLAIN } from "@/features/assets/asset-form-messages";
 import {
   COULD_NOT_LOAD_ASSETS,
   PROJECT_NOT_FOUND_PREFIX,
@@ -62,10 +62,10 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="shrink-0">
         <PageTrail
-          backHref={PROJECTS_HREF}
+          backHref={ROUTES.projects}
           backLabel={BACK_TO_PROJECTS}
           crumbs={[
-            { href: PROJECTS_HREF, label: NAV_PROJECTS },
+            { href: ROUTES.projects, label: NAV_PROJECTS },
             { label: data?.project.name ?? NAV_PROJECTS },
           ]}
         />
@@ -99,7 +99,7 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
           }
           onRetry={() => void retry()}
           errorAction={
-            <Link href={PROJECTS_HREF}>
+            <Link href={ROUTES.projects}>
               <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
             </Link>
           }
@@ -118,7 +118,7 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
             assets={visibleAssets}
             count={visibleAssets.length}
             filters={
-              <AssetFiltersWithStatus
+              <AssetFilterBar
                 assets={data.assets}
                 filters={filters}
                 onChange={setFilters}
@@ -133,7 +133,7 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
           onClose={() => setIsReassigning(false)}
           onReassigned={() => {
             setIsReassigning(false);
-            router.push(PROJECTS_HREF);
+            router.push(ROUTES.projects);
           }}
         />
       ) : null}

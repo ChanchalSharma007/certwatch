@@ -1,7 +1,3 @@
-import {
-  DEFAULT_ASSET_TYPE,
-  DEFAULT_ENVIRONMENT,
-} from "../../../shared/forms/form-messages.ts";
 import type {
   AssetType,
   AssetView,
@@ -10,6 +6,9 @@ import type {
   Owner,
   ProjectView,
 } from "../../../shared/types/certwatch.ts";
+
+export const DEFAULT_ASSET_TYPE: AssetType = "certificate";
+export const DEFAULT_ENVIRONMENT: Environment = "prod";
 
 export type AssetFormSource = {
   initialAsset?: AssetView;

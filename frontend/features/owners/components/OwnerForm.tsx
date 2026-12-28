@@ -14,13 +14,15 @@ import {
 } from "@/shared/forms/error-field";
 import {
   EDIT_PASSWORD_HELPER,
-  FIELD_EMAIL,
-  FIELD_NAME,
   PASSWORD_HELPER,
-  PLACEHOLDER_OWNER_EMAIL,
   PLACEHOLDER_OWNER_NAME,
   SAVE_OWNER,
   SAVE_OWNER_CHANGES,
+} from "@/features/owners/owner-form-messages";
+import {
+  FIELD_EMAIL,
+  FIELD_NAME,
+  PLACEHOLDER_OWNER_EMAIL,
 } from "@/shared/forms/form-messages";
 import type { Owner, OwnerWrite } from "@/shared/types/certwatch";
 

@@ -1,4 +1,4 @@
-import { LOGIN_PATH } from "../api/auth-keys.ts";
+import { ROUTES } from "../config/routes.ts";
 import type { Account } from "../types/certwatch.ts";
 import {
   homePathForAccount,
@@ -15,7 +15,7 @@ export function redirectFor(
   pathname: string,
 ): PortalRedirect {
   if (account === null) {
-    return pathname === LOGIN_PATH ? STAY : { kind: "redirect", path: LOGIN_PATH };
+    return pathname === ROUTES.login ? STAY : { kind: "redirect", path: ROUTES.login };
   }
   if (mustLeavePath(account, pathname)) {
     return { kind: "redirect", path: homePathForAccount(account) };
@@ -25,7 +25,7 @@ export function redirectFor(
 
 function mustLeavePath(account: Account, pathname: string): boolean {
   return (
-    pathname === LOGIN_PATH ||
+    pathname === ROUTES.login ||
     shouldLeaveAdminPortal(account, pathname) ||
     shouldLeaveOwnerPortal(account, pathname)
   );

@@ -1,4 +1,4 @@
-export const ADD_OWNER = "+ Add owner";
+export const ADD_OWNER_HEADER_BUTTON = "+ Add owner";
 export const OWNERS_SUBTITLE = "Create owners, share their login, and keep every account up to date.";
 export const NO_OWNERS_TITLE = "No owners yet.";
 export const NO_OWNERS_BODY = "Add an owner so they can sign in and manage their projects.";

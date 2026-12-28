@@ -1,10 +1,10 @@
 "use client";
 
 import { Field, TextInput } from "@/shared/ui/Field";
-import { RenewIcon } from "@/shared/ui/icons/NavIcons";
+import { RenewIcon } from "@/shared/ui/icons/Icons";
 import { generatePassword } from "@/features/owners/lib/generate-password";
+import { AUTO_GENERATE_PASSWORD } from "@/features/owners/owner-form-messages";
 import {
-  AUTO_GENERATE_PASSWORD,
   FIELD_PASSWORD,
   PLACEHOLDER_PASSWORD,
 } from "@/shared/forms/form-messages";

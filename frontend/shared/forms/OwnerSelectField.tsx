@@ -3,7 +3,7 @@
 import { Button } from "@/shared/ui/Button";
 import { Field, SelectInput } from "@/shared/ui/Field";
 import {
-  ADD_OWNER_PLAIN,
+  ADD_OWNER_BUTTON,
   FIELD_OWNER,
   NEED_OWNER_FIRST,
   NO_OWNERS_AVAILABLE,
@@ -52,7 +52,7 @@ export function OwnerSelectField({
       </Field>
       {!hasOwners && onAddOwner ? (
         <Button variant="secondary" onClick={onAddOwner}>
-          {ADD_OWNER_PLAIN}
+          {ADD_OWNER_BUTTON}
         </Button>
       ) : null}
     </>

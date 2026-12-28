@@ -16,7 +16,7 @@ import { useRetry } from "@/shared/loading/useRetry";
 import { LoadErrorBanner } from "@/shared/loading/LoadErrorBanner";
 import { OfflineBanner } from "@/shared/loading/OfflineBanner";
 import { useHealth } from "@/shared/providers/HealthProvider";
-import { RenewIcon } from "@/shared/ui/icons/NavIcons";
+import { RenewIcon } from "@/shared/ui/icons/Icons";
 import { Banner } from "@/shared/ui/Banner";
 import { Button } from "@/shared/ui/Button";
 import { LoadingState } from "@/shared/ui/LoadingState";
@@ -33,7 +33,8 @@ import {
   COULD_NOT_LOAD_ASSET,
 } from "@/shared/loading/load-messages";
 import { NAV_PROJECTS } from "@/shared/config/shell-messages";
-import { PROJECTS_HREF, projectAssetsHref } from "@/shared/domain/project-filters";
+import { ROUTES } from "@/shared/config/routes";
+import { projectAssetsHref } from "@/shared/domain/project-filters";
 
 export function AssetDetailScreen({ assetId }: { assetId: number }) {
   const loader = useCallback(() => loadDetail(assetId), [assetId]);
@@ -82,7 +83,7 @@ function DetailBody({
         backHref={projectHref}
         backLabel={BACK_TO_PROJECT}
         crumbs={[
-          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { href: ROUTES.projects, label: NAV_PROJECTS },
           { href: projectHref, label: asset.project_name },
           { label: asset.name },
         ]}

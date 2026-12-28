@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LOGIN_PATH } from "../api/auth-keys.ts";
+import { ROUTES } from "../config/routes.ts";
 import { ADMIN_HOME_PATH, OWNER_HOME_PATH } from "./portal-home.ts";
 import { redirectFor } from "./portal-redirect.ts";
 import type { Account } from "../types/certwatch.ts";
@@ -31,17 +31,17 @@ describe("redirectFor", () => {
   it("sends a signed-out visitor to the login page", () => {
     const redirect = redirectFor(null, OWNER_HOME_PATH);
 
-    assert.deepEqual(redirect, redirectTo(LOGIN_PATH));
+    assert.deepEqual(redirect, redirectTo(ROUTES.login));
   });
 
   it("keeps a signed-out visitor on the login page", () => {
-    const redirect = redirectFor(null, LOGIN_PATH);
+    const redirect = redirectFor(null, ROUTES.login);
 
     assert.deepEqual(redirect, STAY);
   });
 
   it("sends a signed-in account away from the login page to its home", () => {
-    const redirect = redirectFor(OWNER, LOGIN_PATH);
+    const redirect = redirectFor(OWNER, ROUTES.login);
 
     assert.deepEqual(redirect, redirectTo(OWNER_HOME_PATH));
   });

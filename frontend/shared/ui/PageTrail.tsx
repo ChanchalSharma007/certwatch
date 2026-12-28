@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BackIcon } from "@/shared/ui/icons/NavIcons";
+import { BackIcon } from "@/shared/ui/icons/Icons";
 
 export type TrailCrumb = {
   href?: string;

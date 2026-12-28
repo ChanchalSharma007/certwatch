@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { sampleProject } from "../../../test-support/project-samples.ts";
+import type { AssetView, Owner } from "../../../shared/types/certwatch.ts";
 import {
   DEFAULT_ASSET_TYPE,
   DEFAULT_ENVIRONMENT,
-} from "../../../shared/forms/form-messages.ts";
-import type { AssetView, Owner } from "../../../shared/types/certwatch.ts";
-import {
   assetFormSelection,
   assetWriteFrom,
   initialAssetFormValues,

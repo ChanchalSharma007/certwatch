@@ -1,13 +1,10 @@
-import { PROJECTS_HREF } from "./project-filters.ts";
-
-const ASSETS_NAV_HREF = "/assets";
-const RADAR_NAV_HREF = "/";
+import { ROUTES } from "../config/routes.ts";
 
 export function isActivePath(pathname: string, href: string): boolean {
-  if (href === RADAR_NAV_HREF) {
-    return pathname === RADAR_NAV_HREF;
+  if (href === ROUTES.radar) {
+    return pathname === ROUTES.radar;
   }
-  if (href === PROJECTS_HREF) {
+  if (href === ROUTES.projects) {
     return isProjectsPath(pathname);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -15,8 +12,8 @@ export function isActivePath(pathname: string, href: string): boolean {
 
 function isProjectsPath(pathname: string): boolean {
   return (
-    pathname === PROJECTS_HREF ||
-    pathname === ASSETS_NAV_HREF ||
-    pathname.startsWith(`${ASSETS_NAV_HREF}/`)
+    pathname === ROUTES.projects ||
+    pathname === ROUTES.assets ||
+    pathname.startsWith(`${ROUTES.assets}/`)
   );
 }

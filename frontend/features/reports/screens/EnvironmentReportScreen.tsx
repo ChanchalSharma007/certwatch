@@ -17,6 +17,7 @@ import {
   ENVIRONMENT_REPORT,
   ENVIRONMENT_REPORT_SUBTITLE,
 } from "@/features/reports/report-messages";
+import { ROUTES } from "@/shared/config/routes";
 import { NAV_REPORTS } from "@/shared/config/shell-messages";
 import { ENVIRONMENTS, type Environment } from "@/shared/types/certwatch";
 
@@ -46,7 +47,7 @@ export function EnvironmentReportScreen({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="shrink-0">
         <p className="mb-2 text-sm text-brand">
-          <Link href="/reports">{NAV_REPORTS}</Link> / {ENVIRONMENT_REPORT}
+          <Link href={ROUTES.reports}>{NAV_REPORTS}</Link> / {ENVIRONMENT_REPORT}
         </p>
         <PageHeader title={ENVIRONMENT_REPORT} subtitle={ENVIRONMENT_REPORT_SUBTITLE} />
         <div className="mb-4 flex gap-2">

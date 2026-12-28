@@ -10,9 +10,10 @@ import { OverlayProvider } from "@/shared/providers/OverlayProvider";
 import { ToastProvider } from "@/shared/providers/ToastProvider";
 import { TopBar } from "@/features/shell/TopBar";
 import { isAdmin } from "@/shared/domain/account-role";
-import { LOGIN_PATH } from "@/shared/api/auth-keys";
+import { ROUTES } from "@/shared/config/routes";
 import { redirectFor } from "@/shared/domain/portal-redirect";
-import { CHECKING_SESSION, SHELL_MAX_WIDTH_CLASS } from "@/shared/config/shell-messages";
+import { CHECKING_SESSION } from "@/shared/config/shell-messages";
+import { SHELL_MAX_WIDTH_CLASS } from "@/shared/ui/styles";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -53,7 +54,7 @@ function ShellFrame({ children }: { children: ReactNode }) {
     );
   }
 
-  if (pathname === LOGIN_PATH) {
+  if (pathname === ROUTES.login) {
     return children;
   }
 

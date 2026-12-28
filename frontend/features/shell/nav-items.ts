@@ -5,7 +5,7 @@ import {
   NAV_REPORTS,
 } from "@/shared/config/shell-messages";
 import { isAdmin } from "@/shared/domain/account-role";
-import { PROJECTS_HREF } from "@/shared/domain/project-filters";
+import { ROUTES } from "@/shared/config/routes";
 import type { Account } from "@/shared/types/certwatch";
 
 export type NavItem = {
@@ -16,12 +16,12 @@ export type NavItem = {
 export { isActivePath } from "@/shared/domain/active-path";
 
 export const PILL_NAV_ITEMS: NavItem[] = [
-  { href: "/", label: NAV_RADAR },
-  { href: PROJECTS_HREF, label: NAV_PROJECTS },
-  { href: "/reports", label: NAV_REPORTS },
+  { href: ROUTES.radar, label: NAV_RADAR },
+  { href: ROUTES.projects, label: NAV_PROJECTS },
+  { href: ROUTES.reports, label: NAV_REPORTS },
 ];
 
-export const ADMIN_NAV_ITEMS: NavItem[] = [{ href: "/owners", label: NAV_OWNERS }];
+export const ADMIN_NAV_ITEMS: NavItem[] = [{ href: ROUTES.owners, label: NAV_OWNERS }];
 
 export function navItemsForAccount(account: Account): NavItem[] {
   if (isAdmin(account)) {

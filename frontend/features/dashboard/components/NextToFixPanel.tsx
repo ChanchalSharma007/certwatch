@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ROUTES } from "@/shared/config/routes";
 import { GlassCard } from "@/shared/ui/GlassCard";
 import { EXPIRY_TONE_TEXT, expiryTone } from "@/shared/domain/expiry-tone";
 import { projectAssetsHref } from "@/shared/domain/project-filters";
@@ -33,7 +34,7 @@ export function NextToFixPanel({
         ))}
       </ul>
       <Link
-        href="/projects"
+        href={ROUTES.projects}
         className="pt-4 text-center text-sm text-muted underline-offset-4 hover:underline"
       >
         {viewAllProjectsLabel(totalProjects)}

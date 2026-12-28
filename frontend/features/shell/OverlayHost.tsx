@@ -8,11 +8,9 @@ import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
 import { useOverlay } from "@/shared/providers/OverlayProvider";
 import { useToast } from "@/shared/providers/ToastProvider";
 import { isAdmin } from "@/shared/domain/account-role";
-import {
-  ASSET_SAVED,
-  OWNER_SAVED,
-  PROJECT_SAVED,
-} from "@/shared/forms/form-messages";
+import { ASSET_SAVED } from "@/features/assets/asset-form-messages";
+import { OWNER_SAVED } from "@/features/owners/owner-form-messages";
+import { PROJECT_SAVED } from "@/features/projects/project-form-messages";
 import { useFormLists } from "@/features/assets/hooks/useFormLists";
 import { OWNER_UPDATED } from "@/features/owners/owners-messages";
 

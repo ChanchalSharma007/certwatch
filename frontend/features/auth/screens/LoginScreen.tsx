@@ -7,7 +7,7 @@ import { Banner } from "@/shared/ui/Banner";
 import { Button } from "@/shared/ui/Button";
 import { Field, TextInput } from "@/shared/ui/Field";
 import { GlassCard } from "@/shared/ui/GlassCard";
-import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/styles";
 import { detailFromUnknown } from "@/shared/api/api-error";
 import { useSaving } from "@/shared/forms/useSaving";
 import {

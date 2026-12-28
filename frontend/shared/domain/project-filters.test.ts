@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { sampleProject } from "../../test-support/project-samples.ts";
+import { ROUTES } from "../config/routes.ts";
 import {
   filterProjectsByStatus,
   parseExpiryStatus,
@@ -67,16 +68,16 @@ describe("filterProjectsByStatus", () => {
 
 describe("projectsHref", () => {
   it("opens the unfiltered projects list", () => {
-    assert.equal(projectsHref(), "/projects");
+    assert.equal(projectsHref(), ROUTES.projects);
   });
 
   it("adds the selected status to the projects URL", () => {
-    assert.equal(projectsHref("OVERDUE"), "/projects?status=OVERDUE");
+    assert.equal(projectsHref("OVERDUE"), `${ROUTES.projects}?status=OVERDUE`);
   });
 });
 
 describe("projectAssetsHref", () => {
   it("opens one project's assets with no status query", () => {
-    assert.equal(projectAssetsHref(4), "/assets?project=4");
+    assert.equal(projectAssetsHref(4), `${ROUTES.assets}?project=4`);
   });
 });

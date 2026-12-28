@@ -6,7 +6,7 @@ import {
   EyeIcon,
   EyeOffIcon,
   PencilIcon,
-} from "@/shared/ui/icons/OwnerCardIcons";
+} from "@/shared/ui/icons/Icons";
 import { OwnerIconButton } from "@/features/owners/components/OwnerIconButton";
 import { GlassCard } from "@/shared/ui/GlassCard";
 import { accountInitials } from "@/shared/domain/account-initials";

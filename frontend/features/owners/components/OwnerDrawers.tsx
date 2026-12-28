@@ -9,7 +9,7 @@ import {
   ADD_OWNER_TITLE,
   EDIT_OWNER_SUBTITLE,
   EDIT_OWNER_TITLE,
-} from "@/shared/forms/form-messages";
+} from "@/features/owners/owner-form-messages";
 import type { Owner, OwnerWrite } from "@/shared/types/certwatch";
 
 export function AddOwnerDrawer({

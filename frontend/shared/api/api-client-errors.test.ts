@@ -16,7 +16,8 @@ import { apiGet, apiPost } from "./api-client.ts";
 import { isApiError } from "./api-error.ts";
 import { API_RESPONSE_INVALID, API_UNREACHABLE } from "./api-messages.ts";
 import { AUTH_LOGIN_PATH, OWNERS_PATH } from "./api-paths.ts";
-import { LOGIN_PATH, UNAUTHORIZED_STATUS } from "./auth-keys.ts";
+import { ROUTES } from "../config/routes.ts";
+import { UNAUTHORIZED_STATUS } from "./auth-keys.ts";
 import { readLiveToken, storeLogin } from "./auth-storage.ts";
 
 const TOKEN = "session-token";
@@ -75,11 +76,11 @@ describe("api client errors", () => {
     await assert.rejects(apiGet(OWNERS_PATH), isApiError);
 
     assert.equal(browser.stored.size, 0);
-    assert.deepEqual(browser.visitedPaths, [LOGIN_PATH]);
+    assert.deepEqual(browser.visitedPaths, [ROUTES.login]);
   });
 
   it("stays on the login page when it is already open", async () => {
-    browser.location.pathname = LOGIN_PATH;
+    browser.location.pathname = ROUTES.login;
     answerWith({ detail: FAILURE_DETAIL }, UNAUTHORIZED_STATUS);
 
     await assert.rejects(apiGet(OWNERS_PATH), isApiError);

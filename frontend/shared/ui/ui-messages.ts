@@ -7,6 +7,5 @@ export const PLACEHOLDER_EXPIRY = "Select a date";
 export const PREVIOUS_MONTH = "Previous month";
 export const NEXT_MONTH = "Next month";
 export const CHOOSE_DATE = "Choose a date";
-export const PAGE_TITLE_CLASS = "text-[28px] font-semibold";
 export const NO_ASSETS_TITLE = "No assets yet.";
 export const NO_ASSETS_LIST = "Add an asset to start monitoring expiry.";

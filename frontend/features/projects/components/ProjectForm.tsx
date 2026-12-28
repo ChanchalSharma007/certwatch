@@ -5,11 +5,11 @@ import { FormActions } from "@/shared/ui/FormActions";
 import { Field, TextInput } from "@/shared/ui/Field";
 import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
 import { useSaving } from "@/shared/forms/useSaving";
+import { FIELD_PROJECT } from "@/shared/forms/form-messages";
 import {
-  FIELD_PROJECT,
   PLACEHOLDER_PROJECT_NAME,
   SAVE_PROJECT,
-} from "@/shared/forms/form-messages";
+} from "@/features/projects/project-form-messages";
 import type { Owner, ProjectCreate } from "@/shared/types/certwatch";
 
 export function ProjectForm({

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarIcon } from "@/shared/ui/icons/NavIcons";
+import { CalendarIcon } from "@/shared/ui/icons/Icons";
 import { CalendarPanel } from "@/shared/ui/CalendarPanel";
 import { CONTROL_CLASS, ERROR_CLASS } from "@/shared/ui/Field";
 import { useDismiss } from "@/shared/ui/useDismiss";

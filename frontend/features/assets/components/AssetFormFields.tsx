@@ -8,11 +8,13 @@ import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/shared/domain/labels";
 import { parseAssetType, parseEnvironment } from "@/shared/domain/asset-values";
 import {
   ADD_PROJECT_PLAIN,
+  FIELD_NAME,
+  FIELD_PROJECT,
+} from "@/shared/forms/form-messages";
+import {
   FIELD_ENVIRONMENT,
   FIELD_EXPIRY,
-  FIELD_NAME,
   FIELD_NOTES,
-  FIELD_PROJECT,
   FIELD_SERVICE,
   FIELD_TYPE,
   NEED_PROJECT_FIRST,
@@ -21,7 +23,7 @@ import {
   PLACEHOLDER_ASSET_NAME,
   PLACEHOLDER_NOTES,
   PLACEHOLDER_SERVICE,
-} from "@/shared/forms/form-messages";
+} from "@/features/assets/asset-form-messages";
 import {
   ASSET_TYPES,
   ENVIRONMENTS,

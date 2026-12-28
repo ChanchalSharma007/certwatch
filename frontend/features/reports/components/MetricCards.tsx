@@ -4,7 +4,7 @@ import {
   ClockIcon,
   DashboardIcon,
   WarningIcon,
-} from "@/shared/ui/icons/NavIcons";
+} from "@/shared/ui/icons/Icons";
 import {
   DUE_SOON_HINT,
   DUE_SOON_LABEL,

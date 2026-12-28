@@ -19,7 +19,7 @@ import {
   EXPIRY_ERROR_FIELD,
   errorFieldFor,
 } from "@/shared/forms/error-field";
-import { SAVE_ASSET } from "@/shared/forms/form-messages";
+import { SAVE_ASSET } from "@/features/assets/asset-form-messages";
 import type {
   AssetView,
   AssetWrite,

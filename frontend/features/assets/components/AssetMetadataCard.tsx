@@ -7,10 +7,9 @@ import { ASSET_TYPE_LABELS } from "@/shared/domain/labels";
 import { LIFECYCLE_LABEL } from "@/shared/domain/labels";
 import {
   FIELD_EXPIRY,
-  FIELD_OWNER,
-  FIELD_PROJECT,
   FIELD_TYPE,
-} from "@/shared/forms/form-messages";
+} from "@/features/assets/asset-form-messages";
+import { FIELD_OWNER, FIELD_PROJECT } from "@/shared/forms/form-messages";
 import {
   ASSET_METADATA,
   EMPTY_NOTES_MARK,
@@ -18,7 +17,7 @@ import {
   FIELD_NOTES_HEADING,
   FIELD_SERVICE_DETAIL,
 } from "@/features/assets/asset-detail-messages";
-import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/styles";
 import type { AssetView } from "@/shared/types/certwatch";
 
 export function AssetMetadataCard({ asset }: { asset: AssetView }) {

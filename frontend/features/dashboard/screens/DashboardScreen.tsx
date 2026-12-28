@@ -24,7 +24,7 @@ import {
 } from "@/features/dashboard/lib/radar-selection";
 import { ADD_PROJECT_PLAIN } from "@/shared/forms/form-messages";
 import {
-  NO_ASSETS_DASHBOARD,
+  NO_PROJECTS_DASHBOARD_BODY,
   NO_PROJECTS_TITLE,
 } from "@/features/dashboard/dashboard-messages";
 import { COULD_NOT_LOAD_DASHBOARD } from "@/shared/loading/load-messages";
@@ -64,7 +64,7 @@ function DashboardBody({ data }: { data: ProjectSummary }) {
     return (
       <EmptyState
         title={NO_PROJECTS_TITLE}
-        body={NO_ASSETS_DASHBOARD}
+        body={NO_PROJECTS_DASHBOARD_BODY}
         action={<Button onClick={openAddProject}>{ADD_PROJECT_PLAIN}</Button>}
       />
     );

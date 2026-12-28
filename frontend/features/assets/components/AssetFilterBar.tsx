@@ -17,7 +17,7 @@ import {
 import { CLEAR_FILTERS } from "@/features/assets/asset-messages";
 import type { AssetView } from "@/shared/types/certwatch";
 
-export function AssetFiltersWithStatus({
+export function AssetFilterBar({
   assets,
   filters,
   onChange,

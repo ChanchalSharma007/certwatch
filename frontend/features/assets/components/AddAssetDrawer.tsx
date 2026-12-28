@@ -4,7 +4,10 @@ import { AssetForm } from "@/features/assets/components/AssetForm";
 import { Drawer } from "@/shared/ui/Drawer";
 import { createAsset } from "@/shared/api/certwatch-api";
 import { submitOrReport } from "@/shared/forms/submit-or-report";
-import { ADD_ASSET_TITLE, ASSET_FORM_SUBTITLE } from "@/shared/forms/form-messages";
+import {
+  ADD_ASSET_TITLE,
+  ASSET_FORM_SUBTITLE,
+} from "@/features/assets/asset-form-messages";
 import { LOADING_LABEL } from "@/shared/ui/ui-messages";
 import type { Owner, ProjectView } from "@/shared/types/certwatch";
 

@@ -10,4 +10,4 @@ export const ALL_CLEAR_TITLE = "Nothing urgent";
 export const ALL_CLEAR_BODY = "No expired or due-soon projects need attention.";
 export const OWNED_BY_PREFIX = "Owned by";
 export const NO_PROJECTS_TITLE = "No projects yet.";
-export const NO_ASSETS_DASHBOARD = "Add a project to start watching expiry.";
+export const NO_PROJECTS_DASHBOARD_BODY = "Add a project to start watching expiry.";

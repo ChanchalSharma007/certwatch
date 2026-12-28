@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from "@/shared/types/certwatch";
+import { ROUTES } from "../config/routes.ts";
 import { ApiError } from "./api-error.ts";
 import { API_RESPONSE_INVALID, API_UNREACHABLE } from "./api-messages.ts";
 import {
@@ -9,7 +10,6 @@ import {
 import {
   AUTHORIZATION_HEADER,
   BEARER_PREFIX,
-  LOGIN_PATH,
   UNAUTHORIZED_STATUS,
 } from "./auth-keys.ts";
 import { clearStoredLogin, dropExpiredLogin, readLiveToken } from "./auth-storage.ts";
@@ -104,10 +104,10 @@ function redirectIfSessionExpired(path: string, status: number): void {
   if (typeof window === "undefined") {
     return;
   }
-  if (window.location.pathname === LOGIN_PATH) {
+  if (window.location.pathname === ROUTES.login) {
     return;
   }
-  window.location.assign(LOGIN_PATH);
+  window.location.assign(ROUTES.login);
 }
 
 function detailFromPayload(payload: unknown): string {

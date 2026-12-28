@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { assetHref } from "@/shared/config/routes";
 import { EnvironmentBadge, ExpiryBadge } from "@/shared/ui/Badge";
 import {
   COLUMN_ENVIRONMENT,
@@ -121,8 +122,4 @@ function MobileAssetCard({ asset }: { asset: AssetView }) {
       </div>
     </Link>
   );
-}
-
-function assetHref(assetId: number): string {
-  return `/assets/${assetId}`;
 }

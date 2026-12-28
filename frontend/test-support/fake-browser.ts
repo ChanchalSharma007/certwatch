@@ -1,5 +1,5 @@
 import { mock } from "node:test";
-import { PROJECTS_HREF } from "../shared/domain/project-filters.ts";
+import { ROUTES } from "../shared/config/routes.ts";
 
 export const FAKE_NOW = "2026-12-28T12:00:00.000Z";
 export const BEFORE_FAKE_NOW = "2026-12-28T11:00:00.000Z";
@@ -15,7 +15,7 @@ export function installFakeBrowser(): FakeBrowser {
   const stored = new Map<string, string>();
   const visitedPaths: string[] = [];
   const location = {
-    pathname: PROJECTS_HREF,
+    pathname: ROUTES.projects,
     assign: (path: string) => {
       visitedPaths.push(path);
     },

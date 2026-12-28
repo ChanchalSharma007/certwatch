@@ -1,26 +1,19 @@
-"""Owner registration and listing rules."""
+"""Owner validation and listing rules."""
 
-import re
 from typing import Protocol
 
 from certwatch.domain.owner import Owner
 from certwatch.domain.owner_errors import DuplicateOwnerEmailError, OwnerValidationError
-
-EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-EMPTY_OWNER_NAME = "Owner name must not be empty."
-INVALID_OWNER_EMAIL = "Owner email must be a valid email address."
+from certwatch.services.email_rules import is_valid_email, normalize_email
+from certwatch.services.owner_messages import EMPTY_OWNER_NAME, INVALID_OWNER_EMAIL
 
 
 class OwnerStore(Protocol):
-    def add(self, name: str, email: str) -> Owner: ...
-
     def list_all(self) -> list[Owner]: ...
 
     def email_exists(self, email: str) -> bool: ...
 
     def email_belongs_to_other(self, email: str, owner_id: int) -> bool: ...
-
-    def update(self, owner_id: int, name: str, email: str) -> Owner: ...
 
     def get_by_id(self, owner_id: int) -> Owner: ...
 
@@ -28,10 +21,6 @@ class OwnerStore(Protocol):
 class OwnerService:
     def __init__(self, owners: OwnerStore) -> None:
         self._owners = owners
-
-    def add_owner(self, name: str, email: str) -> Owner:
-        cleaned_name, cleaned_email = self.require_new_owner(name, email)
-        return self._owners.add(cleaned_name, cleaned_email)
 
     def require_new_owner(self, name: str, email: str) -> tuple[str, str]:
         cleaned_name = _require_name(name)
@@ -42,10 +31,6 @@ class OwnerService:
 
     def list_owners(self) -> list[Owner]:
         return self._owners.list_all()
-
-    def update_owner(self, owner_id: int, name: str, email: str) -> Owner:
-        cleaned_name, cleaned_email = self.require_owner_update(owner_id, name, email)
-        return self._owners.update(owner_id, cleaned_name, cleaned_email)
 
     def require_owner_update(
         self, owner_id: int, name: str, email: str
@@ -66,7 +51,7 @@ def _require_name(name: str) -> str:
 
 
 def _require_email(email: str) -> str:
-    cleaned_email = email.strip().lower()
-    if EMAIL_PATTERN.fullmatch(cleaned_email) is None:
+    cleaned_email = normalize_email(email)
+    if not is_valid_email(cleaned_email):
         raise OwnerValidationError(INVALID_OWNER_EMAIL)
     return cleaned_email

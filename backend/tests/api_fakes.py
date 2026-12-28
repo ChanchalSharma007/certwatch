@@ -6,7 +6,8 @@ from certwatch.api.api_messages import AUTH_LOGIN_PATH, OWNERS_PATH, PROJECTS_PA
 from certwatch.api.app import create_app
 from certwatch.service_wiring import AppServices
 from certwatch.services.asset_service import AssetService, AssetServiceDependencies
-from certwatch.services.auth_service import AuthService
+from certwatch.services.auth_service import AuthService, AuthServiceDependencies
+from certwatch.services.credential_service import CredentialService
 from certwatch.services.inventory_access import InventoryAccess
 from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.owner_service import OwnerService
@@ -55,9 +56,7 @@ def app_services() -> AppServices:
             expiry=expiry,
         )
     )
-    reports = ReportService(
-        asset_repository, owner_repository, project_repository, expiry
-    )
+    reports = ReportService(assets)
     projects = ProjectService(project_repository, owner_repository, assets)
     project_reassignment = ProjectReassignmentService(
         ProjectReassignmentDependencies(
@@ -76,24 +75,29 @@ def app_services() -> AppServices:
     )
     account_repository = InMemoryAccountRepository()
     auth = AuthService(
-        account_repository,
-        InMemoryAccessTokenRepository(),
-        clock,
-        TEST_TOKEN_HOURS,
-        build_test_password_cipher(),
+        AuthServiceDependencies(
+            accounts=account_repository,
+            tokens=InMemoryAccessTokenRepository(),
+            clock=clock,
+            token_hours=TEST_TOKEN_HOURS,
+        )
     )
+    credentials = CredentialService(account_repository, build_test_password_cipher())
     owner_logins = OwnerLoginService(
         owners,
-        auth,
+        credentials,
         InMemoryOwnerLoginWriter(owner_repository, account_repository),
     )
-    auth.ensure_admin_account(TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME)
+    credentials.ensure_admin_account(
+        TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME
+    )
     return AppServices(
         owners=owners,
         assets=assets,
         renewals=renewals,
         reports=reports,
         auth=auth,
+        credentials=credentials,
         projects=projects,
         project_reassignment=project_reassignment,
         inventory=InventoryAccess(projects, assets),

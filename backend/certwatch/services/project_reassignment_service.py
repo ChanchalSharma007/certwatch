@@ -5,7 +5,7 @@ from typing import Protocol
 
 from certwatch.domain.account import Account
 from certwatch.domain.auth_errors import AccessDeniedError
-from certwatch.domain.owner import Owner
+from certwatch.domain.ports import OwnerFinder, ProjectFinder
 from certwatch.domain.project import Project, ProjectView
 from certwatch.domain.project_errors import (
     DuplicateProjectNameError,
@@ -14,14 +14,8 @@ from certwatch.domain.project_errors import (
 from certwatch.services.project_messages import SAME_PROJECT_OWNER
 
 
-class ProjectLookup(Protocol):
-    def get_by_id(self, project_id: int) -> Project: ...
-
+class ProjectNameLookup(ProjectFinder, Protocol):
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool: ...
-
-
-class OwnerLookup(Protocol):
-    def get_by_id(self, owner_id: int) -> Owner: ...
 
 
 class ProjectReassignmentStore(Protocol):
@@ -36,8 +30,8 @@ class ProjectVisibility(Protocol):
 
 @dataclass(frozen=True)
 class ProjectReassignmentDependencies:
-    projects: ProjectLookup
-    owners: OwnerLookup
+    projects: ProjectNameLookup
+    owners: OwnerFinder
     store: ProjectReassignmentStore
     visibility: ProjectVisibility
 

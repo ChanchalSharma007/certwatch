@@ -4,6 +4,7 @@ from datetime import date
 
 import pytest
 
+from certwatch.domain.asset import AssetView
 from certwatch.domain.asset_errors import AssetValidationError
 from certwatch.domain.asset_values import (
     ENVIRONMENT_DEV,
@@ -11,6 +12,7 @@ from certwatch.domain.asset_values import (
     ENVIRONMENT_QA,
     EXPIRY_STATUS_OVERDUE,
 )
+from certwatch.services.report_service import ReportService
 from tests.asset_builders import valid_new_asset
 from tests.report_fakes import ReportHarness, harness_with_default_owner
 
@@ -68,6 +70,18 @@ def test_list_assets_for_environment_rejects_an_unknown_environment() -> None:
 
     with pytest.raises(AssetValidationError, match="environment"):
         harness.reports.list_assets_for_environment(INVALID_ENVIRONMENT)
+
+
+def test_list_assets_for_environment_validates_before_listing_assets() -> None:
+    reports = ReportService(_UnreachableAssetLister())
+
+    with pytest.raises(AssetValidationError, match="environment"):
+        reports.list_assets_for_environment(INVALID_ENVIRONMENT)
+
+
+class _UnreachableAssetLister:
+    def list_assets(self) -> list[AssetView]:
+        raise AssertionError("Assets were listed for an unknown environment.")
 
 
 def _harness_with_mixed_environments() -> ReportHarness:

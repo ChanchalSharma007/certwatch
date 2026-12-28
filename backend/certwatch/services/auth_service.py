@@ -1,63 +1,42 @@
-"""Login, token issue, token check, and account creation."""
+"""Login, token issue, token check, and logout."""
 
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Protocol
 
 from certwatch.clock import Clock
-from certwatch.domain.account import Account, IssuedToken
+from certwatch.domain.account import (
+    Account,
+    IssuedToken,
+    StoredAccessToken,
+    StoredAccount,
+)
 from certwatch.domain.account_errors import (
     AccessTokenNotFoundError,
     AccountNotFoundError,
-    DuplicateAccountEmailError,
 )
 from certwatch.domain.auth_errors import (
-    AccountValidationError,
     EmployeeLoginUnavailableError,
     InactiveAccountError,
     InvalidCredentialsError,
     LoginRequiredError,
     TokenExpiredError,
 )
-from certwatch.domain.roles import ROLE_ADMIN, ROLE_EMPLOYEE
-from certwatch.repositories.access_token_repository import StoredAccessToken
-from certwatch.repositories.account_mapping import StoredAccount
-from certwatch.services.auth_messages import (
-    EMPTY_PASSWORD,
-    INVALID_ACCOUNT_EMAIL,
-    MINIMUM_PASSWORD_LENGTH,
-    SHORT_PASSWORD,
-)
-from certwatch.services.owner_service import EMAIL_PATTERN
-from certwatch.services.password_cipher import PasswordCipher
-from certwatch.services.password_hash import hash_password, password_matches
+from certwatch.domain.roles import ROLE_EMPLOYEE
+from certwatch.services.email_rules import normalize_email
+from certwatch.services.password_hash import password_matches
 from certwatch.services.token_secret import hash_access_token, new_access_token
 
 
-class AccountStore(Protocol):
-    def add(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account: ...
-
+class AccountLookup(Protocol):
     def get_stored_by_email(self, email: str) -> StoredAccount: ...
 
-    def get_stored_by_owner_id(self, owner_id: int) -> StoredAccount: ...
-
     def get_by_id(self, account_id: int) -> Account: ...
-
-    def email_exists(self, email: str) -> bool: ...
-
-    def email_belongs_to_other(self, email: str, account_id: int) -> bool: ...
 
 
 class AccessTokenStore(Protocol):
     def add(
-        self, account_id: int, token_hash: str, expires_at
+        self, account_id: int, token_hash: str, expires_at: datetime
     ) -> StoredAccessToken: ...
 
     def get_by_hash(self, token_hash: str) -> StoredAccessToken: ...
@@ -65,20 +44,20 @@ class AccessTokenStore(Protocol):
     def delete_by_hash(self, token_hash: str) -> None: ...
 
 
+@dataclass(frozen=True)
+class AuthServiceDependencies:
+    accounts: AccountLookup
+    tokens: AccessTokenStore
+    clock: Clock
+    token_hours: int
+
+
 class AuthService:
-    def __init__(
-        self,
-        accounts: AccountStore,
-        tokens: AccessTokenStore,
-        clock: Clock,
-        token_hours: int,
-        password_cipher: PasswordCipher,
-    ) -> None:
-        self._accounts = accounts
-        self._tokens = tokens
-        self._clock = clock
-        self._token_hours = token_hours
-        self._password_cipher = password_cipher
+    def __init__(self, dependencies: AuthServiceDependencies) -> None:
+        self._accounts = dependencies.accounts
+        self._tokens = dependencies.tokens
+        self._clock = dependencies.clock
+        self._token_hours = dependencies.token_hours
 
     def login(self, email: str, password: str) -> IssuedToken:
         stored = self._stored_account(email)
@@ -100,64 +79,9 @@ class AuthService:
             raise LoginRequiredError()
         self._tokens.delete_by_hash(hash_access_token(token))
 
-    def prepared_new_owner_login(self, email: str, password: str) -> tuple[str, str]:
-        cleaned_password = _require_password_text(password)
-        if self._accounts.email_exists(email):
-            raise DuplicateAccountEmailError(email)
-        return (
-            hash_password(cleaned_password),
-            self._password_cipher.encrypt(cleaned_password),
-        )
-
-    def copyable_password_for_owner(self, owner_id: int) -> str:
-        try:
-            stored = self._accounts.get_stored_by_owner_id(owner_id)
-        except AccountNotFoundError:
-            return ""
-        if stored.password_cipher == "":
-            return ""
-        return self._password_cipher.decrypt(stored.password_cipher)
-
-    def prepared_owner_login(
-        self, owner_id: int, email: str, password: str
-    ) -> tuple[str, str]:
-        stored = self._accounts.get_stored_by_owner_id(owner_id)
-        self._require_available_email(email, stored.account.id)
-        return self._login_secret(stored, password)
-
-    def ensure_admin_account(
-        self, email: str, password: str, display_name: str
-    ) -> None:
-        cleaned_email = _require_account_email(email)
-        if self._accounts.email_exists(cleaned_email):
-            return
-        cleaned_password = _require_password_text(password)
-        self._accounts.add(
-            cleaned_email,
-            hash_password(cleaned_password),
-            ROLE_ADMIN,
-            None,
-            display_name,
-            "",
-        )
-
-    def _login_secret(self, stored: StoredAccount, password: str) -> tuple[str, str]:
-        if password.strip() == "":
-            return stored.password_hash, stored.password_cipher
-        cleaned_password = _require_password_text(password)
-        return (
-            hash_password(cleaned_password),
-            self._password_cipher.encrypt(cleaned_password),
-        )
-
-    def _require_available_email(self, email: str, account_id: int) -> None:
-        if self._accounts.email_belongs_to_other(email, account_id):
-            raise DuplicateAccountEmailError(email)
-
     def _stored_account(self, email: str) -> StoredAccount:
-        cleaned_email = email.strip().lower()
         try:
-            return self._accounts.get_stored_by_email(cleaned_email)
+            return self._accounts.get_stored_by_email(normalize_email(email))
         except AccountNotFoundError as error:
             raise InvalidCredentialsError() from error
 
@@ -189,18 +113,3 @@ class AuthService:
             return
         self._tokens.delete_by_hash(stored_token.token_hash)
         raise TokenExpiredError()
-
-
-def _require_password_text(password: str) -> str:
-    if password.strip() == "":
-        raise AccountValidationError(EMPTY_PASSWORD)
-    if len(password) < MINIMUM_PASSWORD_LENGTH:
-        raise AccountValidationError(SHORT_PASSWORD)
-    return password
-
-
-def _require_account_email(email: str) -> str:
-    cleaned_email = email.strip().lower()
-    if EMAIL_PATTERN.fullmatch(cleaned_email) is None:
-        raise AccountValidationError(INVALID_ACCOUNT_EMAIL)
-    return cleaned_email

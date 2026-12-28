@@ -60,5 +60,5 @@ def _owner_payload(
 ) -> dict[str, object]:
     if account.role != ROLE_ADMIN:
         return owner_json(owner)
-    password = services.auth.copyable_password_for_owner(owner.id)
+    password = services.credentials.copyable_password_for_owner(owner.id)
     return admin_owner_json(owner, password)

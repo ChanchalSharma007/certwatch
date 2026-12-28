@@ -2,9 +2,10 @@
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
-from certwatch.db.session import DatabaseQueryError, DatabaseRow, DatabaseSession
+from certwatch.db.session import DatabaseRow, DatabaseSession
 from certwatch.domain.renewal import NewRenewal, Renewal
 from certwatch.errors import CertWatchError
+from certwatch.repositories.error_translation import translating_database_errors
 from certwatch.repositories.renewal_sql import (
     COLUMN_ASSET_ID,
     COLUMN_ID,
@@ -32,12 +33,11 @@ class PostgresRenewalRepository:
         )
 
     def list_for_asset(self, asset_id: int) -> list[Renewal]:
-        try:
+        with translating_database_errors(
+            RenewalRepositoryError,
+            f"Could not list renewal history for asset #{asset_id}.",
+        ):
             return self._fetch_renewals(asset_id)
-        except DatabaseQueryError as error:
-            raise RenewalRepositoryError(
-                f"Could not list renewal history for asset #{asset_id}."
-            ) from error
 
     def _fetch_renewals(self, asset_id: int) -> list[Renewal]:
         with open_connection(self._settings) as session:

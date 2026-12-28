@@ -1,16 +1,11 @@
-"""Project registration, listing, detail, and action summary."""
+"""Project registration, listing, detail, and visibility."""
 
 from typing import Protocol
 
 from certwatch.domain.account import Account
 from certwatch.domain.asset import AssetView
-from certwatch.domain.asset_values import (
-    EXPIRY_STATUS_DUE_SOON,
-    EXPIRY_STATUS_OK,
-    EXPIRY_STATUS_OVERDUE,
-)
 from certwatch.domain.auth_errors import AccessDeniedError
-from certwatch.domain.owner import Owner
+from certwatch.domain.ports import OwnerLookup
 from certwatch.domain.project import Project, ProjectSummary, ProjectView
 from certwatch.domain.project_errors import (
     DuplicateProjectNameError,
@@ -18,6 +13,7 @@ from certwatch.domain.project_errors import (
 )
 from certwatch.domain.roles import ROLE_ADMIN
 from certwatch.services.project_messages import EMPTY_PROJECT_NAME
+from certwatch.services.project_view import project_summary, project_view
 
 
 class ProjectStore(Protocol):
@@ -30,12 +26,6 @@ class ProjectStore(Protocol):
     def get_by_id(self, project_id: int) -> Project: ...
 
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool: ...
-
-
-class OwnerLookup(Protocol):
-    def list_all(self) -> list[Owner]: ...
-
-    def get_by_id(self, owner_id: int) -> Owner: ...
 
 
 class AssetCatalog(Protocol):
@@ -74,8 +64,7 @@ class ProjectService:
         return {project.id for project in self._visible_projects(account)}
 
     def get_project(self, account: Account, project_id: int) -> ProjectView:
-        project = self._projects.get_by_id(project_id)
-        self._require_visible(account, project)
+        self.require_visible_project(account, project_id)
         return self.view_project(project_id)
 
     def view_project(self, project_id: int) -> ProjectView:
@@ -91,18 +80,7 @@ class ProjectService:
         return self._assets.list_assets_for_project(project_id)
 
     def build_summary(self, account: Account) -> ProjectSummary:
-        projects = tuple(self.list_projects(account))
-        overdue_count = _status_count(projects, EXPIRY_STATUS_OVERDUE)
-        due_soon_count = _status_count(projects, EXPIRY_STATUS_DUE_SOON)
-        ok_count = _status_count(projects, EXPIRY_STATUS_OK)
-        return ProjectSummary(
-            total_projects=len(projects),
-            projects_needing_action=overdue_count + due_soon_count,
-            overdue_project_count=overdue_count,
-            due_soon_project_count=due_soon_count,
-            ok_project_count=ok_count,
-            projects=projects,
-        )
+        return project_summary(tuple(self.list_projects(account)))
 
     def require_visible_project(self, account: Account, project_id: int) -> Project:
         project = self._projects.get_by_id(project_id)
@@ -132,21 +110,8 @@ class ProjectService:
         assets: list[AssetView],
         owner_names: dict[int, str],
     ) -> ProjectView:
-        project_assets = [asset for asset in assets if asset.project_id == project.id]
-        overdue_count = _asset_status_count(project_assets, EXPIRY_STATUS_OVERDUE)
-        due_soon_count = _asset_status_count(project_assets, EXPIRY_STATUS_DUE_SOON)
-        ok_count = _asset_status_count(project_assets, EXPIRY_STATUS_OK)
-        return ProjectView(
-            id=project.id,
-            name=project.name,
-            owner_id=project.owner_id,
-            owner_name=self._owner_name(project.owner_id, owner_names),
-            asset_count=len(project_assets),
-            overdue_count=overdue_count,
-            due_soon_count=due_soon_count,
-            ok_count=ok_count,
-            action_status=_action_status(overdue_count, due_soon_count),
-        )
+        owner_name = self._owner_name(project.owner_id, owner_names)
+        return project_view(project, owner_name, assets)
 
     def _owner_name(self, owner_id: int, owner_names: dict[int, str]) -> str:
         cached_name = owner_names.get(owner_id)
@@ -160,21 +125,3 @@ def _require_name(name: str) -> str:
     if cleaned_name == "":
         raise ProjectValidationError(EMPTY_PROJECT_NAME)
     return cleaned_name
-
-
-def _action_status(overdue_count: int, due_soon_count: int) -> str:
-    if overdue_count > 0:
-        return EXPIRY_STATUS_OVERDUE
-    if due_soon_count > 0:
-        return EXPIRY_STATUS_DUE_SOON
-    return EXPIRY_STATUS_OK
-
-
-def _status_count(projects: tuple[ProjectView, ...], action_status: str) -> int:
-    return len(
-        [project for project in projects if project.action_status == action_status]
-    )
-
-
-def _asset_status_count(assets: list[AssetView], expiry_status: str) -> int:
-    return len([asset for asset in assets if asset.expiry_status == expiry_status])

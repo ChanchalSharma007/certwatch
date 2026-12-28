@@ -9,8 +9,7 @@ from certwatch.domain.asset import (
     AssetView,
     NewAsset,
 )
-from certwatch.domain.owner import Owner
-from certwatch.domain.project import Project
+from certwatch.domain.ports import OwnerLookup, ProjectLookup
 from certwatch.services.asset_validation import as_asset_update, as_new_asset
 from certwatch.services.asset_view import classified_asset_view
 from certwatch.services.expiry_classifier import ExpiryClassifier
@@ -26,18 +25,6 @@ class AssetStore(Protocol):
     def get_by_id(self, asset_id: int) -> Asset: ...
 
     def update(self, asset_id: int, asset_update: AssetUpdate) -> Asset: ...
-
-
-class OwnerLookup(Protocol):
-    def list_all(self) -> list[Owner]: ...
-
-    def get_by_id(self, owner_id: int) -> Owner: ...
-
-
-class ProjectLookup(Protocol):
-    def list_all(self) -> list[Project]: ...
-
-    def get_by_id(self, project_id: int) -> Project: ...
 
 
 @dataclass(frozen=True)

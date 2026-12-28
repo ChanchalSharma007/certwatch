@@ -4,11 +4,8 @@ from datetime import datetime
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
-from certwatch.db.session import (
-    DatabaseQueryError,
-    DatabaseRow,
-    MissingDatabaseRowError,
-)
+from certwatch.db.session import DatabaseRow, MissingDatabaseRowError
+from certwatch.domain.account import StoredAccessToken
 from certwatch.domain.account_errors import AccessTokenNotFoundError
 from certwatch.errors import CertWatchError
 from certwatch.repositories.access_token_sql import (
@@ -20,20 +17,11 @@ from certwatch.repositories.access_token_sql import (
     INSERT_ACCESS_TOKEN,
     SELECT_ACCESS_TOKEN_BY_HASH,
 )
+from certwatch.repositories.error_translation import translating_database_errors
 
 
 class AccessTokenRepositoryError(CertWatchError):
     """Raised when an access token database operation fails."""
-
-
-class StoredAccessToken:
-    def __init__(
-        self, token_id: int, account_id: int, token_hash: str, expires_at: datetime
-    ) -> None:
-        self.id = token_id
-        self.account_id = account_id
-        self.token_hash = token_hash
-        self.expires_at = expires_at
 
 
 class PostgresAccessTokenRepository:
@@ -43,40 +31,27 @@ class PostgresAccessTokenRepository:
     def add(
         self, account_id: int, token_hash: str, expires_at: datetime
     ) -> StoredAccessToken:
-        try:
+        with translating_database_errors(
+            AccessTokenRepositoryError, "Could not store the login token."
+        ).replacing(
+            MissingDatabaseRowError,
+            lambda: AccessTokenRepositoryError("Access token write returned no row."),
+        ):
             return self._insert_token(account_id, token_hash, expires_at)
-        except DatabaseQueryError as error:
-            raise AccessTokenRepositoryError(
-                "Could not store the login token."
-            ) from error
 
     def get_by_hash(self, token_hash: str) -> StoredAccessToken:
-        try:
+        with translating_database_errors(
+            AccessTokenRepositoryError, "Could not load the login token."
+        ):
             return self._fetch_token(token_hash)
-        except DatabaseQueryError as error:
-            raise AccessTokenRepositoryError(
-                "Could not load the login token."
-            ) from error
 
     def delete_by_hash(self, token_hash: str) -> None:
-        try:
+        with translating_database_errors(
+            AccessTokenRepositoryError, "Could not revoke the login token."
+        ):
             self._delete_token(token_hash)
-        except DatabaseQueryError as error:
-            raise AccessTokenRepositoryError(
-                "Could not revoke the login token."
-            ) from error
 
     def _insert_token(
-        self, account_id: int, token_hash: str, expires_at: datetime
-    ) -> StoredAccessToken:
-        try:
-            return self._insert_token_row(account_id, token_hash, expires_at)
-        except MissingDatabaseRowError as error:
-            raise AccessTokenRepositoryError(
-                "Access token write returned no row."
-            ) from error
-
-    def _insert_token_row(
         self, account_id: int, token_hash: str, expires_at: datetime
     ) -> StoredAccessToken:
         with open_connection(self._settings) as session:
@@ -86,7 +61,7 @@ class PostgresAccessTokenRepository:
             session.commit()
         return _token_from_row(row)
 
-    def _fetch_token(self, token_hash: str) -> StoredAccessToken | None:
+    def _fetch_token(self, token_hash: str) -> StoredAccessToken:
         with open_connection(self._settings) as session:
             rows = session.fetch_all(SELECT_ACCESS_TOKEN_BY_HASH, (token_hash,))
         if not rows:
@@ -101,7 +76,7 @@ class PostgresAccessTokenRepository:
 
 def _token_from_row(row: DatabaseRow) -> StoredAccessToken:
     return StoredAccessToken(
-        token_id=row.integer(COLUMN_ID),
+        id=row.integer(COLUMN_ID),
         account_id=row.integer(COLUMN_ACCOUNT_ID),
         token_hash=row.text(COLUMN_TOKEN_HASH),
         expires_at=row.moment(COLUMN_EXPIRES_AT),

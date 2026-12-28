@@ -2,14 +2,18 @@
 
 from datetime import datetime
 
-from certwatch.domain.account import Account
+from certwatch.domain.account import (
+    Account,
+    NewAccount,
+    StoredAccessToken,
+    StoredAccount,
+)
 from certwatch.domain.account_errors import (
     AccessTokenNotFoundError,
     AccountNotFoundError,
     DuplicateAccountEmailError,
 )
-from certwatch.repositories.access_token_repository import StoredAccessToken
-from certwatch.repositories.account_mapping import StoredAccount
+from certwatch.domain.owner import OwnerLogin
 
 TEST_ADMIN_EMAIL = "admin@example.com"
 TEST_ADMIN_PASSWORD = "admin-pass"
@@ -23,30 +27,22 @@ class InMemoryAccountRepository:
         self._accounts: list[StoredAccount] = []
         self._next_id = 1
 
-    def add(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account:
-        if self.email_exists(email):
-            raise DuplicateAccountEmailError(email)
+    def add(self, new_account: NewAccount) -> Account:
+        if self.email_exists(new_account.email):
+            raise DuplicateAccountEmailError(new_account.email)
         account = Account(
             id=self._next_id,
-            email=email,
-            role=role,
-            owner_id=owner_id,
+            email=new_account.email,
+            role=new_account.role,
+            owner_id=new_account.owner_id,
             is_active=True,
-            display_name=display_name,
+            display_name=new_account.display_name,
         )
         self._accounts.append(
             StoredAccount(
                 account=account,
-                password_hash=password_hash,
-                password_cipher=password_cipher,
+                password_hash=new_account.secret.password_hash,
+                password_cipher=new_account.secret.password_cipher,
             )
         )
         self._next_id += 1
@@ -79,19 +75,13 @@ class InMemoryAccountRepository:
             for stored in self._accounts
         )
 
-    def update_owner_login(
-        self,
-        owner_id: int,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Account:
+    def update_owner_login(self, owner_id: int, login: OwnerLogin) -> Account:
         stored = self.get_stored_by_owner_id(owner_id)
-        if self.email_belongs_to_other(email, stored.account.id):
-            raise DuplicateAccountEmailError(email)
+        if self.email_belongs_to_other(login.email, stored.account.id):
+            raise DuplicateAccountEmailError(login.email)
         updated = Account(
             id=stored.account.id,
-            email=email,
+            email=login.email,
             role=stored.account.role,
             owner_id=owner_id,
             is_active=stored.account.is_active,
@@ -99,8 +89,8 @@ class InMemoryAccountRepository:
         )
         replacement = StoredAccount(
             account=updated,
-            password_hash=password_hash,
-            password_cipher=password_cipher,
+            password_hash=login.secret.password_hash,
+            password_cipher=login.secret.password_cipher,
         )
         self._accounts = [
             replacement if item.account.id == stored.account.id else item
@@ -118,7 +108,7 @@ class InMemoryAccessTokenRepository:
         self, account_id: int, token_hash: str, expires_at: datetime
     ) -> StoredAccessToken:
         stored = StoredAccessToken(
-            token_id=self._next_id,
+            id=self._next_id,
             account_id=account_id,
             token_hash=token_hash,
             expires_at=expires_at,

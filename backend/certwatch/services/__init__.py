@@ -1,6 +1,7 @@
 """Application services."""
 
-from certwatch.services.asset_service import AssetService, AssetStore, OwnerLookup
+from certwatch.domain.ports import OwnerLookup
+from certwatch.services.asset_service import AssetService, AssetStore
 from certwatch.services.expiry_classifier import ExpiryClassifier
 from certwatch.services.owner_service import OwnerService, OwnerStore
 from certwatch.services.renewal_service import RenewalService

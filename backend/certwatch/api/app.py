@@ -11,6 +11,7 @@ from certwatch.api.owner_routes import owner_router
 from certwatch.api.project_routes import project_router
 from certwatch.api.renewal_routes import renewal_router
 from certwatch.api.report_routes import report_router
+from certwatch.future_scope.azure_sync_mock.sync_routes import install_azure_sync_mock
 from certwatch.service_wiring import AppServices
 
 
@@ -25,4 +26,5 @@ def create_app(services: AppServices) -> FastAPI:
     app.include_router(asset_router)
     app.include_router(renewal_router)
     app.include_router(report_router)
+    install_azure_sync_mock(app, services)
     return app

@@ -39,6 +39,10 @@ export async function apiPut(path: string, body: unknown): Promise<unknown> {
   return sendJson(path, writeInit("PUT", body));
 }
 
+export async function apiDelete(path: string): Promise<void> {
+  await sendJson(path, { method: "DELETE" });
+}
+
 async function sendJson(path: string, init: RequestInit): Promise<unknown> {
   const response = await fetchFromApi(path, init);
   const payload = await readPayload(response);

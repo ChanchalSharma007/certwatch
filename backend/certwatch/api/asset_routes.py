@@ -1,4 +1,4 @@
-"""HTTP routes for asset add, view, and update."""
+"""HTTP routes for asset add, view, update, and delete."""
 
 from dataclasses import replace
 from http import HTTPStatus
@@ -52,12 +52,22 @@ def update_asset(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
-    services.inventory.get_asset(account, asset_id)
+    services.inventory.require_visible_asset(account, asset_id)
     asset_update = _asset_for_visible_project(
         account, services, asset_update_from_request(payload)
     )
     services.assets.update_asset(asset_id, asset_update)
     return asset_view_json(services.inventory.get_asset(account, asset_id))
+
+
+@asset_router.delete(ASSET_PATH, status_code=HTTPStatus.NO_CONTENT)
+def delete_asset(
+    asset_id: int,
+    account: Account = Depends(current_account),
+    services: AppServices = Depends(current_services),
+) -> None:
+    services.inventory.require_visible_asset(account, asset_id)
+    services.assets.delete_asset(asset_id)
 
 
 def _asset_for_visible_project(

@@ -17,6 +17,7 @@ from certwatch.repositories.asset_mapping import (
     update_values,
 )
 from certwatch.repositories.asset_sql import (
+    DELETE_ASSET,
     INSERT_ASSET,
     SELECT_ASSET_BY_ID,
     SELECT_ASSETS,
@@ -29,6 +30,7 @@ from certwatch.repositories.error_translation import (
     replacing_failure,
     translating_database_errors,
 )
+from certwatch.repositories.renewal_sql import DELETE_RENEWALS_FOR_ASSET
 
 
 class AssetRepositoryError(CertWatchError):
@@ -88,6 +90,12 @@ class PostgresAssetRepository:
         ):
             return self._update_asset(asset_id, asset_update)
 
+    def delete(self, asset_id: int) -> None:
+        with translating_database_errors(
+            AssetRepositoryError, f"Could not delete asset #{asset_id}."
+        ).replacing(MissingDatabaseRowError, lambda: AssetNotFoundError(asset_id)):
+            self._delete_asset_with_renewals(asset_id)
+
     def update_owners_for_project(
         self, session: DatabaseSession, project_id: int, owner_id: int
     ) -> None:
@@ -128,6 +136,12 @@ class PostgresAssetRepository:
             )
             session.commit()
         return asset_from_row(row)
+
+    def _delete_asset_with_renewals(self, asset_id: int) -> None:
+        with open_connection(self._settings) as session:
+            session.execute(DELETE_RENEWALS_FOR_ASSET, (asset_id,))
+            session.require_one(DELETE_ASSET, (asset_id,))
+            session.commit()
 
     def _update_expiry_row(
         self, session: DatabaseSession, asset_id: int, expiry_date: str

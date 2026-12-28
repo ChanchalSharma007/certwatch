@@ -8,13 +8,14 @@ import {
   removeFakeBrowser,
   type FakeBrowser,
 } from "../../test-support/fake-browser.ts";
-import { apiGet, apiPost, apiPut } from "./api-client.ts";
+import { apiDelete, apiGet, apiPost, apiPut } from "./api-client.ts";
 import {
   API_PROXY_PREFIX,
   AUTH_LOGIN_PATH,
   AUTH_LOGOUT_PATH,
   HEALTH_PATH,
   OWNERS_PATH,
+  assetPath,
   ownerPath,
 } from "./api-paths.ts";
 import { AUTHORIZATION_HEADER, BEARER_PREFIX } from "./auth-keys.ts";
@@ -22,6 +23,7 @@ import { storeLogin } from "./auth-storage.ts";
 
 const TOKEN = "session-token";
 const OWNER = { id: 1, name: "Cara Payments" };
+const ASSET_ID = 4;
 
 describe("api client requests", () => {
   let browser: FakeBrowser;
@@ -89,6 +91,16 @@ describe("api client requests", () => {
 
     assert.equal(sent[0]?.method, "PUT");
     assert.equal(sent[0]?.body, JSON.stringify(OWNER));
+  });
+
+  it("sends a DELETE without a body", async () => {
+    const sent = answerWithText("");
+
+    await apiDelete(assetPath(ASSET_ID));
+
+    assert.equal(sent[0]?.url, `${API_PROXY_PREFIX}${assetPath(ASSET_ID)}`);
+    assert.equal(sent[0]?.method, "DELETE");
+    assert.equal(sent[0]?.body, undefined);
   });
 
   it("reads an empty response as an empty object", async () => {

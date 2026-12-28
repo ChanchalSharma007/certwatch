@@ -16,7 +16,7 @@ export function PageHeader({
         <h1 className={`${PAGE_TITLE_CLASS} tracking-tight text-ink`}>{title}</h1>
         <p className="mt-1 text-sm text-muted">{subtitle}</p>
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 sm:justify-end">{actions}</div> : null}
     </div>
   );
 }

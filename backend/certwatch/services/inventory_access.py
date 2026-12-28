@@ -37,6 +37,10 @@ class InventoryAccess:
         self._projects.require_visible_project(account, asset.project_id)
         return asset
 
+    def require_visible_asset(self, account: Account, asset_id: int) -> None:
+        project_id = self._assets.get_asset_project_id(asset_id)
+        self._projects.require_visible_project(account, project_id)
+
     def require_admin(self, account: Account) -> None:
         if account.role == ROLE_ADMIN:
             return

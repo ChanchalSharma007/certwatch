@@ -16,6 +16,7 @@ from certwatch.repositories.asset_repository import (
     PostgresAssetRepository,
 )
 from certwatch.repositories.asset_sql import (
+    DELETE_ASSET,
     INSERT_ASSET,
     SELECT_ASSET_BY_ID,
     SELECT_ASSETS,
@@ -23,6 +24,7 @@ from certwatch.repositories.asset_sql import (
     UPDATE_ASSET,
     UPDATE_ASSET_EXPIRY,
 )
+from certwatch.repositories.renewal_sql import DELETE_RENEWALS_FOR_ASSET
 from tests.asset_builders import DEFAULT_ASSET_NAME, valid_asset_update, valid_new_asset
 from tests.database_fakes import ROW_DATE, ROW_ID, TEST_SETTINGS, ScriptedSession
 from tests.owner_builders import DEFAULT_OWNER_ID
@@ -42,6 +44,10 @@ def _get(assets: PostgresAssetRepository) -> object:
     return assets.get_by_id(ROW_ID)
 
 
+def _delete(assets: PostgresAssetRepository) -> object:
+    return assets.delete(ROW_ID)
+
+
 @pytest.mark.parametrize(
     ("statement", "call", "message"),
     [
@@ -54,6 +60,8 @@ def _get(assets: PostgresAssetRepository) -> object:
         ),
         (SELECT_ASSET_BY_ID, _get, f"Could not load asset #{ROW_ID}."),
         (UPDATE_ASSET, _update, f"Could not update asset #{ROW_ID}."),
+        (DELETE_RENEWALS_FOR_ASSET, _delete, f"Could not delete asset #{ROW_ID}."),
+        (DELETE_ASSET, _delete, f"Could not delete asset #{ROW_ID}."),
     ],
 )
 def test_failed_asset_query_names_the_operation(
@@ -83,7 +91,8 @@ def test_asset_write_for_a_missing_owner_reports_the_owner(
 
 
 @pytest.mark.parametrize(
-    ("statement", "call"), [(SELECT_ASSET_BY_ID, _get), (UPDATE_ASSET, _update)]
+    ("statement", "call"),
+    [(SELECT_ASSET_BY_ID, _get), (UPDATE_ASSET, _update), (DELETE_ASSET, _delete)],
 )
 def test_missing_asset_row_reports_the_asset(
     session: ScriptedSession, statement: str, call: RepositoryCall
@@ -125,3 +134,24 @@ def test_asset_insert_commits_and_returns_the_saved_asset(
 
     assert asset.id == ROW_ID
     assert session.commit_count == 1
+
+
+def test_asset_delete_removes_renewals_first_and_commits_once(
+    session: ScriptedSession,
+) -> None:
+    PostgresAssetRepository(TEST_SETTINGS).delete(ROW_ID)
+
+    assert session.statements == [
+        (DELETE_RENEWALS_FOR_ASSET, (ROW_ID,)),
+        (DELETE_ASSET, (ROW_ID,)),
+    ]
+    assert session.commit_count == 1
+
+
+def test_failed_asset_delete_does_not_commit(session: ScriptedSession) -> None:
+    session.fail(DELETE_ASSET, MissingDatabaseRowError)
+
+    with pytest.raises(AssetNotFoundError):
+        _delete(PostgresAssetRepository(TEST_SETTINGS))
+
+    assert session.commit_count == 0

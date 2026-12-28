@@ -1,4 +1,4 @@
-"""Asset registration, listing, detail, and update."""
+"""Asset registration, listing, detail, update, and deletion."""
 
 from dataclasses import dataclass
 from typing import Protocol
@@ -25,6 +25,8 @@ class AssetStore(Protocol):
     def get_by_id(self, asset_id: int) -> Asset: ...
 
     def update(self, asset_id: int, asset_update: AssetUpdate) -> Asset: ...
+
+    def delete(self, asset_id: int) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -57,12 +59,18 @@ class AssetService:
     def get_asset(self, asset_id: int) -> AssetView:
         return self._to_view(self._assets.get_by_id(asset_id))
 
+    def get_asset_project_id(self, asset_id: int) -> int:
+        return self._assets.get_by_id(asset_id).project_id
+
     def update_asset(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
         self._require_asset(asset_id)
         cleaned_update = as_asset_update(asset_update)
         self._require_owner(cleaned_update.owner_id)
         self._require_project(cleaned_update.project_id)
         return self._assets.update(asset_id, cleaned_update)
+
+    def delete_asset(self, asset_id: int) -> None:
+        self._assets.delete(asset_id)
 
     def _views_for(self, assets: list[Asset]) -> list[AssetView]:
         names = self._catalog_names()

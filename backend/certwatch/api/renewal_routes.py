@@ -26,7 +26,7 @@ def renew_asset(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
-    services.inventory.get_asset(account, asset_id)
+    services.inventory.require_visible_asset(account, asset_id)
     services.renewals.renew_asset(renewal_request_from(asset_id, payload))
     history = services.renewals.list_renewal_history(asset_id)
     return renewal_json(_latest_renewal(history))
@@ -38,7 +38,7 @@ def list_renewal_history(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> list[dict[str, object]]:
-    services.inventory.get_asset(account, asset_id)
+    services.inventory.require_visible_asset(account, asset_id)
     return [
         renewal_json(renewal)
         for renewal in services.renewals.list_renewal_history(asset_id)

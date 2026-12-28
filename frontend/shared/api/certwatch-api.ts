@@ -1,4 +1,4 @@
-import { apiGet, apiPost, apiPut } from "@/shared/api/api-client";
+import { apiDelete, apiGet, apiPost, apiPut } from "@/shared/api/api-client";
 import {
   parseAsset,
   parseAssetSummary,
@@ -124,6 +124,10 @@ export async function updateAsset(
   payload: AssetWrite,
 ): Promise<AssetView> {
   return parseAsset(await apiPut(assetPath(assetId), payload));
+}
+
+export async function deleteAsset(assetId: number): Promise<void> {
+  await apiDelete(assetPath(assetId));
 }
 
 export async function fetchRenewals(assetId: number): Promise<Renewal[]> {

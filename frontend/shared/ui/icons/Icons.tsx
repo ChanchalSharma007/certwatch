@@ -22,6 +22,20 @@ export function ClockIcon({ className }: IconProps) {
   );
 }
 
+export function InfoIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="10" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+      <path
+        d="M10 9.2v4M10 6.8v.2"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function WarningIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -93,6 +107,20 @@ export function PencilIcon({ className }: IconProps) {
         strokeLinejoin="round"
       />
       <path d="m10.3 5.7 4 4" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function TrashIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M4 5.8h12M8 5.8V4.2h4v1.6M5.5 5.8l.8 10.2h7.4l.8-10.2M8.6 8.8v4.4M11.4 8.8v4.4"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

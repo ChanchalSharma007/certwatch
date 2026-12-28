@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { AssetFilterBar } from "@/features/assets/components/AssetFilterBar";
 import { AssetTableCard } from "@/features/assets/components/AssetTableCard";
+import { AzureSyncActions } from "@/future-scope/azure-sync/components/AzureSyncActions";
 import { ReassignProjectDialog } from "@/features/projects/components/ReassignProjectDialog";
 import { REASSIGN_PROJECT } from "@/features/projects/reassign-project-messages";
 import { LoadStatus } from "@/shared/loading/LoadStatus";
@@ -75,16 +76,23 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
           subtitle={PROJECT_ASSETS_SUBTITLE}
           actions={
             <>
-              <Button
-                variant="secondary"
-                onClick={() => setIsReassigning(true)}
-                disabled={!isOnline || data === null}
-              >
-                {REASSIGN_PROJECT}
-              </Button>
-              <Button onClick={openAddAsset} disabled={!isOnline}>
-                {ADD_ASSET}
-              </Button>
+              <AzureSyncActions
+                projectId={projectId}
+                isAvailable={isOnline && data !== null}
+                onSynced={reload}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsReassigning(true)}
+                  disabled={!isOnline || data === null}
+                >
+                  {REASSIGN_PROJECT}
+                </Button>
+                <Button onClick={openAddAsset} disabled={!isOnline}>
+                  {ADD_ASSET}
+                </Button>
+              </div>
             </>
           }
         />

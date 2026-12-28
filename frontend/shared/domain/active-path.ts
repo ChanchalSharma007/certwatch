@@ -14,6 +14,7 @@ function isProjectsPath(pathname: string): boolean {
   return (
     pathname === ROUTES.projects ||
     pathname === ROUTES.assets ||
+    pathname === ROUTES.azureSync ||
     pathname.startsWith(`${ROUTES.assets}/`)
   );
 }

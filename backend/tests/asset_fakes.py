@@ -60,6 +60,9 @@ class InMemoryAssetRepository:
                 return updated_asset
         raise AssetNotFoundError(asset_id)
 
+    def delete(self, asset_id: int) -> None:
+        self._assets.remove(self.get_by_id(asset_id))
+
     def update_owners_for_project(self, project_id: int, owner_id: int) -> None:
         self._assets = [
             replace(asset, owner_id=owner_id)

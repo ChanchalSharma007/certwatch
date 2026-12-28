@@ -18,6 +18,10 @@ describe("isActivePath", () => {
     assert.equal(isActivePath(assetHref(ASSET_ID), ROUTES.projects), true);
   });
 
+  it("marks Projects active on the Azure sync explainer", () => {
+    assert.equal(isActivePath(ROUTES.azureSync, ROUTES.projects), true);
+  });
+
   it("leaves Projects inactive on Radar", () => {
     assert.equal(isActivePath(ROUTES.radar, ROUTES.projects), false);
   });

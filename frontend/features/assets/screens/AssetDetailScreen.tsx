@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
+import { AssetDetailActions } from "@/features/assets/components/AssetDetailActions";
 import { AssetHeading, AssetMetadataCard } from "@/features/assets/components/AssetMetadataCard";
-import { EditAssetDrawer } from "@/features/assets/components/EditAssetDrawer";
-import { RenewDialog } from "@/features/assets/components/RenewDialog";
 import { RenewalHistory } from "@/features/assets/components/RenewalHistory";
 import { loadDetail, type DetailData } from "@/features/assets/lib/asset-detail-data";
 import { isNotFoundMessage } from "@/shared/loading/not-found-message";
@@ -13,18 +12,12 @@ import { useRetry } from "@/shared/loading/useRetry";
 import { LoadErrorBanner } from "@/shared/loading/LoadErrorBanner";
 import { OfflineBanner } from "@/shared/loading/OfflineBanner";
 import { useHealth } from "@/shared/providers/HealthProvider";
-import { RenewIcon } from "@/shared/ui/icons/Icons";
 import { Banner } from "@/shared/ui/Banner";
-import { Button } from "@/shared/ui/Button";
 import { LoadingState } from "@/shared/ui/LoadingState";
 import { PageTrail } from "@/shared/ui/PageTrail";
 import { expiryTimingText } from "@/features/assets/lib/timing";
 import { BACK_TO_PROJECT } from "@/features/assets/asset-messages";
-import {
-  EDIT_LABEL,
-  RENEW_LABEL,
-  RENEW_TO_RECORD,
-} from "@/features/assets/asset-detail-messages";
+import { RENEW_TO_RECORD } from "@/features/assets/asset-detail-messages";
 import {
   ASSET_NOT_FOUND_PREFIX,
   COULD_NOT_LOAD_ASSET,
@@ -69,7 +62,6 @@ function DetailBody({
   onReload: () => Promise<void>;
 }) {
   const { asset, renewals } = data;
-  const [panel, setPanel] = useState<"edit" | "renew" | null>(null);
   const timing = expiryTimingText(asset.days_until_expiry);
   const showBanner = asset.expiry_status !== "OK";
   const projectHref = projectAssetsHref(asset.project_id);
@@ -87,15 +79,7 @@ function DetailBody({
       />
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <AssetHeading asset={asset} />
-        <div className="flex gap-2">
-          <Button variant="secondary" onClick={() => setPanel("edit")}>
-            {EDIT_LABEL}
-          </Button>
-          <Button onClick={() => setPanel("renew")}>
-            <RenewIcon className="mr-1 h-4 w-4" />
-            {RENEW_LABEL}
-          </Button>
-        </div>
+        <AssetDetailActions detail={data} onReload={onReload} />
       </div>
       {showBanner ? (
         <div className="mb-4">
@@ -109,26 +93,6 @@ function DetailBody({
         <AssetMetadataCard asset={asset} />
         <RenewalHistory renewals={renewals} />
       </div>
-      {panel === "edit" ? (
-        <EditAssetDrawer
-          asset={asset}
-          onClose={() => setPanel(null)}
-          onSaved={async () => {
-            setPanel(null);
-            await onReload();
-          }}
-        />
-      ) : null}
-      {panel === "renew" ? (
-        <RenewDialog
-          asset={asset}
-          onClose={() => setPanel(null)}
-          onSaved={async () => {
-            setPanel(null);
-            await onReload();
-          }}
-        />
-      ) : null}
     </div>
   );
 }

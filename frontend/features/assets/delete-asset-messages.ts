@@ -1,0 +1,10 @@
+export const DELETE_LABEL = "Delete";
+export const DELETE_ASSET_TITLE = "Delete asset";
+export const DELETE_WARNING_TITLE = "This cannot be undone";
+export const CONFIRM_DELETE = "Delete asset";
+export const DELETING_ASSET = "Deleting...";
+export const ASSET_DELETED = "Asset deleted";
+export const DELETED_FOR_GOOD = "will be permanently deleted.";
+export const ONE_RENEWAL_DELETED = "Its renewal record will also be deleted.";
+export const RENEWALS_DELETED_PREFIX = "Its";
+export const RENEWALS_DELETED_SUFFIX = "renewal records will also be deleted.";

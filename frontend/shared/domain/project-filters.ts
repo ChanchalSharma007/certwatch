@@ -1,4 +1,4 @@
-import { ROUTES } from "../config/routes.ts";
+import { PROJECT_QUERY_KEY, ROUTES } from "../config/routes.ts";
 import { isOneOf } from "./is-one-of.ts";
 import { isMissingIdError } from "./missing-id.ts";
 import { parsePositiveId } from "./parse-id.ts";
@@ -46,7 +46,7 @@ export function filterProjectsByStatus(
 }
 
 export function projectAssetsHref(projectId: number): string {
-  return `${ROUTES.assets}?project=${projectId}`;
+  return `${ROUTES.assets}?${PROJECT_QUERY_KEY}=${projectId}`;
 }
 
 export function projectsHref(status: ExpiryStatus | "all" = "all"): string {

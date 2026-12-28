@@ -1,17 +1,9 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { useRef, useState } from "react";
 import { accountInitials } from "@/shared/domain/account-initials";
 import { ACCOUNT_MENU, SIGN_OUT } from "@/shared/config/shell-messages";
-
-const ESCAPE_KEY = "Escape";
+import { useDismiss } from "@/shared/ui/useDismiss";
 
 export function AccountMenu({
   displayName,
@@ -23,7 +15,11 @@ export function AccountMenu({
   const [isOpen, setIsOpen] = useState(false);
   const menuRoot = useRef<HTMLDivElement>(null);
 
-  useCloseMenuWhenOpen(isOpen, menuRoot, setIsOpen);
+  useDismiss({
+    isOpen,
+    containers: [menuRoot],
+    onDismiss: () => setIsOpen(false),
+  });
 
   function toggleMenu() {
     setIsOpen((open) => !open);
@@ -76,43 +72,4 @@ function AccountMenuPanel({
       </button>
     </div>
   );
-}
-
-function useCloseMenuWhenOpen(
-  isOpen: boolean,
-  menuRoot: RefObject<HTMLDivElement | null>,
-  setIsOpen: Dispatch<SetStateAction<boolean>>,
-) {
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    function closeOnOutsidePointer(event: MouseEvent) {
-      const root = menuRoot.current;
-      if (root !== null && isOutsideMenu(root, event.target)) {
-        setIsOpen(false);
-      }
-    }
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === ESCAPE_KEY) {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", closeOnOutsidePointer);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", closeOnOutsidePointer);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isOpen, menuRoot, setIsOpen]);
-}
-
-function isOutsideMenu(root: HTMLDivElement, target: EventTarget | null): boolean {
-  if (!(target instanceof Node)) {
-    return true;
-  }
-  return !root.contains(target);
 }

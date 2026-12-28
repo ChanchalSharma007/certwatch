@@ -1,0 +1,17 @@
+export const ADD_ASSET_PLAIN = "Add asset";
+export const SAVE_ASSET = "Save asset";
+export const ADD_ASSET_TITLE = "Add asset";
+export const EDIT_ASSET_TITLE = "Edit asset";
+export const ASSET_FORM_SUBTITLE = "Track expiry metadata only.";
+export const NOTES_HELPER = "Operational notes only. Never paste a secret value.";
+export const NO_PROJECTS_AVAILABLE = "No projects available";
+export const NEED_PROJECT_FIRST = "Add a project before adding an asset.";
+export const FIELD_TYPE = "Type";
+export const FIELD_ENVIRONMENT = "Environment";
+export const FIELD_EXPIRY = "Expiry date";
+export const FIELD_SERVICE = "Service name";
+export const FIELD_NOTES = "Notes (optional)";
+export const PLACEHOLDER_ASSET_NAME = "e.g. api.company.com TLS";
+export const PLACEHOLDER_SERVICE = "e.g. edge-gateway";
+export const PLACEHOLDER_NOTES = "Add operational context";
+export const ASSET_SAVED = "Asset saved";

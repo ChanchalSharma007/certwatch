@@ -1,0 +1,11 @@
+export const LOADING_LABEL = "Loading...";
+export const RETRY_LABEL = "Retry";
+export const CLOSE_LABEL = "Close";
+export const CLOSE_MARK = "×";
+export const CANCEL_LABEL = "Cancel";
+export const PLACEHOLDER_EXPIRY = "Select a date";
+export const PREVIOUS_MONTH = "Previous month";
+export const NEXT_MONTH = "Next month";
+export const CHOOSE_DATE = "Choose a date";
+export const NO_ASSETS_TITLE = "No assets yet.";
+export const NO_ASSETS_LIST = "Add an asset to start monitoring expiry.";

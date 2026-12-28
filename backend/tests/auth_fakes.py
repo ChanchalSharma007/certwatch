@@ -1,0 +1,129 @@
+"""In-memory fakes for accounts and access tokens."""
+
+from datetime import datetime
+
+from certwatch.domain.account import (
+    Account,
+    NewAccount,
+    StoredAccessToken,
+    StoredAccount,
+)
+from certwatch.domain.account_errors import (
+    AccessTokenNotFoundError,
+    AccountNotFoundError,
+    DuplicateAccountEmailError,
+)
+from certwatch.domain.owner import OwnerLogin
+
+TEST_ADMIN_EMAIL = "admin@example.com"
+TEST_ADMIN_PASSWORD = "admin-pass"
+TEST_ADMIN_NAME = "CertWatch Admin"
+TEST_OWNER_PASSWORD = "owner-pass"
+TEST_TOKEN_HOURS = 8
+
+
+class InMemoryAccountRepository:
+    def __init__(self) -> None:
+        self._accounts: list[StoredAccount] = []
+        self._next_id = 1
+
+    def add(self, new_account: NewAccount) -> Account:
+        if self.email_exists(new_account.email):
+            raise DuplicateAccountEmailError(new_account.email)
+        account = Account(
+            id=self._next_id,
+            email=new_account.email,
+            role=new_account.role,
+            owner_id=new_account.owner_id,
+            is_active=True,
+            display_name=new_account.display_name,
+        )
+        self._accounts.append(
+            StoredAccount(
+                account=account,
+                password_hash=new_account.secret.password_hash,
+                password_cipher=new_account.secret.password_cipher,
+            )
+        )
+        self._next_id += 1
+        return account
+
+    def get_stored_by_email(self, email: str) -> StoredAccount:
+        for stored in self._accounts:
+            if stored.account.email == email:
+                return stored
+        raise AccountNotFoundError(email)
+
+    def get_stored_by_owner_id(self, owner_id: int) -> StoredAccount:
+        for stored in self._accounts:
+            if stored.account.owner_id == owner_id:
+                return stored
+        raise AccountNotFoundError(str(owner_id))
+
+    def get_by_id(self, account_id: int) -> Account:
+        for stored in self._accounts:
+            if stored.account.id == account_id:
+                return stored.account
+        raise AccountNotFoundError(str(account_id))
+
+    def email_exists(self, email: str) -> bool:
+        return any(stored.account.email == email for stored in self._accounts)
+
+    def email_belongs_to_other(self, email: str, account_id: int) -> bool:
+        return any(
+            stored.account.email == email and stored.account.id != account_id
+            for stored in self._accounts
+        )
+
+    def update_owner_login(self, owner_id: int, login: OwnerLogin) -> Account:
+        stored = self.get_stored_by_owner_id(owner_id)
+        if self.email_belongs_to_other(login.email, stored.account.id):
+            raise DuplicateAccountEmailError(login.email)
+        updated = Account(
+            id=stored.account.id,
+            email=login.email,
+            role=stored.account.role,
+            owner_id=owner_id,
+            is_active=stored.account.is_active,
+            display_name=stored.account.display_name,
+        )
+        replacement = StoredAccount(
+            account=updated,
+            password_hash=login.secret.password_hash,
+            password_cipher=login.secret.password_cipher,
+        )
+        self._accounts = [
+            replacement if item.account.id == stored.account.id else item
+            for item in self._accounts
+        ]
+        return updated
+
+
+class InMemoryAccessTokenRepository:
+    def __init__(self) -> None:
+        self._tokens: list[StoredAccessToken] = []
+        self._next_id = 1
+
+    def add(
+        self, account_id: int, token_hash: str, expires_at: datetime
+    ) -> StoredAccessToken:
+        stored = StoredAccessToken(
+            id=self._next_id,
+            account_id=account_id,
+            token_hash=token_hash,
+            expires_at=expires_at,
+        )
+        self._tokens.append(stored)
+        self._next_id += 1
+        return stored
+
+    def get_by_hash(self, token_hash: str) -> StoredAccessToken:
+        for stored in self._tokens:
+            if stored.token_hash == token_hash:
+                return stored
+        raise AccessTokenNotFoundError()
+
+    def delete_by_hash(self, token_hash: str) -> None:
+        self._tokens = [
+            stored for stored in self._tokens if stored.token_hash != token_hash
+        ]

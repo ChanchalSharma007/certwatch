@@ -1,0 +1,188 @@
+"use client";
+
+import { Button } from "@/shared/ui/Button";
+import { DateBox } from "@/shared/ui/DateBox";
+import { EnumSelect } from "@/shared/ui/EnumSelect";
+import { Field, SelectInput, TextArea, TextInput } from "@/shared/ui/Field";
+import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/shared/domain/labels";
+import { parseAssetType, parseEnvironment } from "@/shared/domain/asset-values";
+import {
+  ADD_PROJECT_PLAIN,
+  FIELD_NAME,
+  FIELD_PROJECT,
+} from "@/shared/forms/form-messages";
+import {
+  FIELD_ENVIRONMENT,
+  FIELD_EXPIRY,
+  FIELD_NOTES,
+  FIELD_SERVICE,
+  FIELD_TYPE,
+  NEED_PROJECT_FIRST,
+  NOTES_HELPER,
+  NO_PROJECTS_AVAILABLE,
+  PLACEHOLDER_ASSET_NAME,
+  PLACEHOLDER_NOTES,
+  PLACEHOLDER_SERVICE,
+} from "@/features/assets/asset-form-messages";
+import {
+  ASSET_TYPES,
+  ENVIRONMENTS,
+  type AssetType,
+  type Environment,
+  type ProjectView,
+} from "@/shared/types/certwatch";
+
+export function AssetNameField({
+  name,
+  onNameChange,
+}: {
+  name: string;
+  onNameChange: (name: string) => void;
+}) {
+  return (
+    <Field label={FIELD_NAME}>
+      <TextInput
+        value={name}
+        placeholder={PLACEHOLDER_ASSET_NAME}
+        onChange={(event) => onNameChange(event.target.value)}
+      />
+    </Field>
+  );
+}
+
+export function AssetTypeEnvironmentFields({
+  assetType,
+  environment,
+  onAssetTypeChange,
+  onEnvironmentChange,
+}: {
+  assetType: AssetType;
+  environment: Environment;
+  onAssetTypeChange: (assetType: AssetType) => void;
+  onEnvironmentChange: (environment: Environment) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <Field label={FIELD_TYPE}>
+        <EnumSelect
+          values={ASSET_TYPES}
+          labels={ASSET_TYPE_LABELS}
+          value={assetType}
+          onChange={(value) =>
+            onAssetTypeChange(parseAssetType(value, assetType))
+          }
+        />
+      </Field>
+      <Field label={FIELD_ENVIRONMENT}>
+        <EnumSelect
+          values={ENVIRONMENTS}
+          labels={ENVIRONMENT_LABELS}
+          value={environment}
+          onChange={(value) =>
+            onEnvironmentChange(parseEnvironment(value, environment))
+          }
+        />
+      </Field>
+    </div>
+  );
+}
+
+export function AssetExpiryField({
+  expiryDate,
+  submitError,
+  expiryHasError,
+  onExpiryChange,
+}: {
+  expiryDate: string;
+  submitError: string;
+  expiryHasError: boolean;
+  onExpiryChange: (expiryDate: string) => void;
+}) {
+  return (
+    <Field label={FIELD_EXPIRY} error={expiryHasError ? submitError : undefined}>
+      <DateBox
+        value={expiryDate}
+        hasError={expiryHasError}
+        onChange={onExpiryChange}
+      />
+    </Field>
+  );
+}
+
+export function AssetProjectField({
+  visibleProjects,
+  selectedProjectId,
+  lockedOwnerId,
+  hasProjects,
+  onProjectChange,
+  onAddProject,
+}: {
+  visibleProjects: ProjectView[];
+  selectedProjectId: string;
+  lockedOwnerId: number | null;
+  hasProjects: boolean;
+  onProjectChange: (projectId: string) => void;
+  onAddProject: () => void;
+}) {
+  return (
+    <>
+      <Field
+        label={FIELD_PROJECT}
+        hint={hasProjects ? undefined : NEED_PROJECT_FIRST}
+      >
+        <SelectInput
+          value={selectedProjectId}
+          disabled={!hasProjects}
+          onChange={(event) => onProjectChange(event.target.value)}
+        >
+          {hasProjects ? (
+            visibleProjects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+                {lockedOwnerId === null ? ` · ${project.owner_name}` : ""}
+              </option>
+            ))
+          ) : (
+            <option value="">{NO_PROJECTS_AVAILABLE}</option>
+          )}
+        </SelectInput>
+      </Field>
+      {hasProjects ? null : (
+        <Button variant="secondary" onClick={onAddProject}>
+          {ADD_PROJECT_PLAIN}
+        </Button>
+      )}
+    </>
+  );
+}
+
+export function AssetServiceNotesFields({
+  serviceName,
+  notes,
+  onServiceChange,
+  onNotesChange,
+}: {
+  serviceName: string;
+  notes: string;
+  onServiceChange: (serviceName: string) => void;
+  onNotesChange: (notes: string) => void;
+}) {
+  return (
+    <>
+      <Field label={FIELD_SERVICE}>
+        <TextInput
+          value={serviceName}
+          placeholder={PLACEHOLDER_SERVICE}
+          onChange={(event) => onServiceChange(event.target.value)}
+        />
+      </Field>
+      <Field label={FIELD_NOTES} hint={NOTES_HELPER}>
+        <TextArea
+          value={notes}
+          placeholder={PLACEHOLDER_NOTES}
+          onChange={(event) => onNotesChange(event.target.value)}
+        />
+      </Field>
+    </>
+  );
+}

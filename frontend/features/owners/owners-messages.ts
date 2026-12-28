@@ -1,0 +1,14 @@
+export const ADD_OWNER_HEADER_BUTTON = "+ Add owner";
+export const OWNERS_SUBTITLE = "Create owners, share their login, and keep every account up to date.";
+export const NO_OWNERS_TITLE = "No owners yet.";
+export const NO_OWNERS_BODY = "Add an owner so they can sign in and manage their projects.";
+export const OWNER_PASSWORD_LABEL = "Password";
+export const COPY_PASSWORD = "Copy password";
+export const PASSWORD_COPIED = "Password copied";
+export const PASSWORD_UNAVAILABLE = "Set a new password to copy it.";
+export const SHOW_PASSWORD = "Show password";
+export const HIDE_PASSWORD = "Hide password";
+export const EDIT_OWNER = "Edit";
+export const OWNER_UPDATED = "Owner updated";
+export const SEARCH_OWNERS = "Search name or email";
+export const OWNER_COUNT_LABEL = "owners";

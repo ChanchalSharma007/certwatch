@@ -1,0 +1,84 @@
+"use client";
+
+import { useState } from "react";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { DateBox } from "@/shared/ui/DateBox";
+import { Dialog } from "@/shared/ui/Dialog";
+import { Field, TextArea, TextInput } from "@/shared/ui/Field";
+import { FormActions } from "@/shared/ui/FormActions";
+import { createRenewal } from "@/shared/api/certwatch-api";
+import { submitOrReport } from "@/shared/forms/submit-or-report";
+import { useSaving } from "@/shared/forms/useSaving";
+import {
+  FIELD_CURRENT_EXPIRY,
+  FIELD_NEW_EXPIRY,
+  FIELD_NOTE,
+  PLACEHOLDER_RENEWAL_NOTE,
+  RECORD_RENEWAL,
+  RECORD_RENEWAL_TITLE,
+  RENEWAL_RECORDED,
+} from "@/features/assets/asset-detail-messages";
+import type { AssetView } from "@/shared/types/certwatch";
+
+export function RenewDialog({
+  asset,
+  onClose,
+  onSaved,
+}: {
+  asset: AssetView;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const { showToast } = useToast();
+  const [newExpiry, setNewExpiry] = useState("");
+  const [note, setNote] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const { isSaving, runSaving } = useSaving();
+
+  async function recordRenewal() {
+    await runSaving(() =>
+      submitOrReport(createAndAnnounceRenewal, onSaved, setSubmitError),
+    );
+  }
+
+  async function createAndAnnounceRenewal() {
+    await createRenewal(asset.id, { new_expiry_date: newExpiry, note });
+    showToast(RENEWAL_RECORDED);
+  }
+
+  return (
+    <Dialog title={RECORD_RENEWAL_TITLE} subtitle={asset.name} onClose={onClose}>
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void recordRenewal();
+        }}
+      >
+        <Field label={FIELD_CURRENT_EXPIRY}>
+          <TextInput value={asset.expiry_date} readOnly />
+        </Field>
+        <Field label={FIELD_NEW_EXPIRY} error={submitError || undefined}>
+          <DateBox
+            value={newExpiry}
+            hasError={submitError !== ""}
+            onChange={setNewExpiry}
+          />
+        </Field>
+        <Field label={FIELD_NOTE}>
+          <TextArea
+            value={note}
+            placeholder={PLACEHOLDER_RENEWAL_NOTE}
+            onChange={(event) => setNote(event.target.value)}
+          />
+        </Field>
+        <FormActions
+          isSaving={isSaving}
+          saveLabel={RECORD_RENEWAL}
+          onCancel={onClose}
+          className=""
+        />
+      </form>
+    </Dialog>
+  );
+}

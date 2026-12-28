@@ -1,0 +1,44 @@
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { AssetListScreen } from "@/features/assets/screens/AssetListScreen";
+import { LoadingState } from "@/shared/ui/LoadingState";
+import {
+  parseExpiryStatus,
+  projectsHref,
+  readProjectFilter,
+} from "@/shared/domain/project-filters";
+
+export default function AssetsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string | string[]; project?: string | string[] }>;
+}) {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <AssetsWithQuery searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AssetsWithQuery({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string | string[]; project?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const statusValue = typeof params.status === "string" ? params.status : undefined;
+  const projectValue = typeof params.project === "string" ? params.project : undefined;
+  const projectFilter = readProjectFilter(projectValue);
+  const expiryStatus = parseExpiryStatus(statusValue);
+
+  if (projectFilter.kind === "one") {
+    return (
+      <AssetListScreen
+        key={projectFilter.projectId}
+        projectId={projectFilter.projectId}
+      />
+    );
+  }
+
+  redirect(projectsHref(expiryStatus));
+}

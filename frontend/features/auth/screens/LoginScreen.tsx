@@ -9,6 +9,7 @@ import { Field, TextInput } from "@/shared/ui/Field";
 import { GlassCard } from "@/shared/ui/GlassCard";
 import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
 import { detailFromUnknown } from "@/shared/api/api-error";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
   FIELD_EMAIL,
   FIELD_PASSWORD,
@@ -35,18 +36,19 @@ export function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitError, setSubmitError] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitError("");
-    setIsSaving(true);
+    await runSaving(signInOrReport);
+  }
+
+  async function signInOrReport() {
     try {
       await signIn(email, password);
     } catch (caught: unknown) {
       setSubmitError(detailFromUnknown(caught, CHECK_CONNECTION));
-    } finally {
-      setIsSaving(false);
     }
   }
 

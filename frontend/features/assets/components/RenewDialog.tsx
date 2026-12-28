@@ -6,9 +6,9 @@ import { DateBox } from "@/shared/ui/DateBox";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Field, TextArea, TextInput } from "@/shared/ui/Field";
 import { FormActions } from "@/shared/ui/FormActions";
-import { detailFromUnknown } from "@/shared/api/api-error";
 import { createRenewal } from "@/shared/api/certwatch-api";
-import { CHECK_CONNECTION } from "@/shared/loading/load-messages";
+import { submitOrReport } from "@/shared/forms/submit-or-report";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
   FIELD_CURRENT_EXPIRY,
   FIELD_NEW_EXPIRY,
@@ -33,19 +33,17 @@ export function RenewDialog({
   const [newExpiry, setNewExpiry] = useState("");
   const [note, setNote] = useState("");
   const [submitError, setSubmitError] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
 
   async function recordRenewal() {
-    setIsSaving(true);
-    try {
-      await createRenewal(asset.id, { new_expiry_date: newExpiry, note });
-      showToast(RENEWAL_RECORDED);
-      await onSaved();
-    } catch (error: unknown) {
-      setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-    } finally {
-      setIsSaving(false);
-    }
+    await runSaving(() =>
+      submitOrReport(createAndAnnounceRenewal, onSaved, setSubmitError),
+    );
+  }
+
+  async function createAndAnnounceRenewal() {
+    await createRenewal(asset.id, { new_expiry_date: newExpiry, note });
+    showToast(RENEWAL_RECORDED);
   }
 
   return (

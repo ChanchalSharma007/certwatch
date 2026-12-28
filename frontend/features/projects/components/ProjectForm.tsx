@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { FormActions } from "@/shared/ui/FormActions";
 import { Field, TextInput } from "@/shared/ui/Field";
 import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
   FIELD_PROJECT,
   PLACEHOLDER_PROJECT_NAME,
@@ -28,7 +29,7 @@ export function ProjectForm({
 }) {
   const [name, setName] = useState("");
   const [ownerId, setOwnerId] = useState(String(lockedOwnerId ?? owners[0]?.id ?? ""));
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
   const hasOwners = lockedOwnerId !== null || owners.length > 0;
   const selectedOwnerId = ownerId || String(owners[0]?.id ?? "");
 
@@ -37,12 +38,9 @@ export function ProjectForm({
     if (!hasOwners) {
       return;
     }
-    setIsSaving(true);
-    try {
-      await onSubmit(projectPayload(name, lockedOwnerId, selectedOwnerId));
-    } finally {
-      setIsSaving(false);
-    }
+    await runSaving(() =>
+      onSubmit(projectPayload(name, lockedOwnerId, selectedOwnerId)),
+    );
   }
 
   return (

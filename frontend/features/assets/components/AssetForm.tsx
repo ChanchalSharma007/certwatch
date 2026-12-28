@@ -10,6 +10,7 @@ import {
   AssetTypeEnvironmentFields,
 } from "@/features/assets/components/AssetFormFields";
 import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
   DEFAULT_ASSET_TYPE,
   DEFAULT_ENVIRONMENT,
@@ -62,7 +63,7 @@ export function AssetForm({
   );
   const [serviceName, setServiceName] = useState(initialAsset?.service_name ?? "");
   const [notes, setNotes] = useState(initialAsset?.notes ?? "");
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
   const hasOwners = lockedOwnerId !== null || owners.length > 0;
   const hasProjects = visibleProjects.length > 0;
   const selectedProjectId = projectId || String(visibleProjects[0]?.id ?? "");
@@ -79,9 +80,8 @@ export function AssetForm({
     if (!hasOwners || !hasProjects) {
       return;
     }
-    setIsSaving(true);
-    try {
-      await onSubmit({
+    await runSaving(() =>
+      onSubmit({
         name,
         asset_type: assetType,
         environment,
@@ -90,10 +90,8 @@ export function AssetForm({
         project_id: Number(selectedProjectId),
         service_name: serviceName,
         notes,
-      });
-    } finally {
-      setIsSaving(false);
-    }
+      }),
+    );
   }
 
   return (

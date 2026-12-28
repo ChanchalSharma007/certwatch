@@ -14,6 +14,7 @@ import { Dialog } from "@/shared/ui/Dialog";
 import { LOADING_LABEL } from "@/shared/ui/ui-messages";
 import { detailFromUnknown } from "@/shared/api/api-error";
 import { reassignProject } from "@/shared/api/certwatch-api";
+import { useSaving } from "@/shared/forms/useSaving";
 import { useFetchedOwners } from "@/features/projects/hooks/useFetchedOwners";
 import {
   matchingOwners,
@@ -39,7 +40,7 @@ export function ReassignProjectDialog({
   const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
   const pickerError = submitError || loadError;
   const availableOwners = useMemo(
     () => ownersAvailableForHandover(owners, signedIn.owner_id),
@@ -57,17 +58,22 @@ export function ReassignProjectDialog({
     if (selectedOwner === undefined) {
       return;
     }
-    setIsSaving(true);
+    await runSaving(() => reassignOrReturnToPicker(selectedOwner.id));
+  }
+
+  async function reassignOrReturnToPicker(ownerId: number) {
     try {
-      await reassignProject(project.id, selectedOwner.id);
-      showToast(PROJECT_REASSIGNED);
-      onReassigned();
+      await reassignAndAnnounce(ownerId);
     } catch (error: unknown) {
       setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
       setIsConfirming(false);
-    } finally {
-      setIsSaving(false);
     }
+  }
+
+  async function reassignAndAnnounce(ownerId: number) {
+    await reassignProject(project.id, ownerId);
+    showToast(PROJECT_REASSIGNED);
+    onReassigned();
   }
 
   return (

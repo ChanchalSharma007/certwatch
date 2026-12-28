@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { PasswordField } from "@/features/owners/components/PasswordField";
 import { FormActions } from "@/shared/ui/FormActions";
 import { Field, TextInput } from "@/shared/ui/Field";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
   EDIT_PASSWORD_HELPER,
   FIELD_EMAIL,
@@ -36,7 +37,7 @@ export function OwnerForm({
   const [name, setName] = useState(owner?.name ?? "");
   const [email, setEmail] = useState(owner?.email ?? "");
   const [password, setPassword] = useState(owner?.password ?? "");
-  const [isSaving, setIsSaving] = useState(false);
+  const { isSaving, runSaving } = useSaving();
   const isEditing = owner !== undefined;
   const emailHasError = submitError.toLowerCase().includes("email");
   const passwordHasError = submitError.toLowerCase().includes("password");
@@ -45,12 +46,7 @@ export function OwnerForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setIsSaving(true);
-    try {
-      await onSubmit({ name, email, password });
-    } finally {
-      setIsSaving(false);
-    }
+    await runSaving(() => onSubmit({ name, email, password }));
   }
 
   return (

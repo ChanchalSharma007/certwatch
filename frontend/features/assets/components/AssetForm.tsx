@@ -5,11 +5,11 @@ import { FormActions } from "@/shared/ui/FormActions";
 import {
   AssetExpiryField,
   AssetNameField,
-  AssetOwnerField,
   AssetProjectField,
   AssetServiceNotesFields,
   AssetTypeEnvironmentFields,
 } from "@/features/assets/components/AssetFormFields";
+import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
 import {
   DEFAULT_ASSET_TYPE,
   DEFAULT_ENVIRONMENT,
@@ -119,7 +119,7 @@ export function AssetForm({
         onProjectChange={setProjectId}
         onAddProject={onAddProject}
       />
-      <AssetOwnerField
+      <OwnerSelectField
         owners={owners}
         selectedOwnerId={selectedOwnerId}
         lockedOwnerId={lockedOwnerId}

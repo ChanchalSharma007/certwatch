@@ -7,20 +7,16 @@ import { Field, SelectInput, TextArea, TextInput } from "@/shared/ui/Field";
 import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/shared/domain/labels";
 import { parseAssetType, parseEnvironment } from "@/shared/domain/asset-values";
 import {
-  ADD_OWNER_PLAIN,
   ADD_PROJECT_PLAIN,
   FIELD_ENVIRONMENT,
   FIELD_EXPIRY,
   FIELD_NAME,
   FIELD_NOTES,
-  FIELD_OWNER,
   FIELD_PROJECT,
   FIELD_SERVICE,
   FIELD_TYPE,
-  NEED_OWNER_FIRST,
   NEED_PROJECT_FIRST,
   NOTES_HELPER,
-  NO_OWNERS_AVAILABLE,
   NO_PROJECTS_AVAILABLE,
   PLACEHOLDER_ASSET_NAME,
   PLACEHOLDER_NOTES,
@@ -31,7 +27,6 @@ import {
   ENVIRONMENTS,
   type AssetType,
   type Environment,
-  type Owner,
   type ProjectView,
 } from "@/shared/types/certwatch";
 
@@ -155,55 +150,6 @@ export function AssetProjectField({
           {ADD_PROJECT_PLAIN}
         </Button>
       )}
-    </>
-  );
-}
-
-export function AssetOwnerField({
-  owners,
-  selectedOwnerId,
-  lockedOwnerId,
-  hasOwners,
-  onOwnerChange,
-  onAddOwner,
-}: {
-  owners: Owner[];
-  selectedOwnerId: string;
-  lockedOwnerId: number | null;
-  hasOwners: boolean;
-  onOwnerChange: (ownerId: string) => void;
-  onAddOwner: (() => void) | null;
-}) {
-  if (lockedOwnerId !== null) {
-    return null;
-  }
-  return (
-    <>
-      <Field
-        label={FIELD_OWNER}
-        hint={hasOwners ? undefined : NEED_OWNER_FIRST}
-      >
-        <SelectInput
-          value={selectedOwnerId}
-          disabled={!hasOwners}
-          onChange={(event) => onOwnerChange(event.target.value)}
-        >
-          {hasOwners ? (
-            owners.map((owner) => (
-              <option key={owner.id} value={owner.id}>
-                {owner.name} · {owner.email}
-              </option>
-            ))
-          ) : (
-            <option value="">{NO_OWNERS_AVAILABLE}</option>
-          )}
-        </SelectInput>
-      </Field>
-      {!hasOwners && onAddOwner ? (
-        <Button variant="secondary" onClick={onAddOwner}>
-          {ADD_OWNER_PLAIN}
-        </Button>
-      ) : null}
     </>
   );
 }

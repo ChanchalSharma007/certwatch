@@ -20,7 +20,7 @@ from certwatch.repositories.owner_sql import (
 from tests.database_fakes import (
     ROW_EMAIL,
     ROW_ID,
-    ROW_NAME,
+    ROW_OWNER_LOGIN,
     TEST_SETTINGS,
     ScriptedSession,
 )
@@ -78,5 +78,5 @@ def test_update_for_a_missing_owner_reports_the_owner(
 
     with pytest.raises(OwnerNotFoundError):
         PostgresOwnerRepository(TEST_SETTINGS).update_row(
-            session, ROW_ID, ROW_NAME, ROW_EMAIL
+            session, ROW_ID, ROW_OWNER_LOGIN
         )

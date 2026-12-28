@@ -28,6 +28,7 @@ from tests.database_fakes import (
     ROW_HASH,
     ROW_ID,
     ROW_NAME,
+    ROW_OWNER_LOGIN,
     TEST_SETTINGS,
     ScriptedSession,
 )
@@ -40,13 +41,11 @@ def _writer() -> PostgresOwnerLoginWriter:
 
 
 def _add() -> object:
-    return _writer().add_owner_login(ROW_NAME, ROW_EMAIL, ROW_HASH, ROW_CIPHER)
+    return _writer().add_owner_login(ROW_OWNER_LOGIN)
 
 
 def _update() -> object:
-    return _writer().update_owner_login(
-        ROW_ID, ROW_NAME, ROW_EMAIL, ROW_HASH, ROW_CIPHER
-    )
+    return _writer().update_owner_login(ROW_ID, ROW_OWNER_LOGIN)
 
 
 @pytest.mark.parametrize(

@@ -19,11 +19,13 @@ from certwatch.db.session import (
     DatabaseRow,
     MissingDatabaseRowError,
 )
+from certwatch.domain.account import LoginSecret
 from certwatch.domain.asset_values import (
     ASSET_TYPE_CERTIFICATE,
     ENVIRONMENT_PROD,
     LIFECYCLE_STATUS_ACTIVE,
 )
+from certwatch.domain.owner import OwnerLogin
 from certwatch.domain.roles import ROLE_OWNER
 from certwatch.repositories import (
     access_token_repository,
@@ -51,6 +53,8 @@ ROW_MOMENT = datetime(2027, 1, 1, tzinfo=UTC)
 ROW_HASH = "stored-hash"
 ROW_CIPHER = "stored-cipher"
 QUERY_FAILURE = "query failed"
+ROW_SECRET = LoginSecret(password_hash=ROW_HASH, password_cipher=ROW_CIPHER)
+ROW_OWNER_LOGIN = OwnerLogin(name=ROW_NAME, email=ROW_EMAIL, secret=ROW_SECRET)
 
 TEST_SETTINGS = Settings(
     db_host="localhost",

@@ -4,7 +4,7 @@ from datetime import timedelta
 from typing import Protocol
 
 from certwatch.clock import Clock
-from certwatch.domain.account import Account, IssuedToken
+from certwatch.domain.account import Account, IssuedToken, LoginSecret, NewAccount
 from certwatch.domain.account_errors import (
     AccessTokenNotFoundError,
     AccountNotFoundError,
@@ -34,15 +34,7 @@ from certwatch.services.token_secret import hash_access_token, new_access_token
 
 
 class AccountStore(Protocol):
-    def add(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account: ...
+    def add(self, new_account: NewAccount) -> Account: ...
 
     def get_stored_by_email(self, email: str) -> StoredAccount: ...
 
@@ -100,14 +92,11 @@ class AuthService:
             raise LoginRequiredError()
         self._tokens.delete_by_hash(hash_access_token(token))
 
-    def prepared_new_owner_login(self, email: str, password: str) -> tuple[str, str]:
+    def prepared_new_owner_login(self, email: str, password: str) -> LoginSecret:
         cleaned_password = _require_password_text(password)
         if self._accounts.email_exists(email):
             raise DuplicateAccountEmailError(email)
-        return (
-            hash_password(cleaned_password),
-            self._password_cipher.encrypt(cleaned_password),
-        )
+        return self._copyable_secret(cleaned_password)
 
     def copyable_password_for_owner(self, owner_id: int) -> str:
         try:
@@ -120,7 +109,7 @@ class AuthService:
 
     def prepared_owner_login(
         self, owner_id: int, email: str, password: str
-    ) -> tuple[str, str]:
+    ) -> LoginSecret:
         stored = self._accounts.get_stored_by_owner_id(owner_id)
         self._require_available_email(email, stored.account.id)
         return self._login_secret(stored, password)
@@ -133,21 +122,30 @@ class AuthService:
             return
         cleaned_password = _require_password_text(password)
         self._accounts.add(
-            cleaned_email,
-            hash_password(cleaned_password),
-            ROLE_ADMIN,
-            None,
-            display_name,
-            "",
+            NewAccount(
+                email=cleaned_email,
+                secret=LoginSecret(
+                    password_hash=hash_password(cleaned_password),
+                    password_cipher="",
+                ),
+                role=ROLE_ADMIN,
+                owner_id=None,
+                display_name=display_name,
+            )
         )
 
-    def _login_secret(self, stored: StoredAccount, password: str) -> tuple[str, str]:
+    def _login_secret(self, stored: StoredAccount, password: str) -> LoginSecret:
         if password.strip() == "":
-            return stored.password_hash, stored.password_cipher
-        cleaned_password = _require_password_text(password)
-        return (
-            hash_password(cleaned_password),
-            self._password_cipher.encrypt(cleaned_password),
+            return LoginSecret(
+                password_hash=stored.password_hash,
+                password_cipher=stored.password_cipher,
+            )
+        return self._copyable_secret(_require_password_text(password))
+
+    def _copyable_secret(self, password: str) -> LoginSecret:
+        return LoginSecret(
+            password_hash=hash_password(password),
+            password_cipher=self._password_cipher.encrypt(password),
         )
 
     def _require_available_email(self, email: str, account_id: int) -> None:

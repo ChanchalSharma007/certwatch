@@ -6,7 +6,7 @@ from certwatch.config.settings import Settings
 from certwatch.db.connection import open_transaction
 from certwatch.db.session import DatabaseSession, UniqueConstraintError
 from certwatch.domain.account_errors import DuplicateAccountEmailError
-from certwatch.domain.owner import Owner
+from certwatch.domain.owner import Owner, OwnerLogin
 from certwatch.domain.owner_errors import DuplicateOwnerEmailError
 from certwatch.repositories.account_repository import PostgresAccountRepository
 from certwatch.repositories.error_translation import (
@@ -20,22 +20,9 @@ from certwatch.repositories.owner_repository import (
 
 
 class OwnerLoginWriter(Protocol):
-    def add_owner_login(
-        self,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner: ...
+    def add_owner_login(self, login: OwnerLogin) -> Owner: ...
 
-    def update_owner_login(
-        self,
-        owner_id: int,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner: ...
+    def update_owner_login(self, owner_id: int, login: OwnerLogin) -> Owner: ...
 
 
 class PostgresOwnerLoginWriter:
@@ -49,93 +36,44 @@ class PostgresOwnerLoginWriter:
         self._owners = owners
         self._accounts = accounts
 
-    def add_owner_login(
-        self,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner:
+    def add_owner_login(self, login: OwnerLogin) -> Owner:
         with translating_database_errors(
-            OwnerRepositoryError, f"Could not add owner with email '{email}'."
+            OwnerRepositoryError, f"Could not add owner with email '{login.email}'."
         ):
-            return self._write_new_owner_login(
-                name, email, password_hash, password_cipher
-            )
+            return self._write_new_owner_login(login)
 
-    def update_owner_login(
-        self,
-        owner_id: int,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner:
+    def update_owner_login(self, owner_id: int, login: OwnerLogin) -> Owner:
         with translating_database_errors(
             OwnerRepositoryError, f"Could not update owner #{owner_id}."
-        ).replacing(UniqueConstraintError, lambda: DuplicateOwnerEmailError(email)):
-            return self._write_owner_login(
-                owner_id, name, email, password_hash, password_cipher
-            )
+        ).replacing(
+            UniqueConstraintError, lambda: DuplicateOwnerEmailError(login.email)
+        ):
+            return self._write_owner_login(owner_id, login)
 
-    def _write_new_owner_login(
-        self,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner:
+    def _write_new_owner_login(self, login: OwnerLogin) -> Owner:
         with open_transaction(self._settings) as session:
-            owner = _insert_owner_or_duplicate(self._owners, session, name, email)
-            _insert_account_or_duplicate(
-                self._accounts,
-                session,
-                email,
-                password_hash,
-                password_cipher,
-                owner.id,
-            )
+            owner = self._insert_owner_or_duplicate(session, login)
+            self._insert_account_or_duplicate(session, owner.id, login)
             return owner
 
-    def _write_owner_login(
-        self,
-        owner_id: int,
-        name: str,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-    ) -> Owner:
+    def _write_owner_login(self, owner_id: int, login: OwnerLogin) -> Owner:
         with open_transaction(self._settings) as session:
-            owner = self._owners.update_row(session, owner_id, name, email)
-            self._accounts.update_owner_login_row(
-                session, owner_id, email, password_hash, password_cipher
-            )
+            owner = self._owners.update_row(session, owner_id, login)
+            self._accounts.update_owner_login_row(session, owner_id, login)
             return owner
 
+    def _insert_owner_or_duplicate(
+        self, session: DatabaseSession, login: OwnerLogin
+    ) -> Owner:
+        with replacing_failure(
+            UniqueConstraintError, lambda: DuplicateOwnerEmailError(login.email)
+        ):
+            return self._owners.insert_row(session, login.name, login.email)
 
-def _insert_owner_or_duplicate(
-    owners: PostgresOwnerRepository,
-    session: DatabaseSession,
-    name: str,
-    email: str,
-) -> Owner:
-    with replacing_failure(
-        UniqueConstraintError, lambda: DuplicateOwnerEmailError(email)
-    ):
-        return owners.insert_row(session, name, email)
-
-
-def _insert_account_or_duplicate(
-    accounts: PostgresAccountRepository,
-    session: DatabaseSession,
-    email: str,
-    password_hash: str,
-    password_cipher: str,
-    owner_id: int,
-) -> None:
-    with replacing_failure(
-        UniqueConstraintError, lambda: DuplicateAccountEmailError(email)
-    ):
-        accounts.insert_owner_account_row(
-            session, email, password_hash, password_cipher, owner_id
-        )
+    def _insert_account_or_duplicate(
+        self, session: DatabaseSession, owner_id: int, login: OwnerLogin
+    ) -> None:
+        with replacing_failure(
+            UniqueConstraintError, lambda: DuplicateAccountEmailError(login.email)
+        ):
+            self._accounts.insert_owner_account_row(session, owner_id, login)

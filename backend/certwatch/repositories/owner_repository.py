@@ -3,7 +3,7 @@
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
 from certwatch.db.session import DatabaseRow, DatabaseSession, MissingDatabaseRowError
-from certwatch.domain.owner import Owner
+from certwatch.domain.owner import Owner, OwnerLogin
 from certwatch.domain.owner_errors import OwnerNotFoundError
 from certwatch.errors import CertWatchError
 from certwatch.repositories.error_translation import (
@@ -54,16 +54,12 @@ class PostgresOwnerRepository:
         return _owner_from_row(row)
 
     def update_row(
-        self,
-        session: DatabaseSession,
-        owner_id: int,
-        name: str,
-        email: str,
+        self, session: DatabaseSession, owner_id: int, login: OwnerLogin
     ) -> Owner:
         with replacing_failure(
             MissingDatabaseRowError, lambda: OwnerNotFoundError(owner_id)
         ):
-            row = session.require_one(UPDATE_OWNER, (name, email, owner_id))
+            row = session.require_one(UPDATE_OWNER, (login.name, login.email, owner_id))
         return _owner_from_row(row)
 
     def get_by_id(self, owner_id: int) -> Owner:

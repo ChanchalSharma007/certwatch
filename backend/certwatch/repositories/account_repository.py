@@ -8,15 +8,17 @@ from certwatch.db.session import (
     MissingDatabaseRowError,
     UniqueConstraintError,
 )
-from certwatch.domain.account import Account
+from certwatch.domain.account import Account, NewAccount
 from certwatch.domain.account_errors import (
     AccountNotFoundError,
     DuplicateAccountEmailError,
 )
+from certwatch.domain.owner import OwnerLogin
 from certwatch.domain.roles import ROLE_OWNER
 from certwatch.errors import CertWatchError
 from certwatch.repositories.account_mapping import (
     StoredAccount,
+    insert_values,
     stored_account_from_row,
 )
 from certwatch.repositories.account_sql import (
@@ -46,15 +48,8 @@ class PostgresAccountRepository:
         self._settings = settings
         self._owners = owners
 
-    def add(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account:
+    def add(self, new_account: NewAccount) -> Account:
+        email = new_account.email
         with (
             translating_database_errors(
                 AccountRepositoryError, f"Could not add account for '{email}'."
@@ -67,9 +62,7 @@ class PostgresAccountRepository:
                 ),
             )
         ):
-            return self._insert_account(
-                email, password_hash, role, owner_id, display_name, password_cipher
-            )
+            return self._insert_account(new_account)
 
     def get_stored_by_email(self, email: str) -> StoredAccount:
         with translating_database_errors(
@@ -104,65 +97,39 @@ class PostgresAccountRepository:
             return self._email_is_registered_elsewhere(email, account_id)
 
     def insert_owner_account_row(
-        self,
-        session: DatabaseSession,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
-        owner_id: int,
+        self, session: DatabaseSession, owner_id: int, login: OwnerLogin
     ) -> None:
-        session.require_one(
-            INSERT_ACCOUNT,
-            (
-                email,
-                password_hash,
-                password_cipher,
-                ROLE_OWNER,
-                owner_id,
-                True,
-            ),
+        new_account = NewAccount(
+            email=login.email,
+            secret=login.secret,
+            role=ROLE_OWNER,
+            owner_id=owner_id,
+            display_name=login.name,
         )
+        session.require_one(INSERT_ACCOUNT, insert_values(new_account))
 
     def update_owner_login_row(
-        self,
-        session: DatabaseSession,
-        owner_id: int,
-        email: str,
-        password_hash: str,
-        password_cipher: str,
+        self, session: DatabaseSession, owner_id: int, login: OwnerLogin
     ) -> Account:
         with replacing_failure(
             MissingDatabaseRowError, lambda: AccountNotFoundError(str(owner_id))
         ):
             row = session.require_one(
                 UPDATE_ACCOUNT_LOGIN,
-                (email, password_hash, password_cipher, owner_id),
-            )
-        return stored_account_from_row(row, email).account
-
-    def _insert_account(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account:
-        with open_connection(self._settings) as session:
-            row = session.require_one(
-                INSERT_ACCOUNT,
                 (
-                    email,
-                    password_hash,
-                    password_cipher,
-                    role,
+                    login.email,
+                    login.secret.password_hash,
+                    login.secret.password_cipher,
                     owner_id,
-                    True,
                 ),
             )
+        return stored_account_from_row(row, login.email).account
+
+    def _insert_account(self, new_account: NewAccount) -> Account:
+        with open_connection(self._settings) as session:
+            row = session.require_one(INSERT_ACCOUNT, insert_values(new_account))
             session.commit()
-        return stored_account_from_row(row, display_name).account
+        return stored_account_from_row(row, new_account.display_name).account
 
     def _fetch_stored_by_email(self, email: str) -> StoredAccount:
         with open_connection(self._settings) as session:

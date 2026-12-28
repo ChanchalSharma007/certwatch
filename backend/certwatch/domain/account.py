@@ -1,4 +1,4 @@
-"""Signed-in account and issued login token."""
+"""Account, login secret and issued login token models."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -11,6 +11,21 @@ class Account:
     role: str
     owner_id: int | None
     is_active: bool
+    display_name: str
+
+
+@dataclass(frozen=True)
+class LoginSecret:
+    password_hash: str
+    password_cipher: str
+
+
+@dataclass(frozen=True)
+class NewAccount:
+    email: str
+    secret: LoginSecret
+    role: str
+    owner_id: int | None
     display_name: str
 
 

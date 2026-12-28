@@ -9,6 +9,7 @@ from certwatch.db.session import (
     MissingDatabaseRowError,
     UniqueConstraintError,
 )
+from certwatch.domain.account import NewAccount
 from certwatch.domain.account_errors import (
     AccountNotFoundError,
     DuplicateAccountEmailError,
@@ -34,6 +35,8 @@ from tests.database_fakes import (
     ROW_HASH,
     ROW_ID,
     ROW_NAME,
+    ROW_OWNER_LOGIN,
+    ROW_SECRET,
     TEST_SETTINGS,
     ScriptedSession,
 )
@@ -49,7 +52,15 @@ def _accounts() -> PostgresAccountRepository:
 
 
 def _add(accounts: PostgresAccountRepository) -> object:
-    return accounts.add(ROW_EMAIL, ROW_HASH, ROLE_OWNER, ROW_ID, ROW_NAME, ROW_CIPHER)
+    return accounts.add(
+        NewAccount(
+            email=ROW_EMAIL,
+            secret=ROW_SECRET,
+            role=ROLE_OWNER,
+            owner_id=ROW_ID,
+            display_name=ROW_NAME,
+        )
+    )
 
 
 def _by_email(accounts: PostgresAccountRepository) -> object:
@@ -148,9 +159,7 @@ def test_login_update_for_a_missing_account_reports_the_owner(
     session.fail(UPDATE_ACCOUNT_LOGIN, MissingDatabaseRowError)
 
     with pytest.raises(AccountNotFoundError) as raised:
-        _accounts().update_owner_login_row(
-            session, ROW_ID, ROW_EMAIL, ROW_HASH, ROW_CIPHER
-        )
+        _accounts().update_owner_login_row(session, ROW_ID, ROW_OWNER_LOGIN)
 
     assert raised.value.account_key == str(ROW_ID)
 

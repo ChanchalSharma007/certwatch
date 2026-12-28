@@ -94,6 +94,12 @@ export type AssetWrite = {
   notes: string;
 };
 
+export type OwnerWrite = {
+  name: string;
+  email: string;
+  password: string;
+};
+
 export type Renewal = {
   id: number;
   asset_id: number;

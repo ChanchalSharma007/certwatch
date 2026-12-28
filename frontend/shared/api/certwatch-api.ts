@@ -43,6 +43,7 @@ import type {
   HealthResponse,
   LoginResult,
   Owner,
+  OwnerWrite,
   Project,
   ProjectCreate,
   ProjectSummary,
@@ -71,21 +72,13 @@ export async function fetchOwners(): Promise<Owner[]> {
   return parseOwners(await apiGet<unknown>(OWNERS_PATH));
 }
 
-export async function createOwner(owner: {
-  name: string;
-  email: string;
-  password: string;
-}): Promise<Owner> {
+export async function createOwner(owner: OwnerWrite): Promise<Owner> {
   return parseOwner(await apiPost<unknown>(OWNERS_PATH, owner));
 }
 
 export async function updateOwner(
   ownerId: number,
-  owner: {
-    name: string;
-    email: string;
-    password: string;
-  },
+  owner: OwnerWrite,
 ): Promise<Owner> {
   return parseOwner(await apiPut<unknown>(ownerPath(ownerId), owner));
 }

@@ -30,6 +30,21 @@ class NewAccount:
 
 
 @dataclass(frozen=True)
+class StoredAccount:
+    account: Account
+    password_hash: str
+    password_cipher: str
+
+
+@dataclass(frozen=True)
+class StoredAccessToken:
+    id: int
+    account_id: int
+    token_hash: str
+    expires_at: datetime
+
+
+@dataclass(frozen=True)
 class IssuedToken:
     token: str
     expires_at: datetime

@@ -27,7 +27,8 @@ from certwatch.services import (
     ReportService,
 )
 from certwatch.services.asset_service import AssetServiceDependencies
-from certwatch.services.auth_service import AuthService
+from certwatch.services.auth_service import AuthService, AuthServiceDependencies
+from certwatch.services.credential_service import CredentialService
 from certwatch.services.inventory_access import InventoryAccess
 from certwatch.services.owner_login_service import OwnerLoginService
 from certwatch.services.password_cipher import PasswordCipher
@@ -45,6 +46,7 @@ class AppServices:
     renewals: RenewalService
     reports: ReportService
     auth: AuthService
+    credentials: CredentialService
     projects: ProjectService
     project_reassignment: ProjectReassignmentService
     inventory: InventoryAccess
@@ -82,24 +84,29 @@ def build_services() -> AppServices:
     )
     renewals = _renewal_service(settings, asset_repository, clock)
     auth = AuthService(
-        account_repository,
-        PostgresAccessTokenRepository(settings),
-        clock,
-        settings.token_hours,
-        PasswordCipher(settings.secret_key),
+        AuthServiceDependencies(
+            accounts=account_repository,
+            tokens=PostgresAccessTokenRepository(settings),
+            clock=clock,
+            token_hours=settings.token_hours,
+        )
+    )
+    credentials = CredentialService(
+        account_repository, PasswordCipher(settings.secret_key)
     )
     owner_logins = OwnerLoginService(
         owners,
-        auth,
+        credentials,
         PostgresOwnerLoginWriter(settings, owner_repository, account_repository),
     )
-    _ensure_admin(settings, auth)
+    _ensure_admin(settings, credentials)
     return AppServices(
         owners=owners,
         assets=assets,
         renewals=renewals,
         reports=reports,
         auth=auth,
+        credentials=credentials,
         projects=projects,
         project_reassignment=project_reassignment,
         inventory=InventoryAccess(projects, assets),
@@ -134,10 +141,10 @@ def _renewal_service(
     )
 
 
-def _ensure_admin(settings: Settings, auth: AuthService) -> None:
+def _ensure_admin(settings: Settings, credentials: CredentialService) -> None:
     if settings.admin_email == "" or settings.admin_password == "":
         return
-    auth.ensure_admin_account(
+    credentials.ensure_admin_account(
         settings.admin_email,
         settings.admin_password,
         settings.admin_name,

@@ -2,15 +2,18 @@
 
 from datetime import datetime
 
-from certwatch.domain.account import Account, NewAccount
+from certwatch.domain.account import (
+    Account,
+    NewAccount,
+    StoredAccessToken,
+    StoredAccount,
+)
 from certwatch.domain.account_errors import (
     AccessTokenNotFoundError,
     AccountNotFoundError,
     DuplicateAccountEmailError,
 )
 from certwatch.domain.owner import OwnerLogin
-from certwatch.repositories.access_token_repository import StoredAccessToken
-from certwatch.repositories.account_mapping import StoredAccount
 
 TEST_ADMIN_EMAIL = "admin@example.com"
 TEST_ADMIN_PASSWORD = "admin-pass"
@@ -105,7 +108,7 @@ class InMemoryAccessTokenRepository:
         self, account_id: int, token_hash: str, expires_at: datetime
     ) -> StoredAccessToken:
         stored = StoredAccessToken(
-            token_id=self._next_id,
+            id=self._next_id,
             account_id=account_id,
             token_hash=token_hash,
             expires_at=expires_at,

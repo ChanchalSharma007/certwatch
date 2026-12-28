@@ -8,16 +8,16 @@ from certwatch.db.session import (
     MissingDatabaseRowError,
     UniqueConstraintError,
 )
-from certwatch.domain.account import Account, NewAccount
+from certwatch.domain.account import Account, NewAccount, StoredAccount
 from certwatch.domain.account_errors import (
     AccountNotFoundError,
     DuplicateAccountEmailError,
 )
 from certwatch.domain.owner import OwnerLogin
+from certwatch.domain.ports import OwnerFinder
 from certwatch.domain.roles import ROLE_OWNER
 from certwatch.errors import CertWatchError
 from certwatch.repositories.account_mapping import (
-    StoredAccount,
     insert_values,
     stored_account_from_row,
 )
@@ -36,7 +36,6 @@ from certwatch.repositories.error_translation import (
     replacing_failure,
     translating_database_errors,
 )
-from certwatch.repositories.owner_repository import PostgresOwnerRepository
 
 
 class AccountRepositoryError(CertWatchError):
@@ -44,7 +43,7 @@ class AccountRepositoryError(CertWatchError):
 
 
 class PostgresAccountRepository:
-    def __init__(self, settings: Settings, owners: PostgresOwnerRepository) -> None:
+    def __init__(self, settings: Settings, owners: OwnerFinder) -> None:
         self._settings = settings
         self._owners = owners
 

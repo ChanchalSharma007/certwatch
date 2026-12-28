@@ -5,6 +5,7 @@ from datetime import datetime
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
 from certwatch.db.session import DatabaseRow, MissingDatabaseRowError
+from certwatch.domain.account import StoredAccessToken
 from certwatch.domain.account_errors import AccessTokenNotFoundError
 from certwatch.errors import CertWatchError
 from certwatch.repositories.access_token_sql import (
@@ -21,16 +22,6 @@ from certwatch.repositories.error_translation import translating_database_errors
 
 class AccessTokenRepositoryError(CertWatchError):
     """Raised when an access token database operation fails."""
-
-
-class StoredAccessToken:
-    def __init__(
-        self, token_id: int, account_id: int, token_hash: str, expires_at: datetime
-    ) -> None:
-        self.id = token_id
-        self.account_id = account_id
-        self.token_hash = token_hash
-        self.expires_at = expires_at
 
 
 class PostgresAccessTokenRepository:
@@ -85,7 +76,7 @@ class PostgresAccessTokenRepository:
 
 def _token_from_row(row: DatabaseRow) -> StoredAccessToken:
     return StoredAccessToken(
-        token_id=row.integer(COLUMN_ID),
+        id=row.integer(COLUMN_ID),
         account_id=row.integer(COLUMN_ACCOUNT_ID),
         token_hash=row.text(COLUMN_TOKEN_HASH),
         expires_at=row.moment(COLUMN_EXPIRES_AT),

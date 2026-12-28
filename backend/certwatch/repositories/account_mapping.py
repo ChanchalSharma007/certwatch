@@ -1,9 +1,7 @@
 """Map account rows and stored password hashes."""
 
-from dataclasses import dataclass
-
 from certwatch.db.session import DatabaseRow
-from certwatch.domain.account import Account, NewAccount
+from certwatch.domain.account import Account, NewAccount, StoredAccount
 from certwatch.repositories.account_sql import (
     COLUMN_EMAIL,
     COLUMN_ID,
@@ -13,13 +11,6 @@ from certwatch.repositories.account_sql import (
     COLUMN_PASSWORD_HASH,
     COLUMN_ROLE,
 )
-
-
-@dataclass(frozen=True)
-class StoredAccount:
-    account: Account
-    password_hash: str
-    password_cipher: str
 
 
 def insert_values(new_account: NewAccount) -> tuple[object, ...]:

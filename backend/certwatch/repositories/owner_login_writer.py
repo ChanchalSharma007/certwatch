@@ -1,7 +1,5 @@
 """Write an owner profile and matching login in one transaction."""
 
-from typing import Protocol
-
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_transaction
 from certwatch.db.session import DatabaseSession, UniqueConstraintError
@@ -17,12 +15,6 @@ from certwatch.repositories.owner_repository import (
     OwnerRepositoryError,
     PostgresOwnerRepository,
 )
-
-
-class OwnerLoginWriter(Protocol):
-    def add_owner_login(self, login: OwnerLogin) -> Owner: ...
-
-    def update_owner_login(self, owner_id: int, login: OwnerLogin) -> Owner: ...
 
 
 class PostgresOwnerLoginWriter:

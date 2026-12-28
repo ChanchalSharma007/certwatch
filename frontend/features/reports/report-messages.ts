@@ -1,3 +1,5 @@
+import { DUE_SOON_DAYS } from "../../shared/domain/business-rules.ts";
+
 export const ENVIRONMENT_REPORT = "Environment report";
 export const PROJECT_REPORT = "Project report";
 export const REPORTS_SUBTITLE =
@@ -13,5 +15,5 @@ export const DUE_SOON_LABEL = "Due soon";
 export const SAFE_LABEL = "Safe";
 export const TOTAL_PROJECTS_HINT = "All watched projects";
 export const OVERDUE_HINT = "Has an item past expiry";
-export const DUE_SOON_HINT = "Has an item due within 14 days";
-export const SAFE_HINT = "Every item more than 14 days out";
+export const DUE_SOON_HINT = `Has an item due within ${DUE_SOON_DAYS} days`;
+export const SAFE_HINT = `Every item more than ${DUE_SOON_DAYS} days out`;

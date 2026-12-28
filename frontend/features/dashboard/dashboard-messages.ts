@@ -1,6 +1,8 @@
+import { DUE_SOON_DAYS } from "../../shared/domain/business-rules.ts";
+
 export const OPEN_PROJECT = "Open project";
 export const EXPIRED_COUNT_LABEL = "expired";
-export const DUE_WITHIN_FOURTEEN_DAYS = "due within 14 days";
+export const DUE_SOON_COUNT_LABEL = `due within ${DUE_SOON_DAYS} days`;
 export const SAFE_COUNT_LABEL = "safe";
 export const EXPIRED_RING_LABEL = "Expired";
 export const DUE_SOON_RING_LABEL = "Due soon";

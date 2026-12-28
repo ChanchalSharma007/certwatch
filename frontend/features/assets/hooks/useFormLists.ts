@@ -21,6 +21,7 @@ export function useFormLists(loadKey: string | null): FormLists {
   const [trackedKey, setTrackedKey] = useState(loadKey);
   const listsReady = loadKey !== null && loadedKey === loadKey;
 
+  // Reset during render so a newly opened form never shows the previous lists or error.
   if (loadKey !== trackedKey) {
     setTrackedKey(loadKey);
     setLoadedKey(null);

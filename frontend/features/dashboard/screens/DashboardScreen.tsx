@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { NextToFixPanel } from "@/features/dashboard/components/NextToFixPanel";
 import { OrbitMap } from "@/features/dashboard/components/OrbitMap";
 import { RadarLoadingState } from "@/features/dashboard/components/RadarLoadingState";
@@ -32,8 +32,7 @@ import type { ProjectSummary } from "@/shared/types/certwatch";
 
 export function DashboardScreen() {
   const { isOnline, isChecking } = useHealth();
-  const loader = useCallback(() => fetchProjectSummary(), []);
-  const { data, error, isLoading, reload } = useLoadedData(loader);
+  const { data, error, isLoading, reload } = useLoadedData(fetchProjectSummary);
   const retry = useRetry(reload);
 
   return (

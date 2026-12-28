@@ -26,6 +26,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   const canManageOwners = isAdmin(signedIn);
   const formError = submitError || loadError;
 
+  // Clear during render so a new overlay never flashes the previous overlay's error.
   if (overlay !== errorOverlay) {
     setErrorOverlay(overlay);
     setSubmitError("");

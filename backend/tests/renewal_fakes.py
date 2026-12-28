@@ -3,7 +3,6 @@
 from dataclasses import dataclass
 
 from certwatch.domain.asset import Asset
-from certwatch.domain.owner import Owner
 from certwatch.domain.renewal import NewRenewal, Renewal
 from certwatch.services.renewal_service import RenewalService
 from tests.asset_builders import valid_new_asset
@@ -13,11 +12,8 @@ from tests.asset_fakes import (
     asset_service,
 )
 from tests.fixed_clock import FixedClock
+from tests.owner_builders import DEFAULT_OWNER
 from tests.owner_fakes import InMemoryOwnerLookup
-
-DEFAULT_OWNER_ID = 1
-DEFAULT_OWNER_NAME = "Alice Platform"
-DEFAULT_OWNER_EMAIL = "alice@example.com"
 
 
 @dataclass(frozen=True)
@@ -55,13 +51,7 @@ class InMemoryRenewalStore:
 def harness_with_asset() -> RenewalHarness:
     assets = InMemoryAssetRepository()
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(
-            id=DEFAULT_OWNER_ID,
-            name=DEFAULT_OWNER_NAME,
-            email=DEFAULT_OWNER_EMAIL,
-        )
-    )
+    owners.add(DEFAULT_OWNER)
     saved_asset = asset_service(assets, owners).add_asset(valid_new_asset())
     store = InMemoryRenewalStore(assets)
     return RenewalHarness(

@@ -1,5 +1,7 @@
 """Clean and validate writable asset fields."""
 
+from dataclasses import asdict
+
 from certwatch.domain.asset import AssetFields, AssetUpdate, NewAsset
 from certwatch.domain.asset_errors import AssetValidationError
 from certwatch.domain.asset_values import ALLOWED_ASSET_TYPES, ALLOWED_ENVIRONMENTS
@@ -13,31 +15,11 @@ from certwatch.services.expiry_date import require_expiry_date
 
 
 def as_new_asset(fields: AssetFields) -> NewAsset:
-    cleaned_fields = clean_asset_fields(fields)
-    return NewAsset(
-        name=cleaned_fields.name,
-        asset_type=cleaned_fields.asset_type,
-        environment=cleaned_fields.environment,
-        expiry_date=cleaned_fields.expiry_date,
-        owner_id=cleaned_fields.owner_id,
-        project_id=cleaned_fields.project_id,
-        service_name=cleaned_fields.service_name,
-        notes=cleaned_fields.notes,
-    )
+    return NewAsset(**asdict(clean_asset_fields(fields)))
 
 
 def as_asset_update(fields: AssetFields) -> AssetUpdate:
-    cleaned_fields = clean_asset_fields(fields)
-    return AssetUpdate(
-        name=cleaned_fields.name,
-        asset_type=cleaned_fields.asset_type,
-        environment=cleaned_fields.environment,
-        expiry_date=cleaned_fields.expiry_date,
-        owner_id=cleaned_fields.owner_id,
-        project_id=cleaned_fields.project_id,
-        service_name=cleaned_fields.service_name,
-        notes=cleaned_fields.notes,
-    )
+    return AssetUpdate(**asdict(clean_asset_fields(fields)))
 
 
 def clean_asset_fields(fields: AssetFields) -> AssetFields:

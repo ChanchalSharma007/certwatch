@@ -11,7 +11,7 @@ export function homePathForAccount(account: Account): string {
   return OWNER_HOME_PATH;
 }
 
-export function isAdminPortalPath(pathname: string): boolean {
+function isAdminPortalPath(pathname: string): boolean {
   return pathname === ADMIN_HOME_PATH;
 }
 

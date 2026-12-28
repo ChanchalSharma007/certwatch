@@ -12,20 +12,31 @@ from certwatch.domain.asset_values import (
     EXPIRY_STATUS_OK,
     EXPIRY_STATUS_OVERDUE,
 )
-from certwatch.domain.owner import Owner
-from tests.asset_builders import valid_new_asset
+from tests.asset_builders import (
+    DEFAULT_ASSET_NAME,
+    DEFAULT_PROJECT_ID,
+    DEFAULT_SERVICE_NAME,
+    valid_new_asset,
+)
 from tests.asset_fakes import (
     TEST_TODAY,
     InMemoryAssetRepository,
     asset_service,
     service_with_owner,
 )
+from tests.owner_builders import (
+    DEFAULT_OWNER,
+    DEFAULT_OWNER_ID,
+    DEFAULT_OWNER_NAME,
+    SECOND_OWNER,
+    SECOND_OWNER_ID,
+    SECOND_OWNER_NAME,
+)
 from tests.owner_fakes import InMemoryOwnerLookup
 from tests.project_fakes import InMemoryProjectRepository
 
 MISSING_ASSET_ID = 9
-FIRST_OWNER_ID = 1
-SECOND_OWNER_ID = 2
+SECOND_PROJECT_ID = 2
 OVERDUE_EXPIRY_DATE = "2026-12-21"
 DUE_SOON_EXPIRY_DATE = "2027-01-07"
 OK_EXPIRY_DATE = "2027-01-15"
@@ -45,7 +56,7 @@ def test_list_assets_includes_owner_name() -> None:
 
     assets = service.list_assets()
 
-    assert assets[0].owner_name == "Alice Platform"
+    assert assets[0].owner_name == DEFAULT_OWNER_NAME
 
 
 def test_list_assets_returns_saved_assets() -> None:
@@ -67,7 +78,7 @@ def test_get_asset_returns_the_saved_name() -> None:
 
     asset = service.get_asset(saved.id)
 
-    assert asset.name == "api.company.com TLS"
+    assert asset.name == DEFAULT_ASSET_NAME
 
 
 def test_get_asset_includes_owner_name() -> None:
@@ -76,7 +87,7 @@ def test_get_asset_includes_owner_name() -> None:
 
     asset = service.get_asset(saved.id)
 
-    assert asset.owner_name == "Alice Platform"
+    assert asset.owner_name == DEFAULT_OWNER_NAME
 
 
 def test_get_asset_returns_the_service_name() -> None:
@@ -85,7 +96,7 @@ def test_get_asset_returns_the_service_name() -> None:
 
     asset = service.get_asset(saved.id)
 
-    assert asset.service_name == "edge-gateway"
+    assert asset.service_name == DEFAULT_SERVICE_NAME
 
 
 def test_get_asset_rejects_missing_asset() -> None:
@@ -97,54 +108,48 @@ def test_get_asset_rejects_missing_asset() -> None:
 
 def test_list_assets_orders_by_name_then_id() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
-    )
-    owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
+    owners.add(DEFAULT_OWNER)
+    owners.add(SECOND_OWNER)
     service = asset_service(InMemoryAssetRepository(), owners)
-    service.add_asset(valid_new_asset(owner_id=FIRST_OWNER_ID))
+    service.add_asset(valid_new_asset(owner_id=DEFAULT_OWNER_ID))
     service.add_asset(valid_new_asset(owner_id=SECOND_OWNER_ID, name="GitHub token"))
 
     assets = service.list_assets()
 
     assert [asset.name for asset in assets] == [
         "GitHub token",
-        "api.company.com TLS",
+        DEFAULT_ASSET_NAME,
     ]
 
 
 def test_list_assets_for_project_returns_only_that_project() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
-    )
+    owners.add(DEFAULT_OWNER)
     projects = InMemoryProjectRepository()
-    projects.add("Edge Gateway", FIRST_OWNER_ID)
-    projects.add("Backup", FIRST_OWNER_ID)
+    projects.add("Edge Gateway", DEFAULT_OWNER_ID)
+    projects.add("Backup", DEFAULT_OWNER_ID)
     service = asset_service(InMemoryAssetRepository(), owners, projects=projects)
-    service.add_asset(valid_new_asset(project_id=1, name="Edge cert"))
-    service.add_asset(valid_new_asset(project_id=2, name="Backup cert"))
+    service.add_asset(valid_new_asset(project_id=DEFAULT_PROJECT_ID, name="Edge cert"))
+    service.add_asset(valid_new_asset(project_id=SECOND_PROJECT_ID, name="Backup cert"))
 
-    assets = service.list_assets_for_project(1)
+    assets = service.list_assets_for_project(DEFAULT_PROJECT_ID)
 
     assert [asset.name for asset in assets] == ["Edge cert"]
 
 
 def test_list_assets_includes_each_owner_name() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
-    )
-    owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
+    owners.add(DEFAULT_OWNER)
+    owners.add(SECOND_OWNER)
     service = asset_service(InMemoryAssetRepository(), owners)
-    service.add_asset(valid_new_asset(owner_id=FIRST_OWNER_ID))
+    service.add_asset(valid_new_asset(owner_id=DEFAULT_OWNER_ID))
     service.add_asset(valid_new_asset(owner_id=SECOND_OWNER_ID, name="GitHub token"))
 
     assets = service.list_assets()
 
     assert [asset.owner_name for asset in assets] == [
-        "Bob Security",
-        "Alice Platform",
+        SECOND_OWNER_NAME,
+        DEFAULT_OWNER_NAME,
     ]
 
 

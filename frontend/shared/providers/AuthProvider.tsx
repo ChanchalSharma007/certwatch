@@ -85,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await logout();
       }
     } catch (caught: unknown) {
+      // A failed logout request must not keep the user signed in on this device.
       if (!isApiError(caught)) {
         throw caught;
       }

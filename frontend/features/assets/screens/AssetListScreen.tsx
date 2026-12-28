@@ -8,6 +8,7 @@ import { AssetTableCard } from "@/features/assets/components/AssetTableCard";
 import { ReassignProjectDialog } from "@/features/projects/components/ReassignProjectDialog";
 import { REASSIGN_PROJECT } from "@/features/projects/reassign-project-messages";
 import { LoadStatus } from "@/shared/loading/LoadStatus";
+import { isNotFoundMessage } from "@/shared/loading/not-found-message";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
 import { useHealth } from "@/shared/providers/HealthProvider";
@@ -93,7 +94,7 @@ export function AssetListScreen({ projectId }: { projectId: number }) {
           isLoading={isLoading}
           error={error}
           errorTitle={
-            error.startsWith(PROJECT_NOT_FOUND_PREFIX)
+            isNotFoundMessage(error, PROJECT_NOT_FOUND_PREFIX)
               ? PROJECT_NOT_FOUND
               : COULD_NOT_LOAD_ASSETS
           }

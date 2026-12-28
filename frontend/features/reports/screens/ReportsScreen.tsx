@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { BreakdownCard } from "@/features/reports/components/BreakdownCard";
 import { MetricCards } from "@/features/reports/components/MetricCards";
 import { LoadStatus } from "@/shared/loading/LoadStatus";
@@ -32,8 +31,7 @@ type ReportsOverview = {
 
 export function ReportsScreen() {
   const { isOnline, isChecking } = useHealth();
-  const loader = useCallback(() => loadReportsOverview(), []);
-  const { data, error, isLoading, reload } = useLoadedData(loader);
+  const { data, error, isLoading, reload } = useLoadedData(loadReportsOverview);
   const retry = useRetry(reload);
 
   return (

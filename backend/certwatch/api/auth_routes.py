@@ -2,7 +2,13 @@
 
 from fastapi import APIRouter, Depends
 
-from certwatch.api.api_messages import AUTH_LOGIN_PATH, AUTH_LOGOUT_PATH, AUTH_ME_PATH
+from certwatch.api.api_messages import (
+    AUTH_LOGIN_PATH,
+    AUTH_LOGOUT_PATH,
+    AUTH_ME_PATH,
+    LOGOUT_STATUS_KEY,
+    LOGOUT_STATUS_SIGNED_OUT,
+)
 from certwatch.api.auth_access import current_account, current_token
 from certwatch.api.json_mapping import account_json, login_json
 from certwatch.api.request_models import LoginRequest
@@ -27,7 +33,7 @@ def logout(
     services: AppServices = Depends(current_services),
 ) -> dict[str, str]:
     services.auth.logout(token)
-    return {"status": "signed_out"}
+    return {LOGOUT_STATUS_KEY: LOGOUT_STATUS_SIGNED_OUT}
 
 
 @auth_router.get(AUTH_ME_PATH)

@@ -1,6 +1,6 @@
 """Clock that returns a chosen date."""
 
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 
 NOON = time(12, 0)
 
@@ -14,3 +14,6 @@ class FixedClock:
 
     def now(self) -> datetime:
         return datetime.combine(self._today, NOON, tzinfo=UTC)
+
+    def advance(self, elapsed: timedelta) -> None:
+        self._today += elapsed

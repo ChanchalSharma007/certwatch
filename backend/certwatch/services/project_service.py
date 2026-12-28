@@ -12,7 +12,10 @@ from certwatch.domain.project_errors import (
     ProjectValidationError,
 )
 from certwatch.domain.roles import ROLE_ADMIN
-from certwatch.services.project_messages import EMPTY_PROJECT_NAME
+from certwatch.services.project_messages import (
+    EMPTY_PROJECT_NAME,
+    MISSING_PROJECT_OWNER,
+)
 from certwatch.services.project_view import project_summary, project_view
 
 
@@ -44,6 +47,11 @@ class ProjectService:
         self._projects = projects
         self._owners = owners
         self._assets = assets
+
+    def add_project_for_account(
+        self, account: Account, name: str, requested_owner_id: int | None
+    ) -> Project:
+        return self.add_project(name, _project_owner_id(account, requested_owner_id))
 
     def add_project(self, name: str, owner_id: int) -> Project:
         cleaned_name = _require_name(name)
@@ -118,6 +126,16 @@ class ProjectService:
         if cached_name is not None:
             return cached_name
         return self._owners.get_by_id(owner_id).name
+
+
+def _project_owner_id(account: Account, requested_owner_id: int | None) -> int:
+    if account.role == ROLE_ADMIN:
+        if requested_owner_id is None:
+            raise ProjectValidationError(MISSING_PROJECT_OWNER)
+        return requested_owner_id
+    if account.owner_id is None:
+        raise AccessDeniedError()
+    return account.owner_id
 
 
 def _require_name(name: str) -> str:

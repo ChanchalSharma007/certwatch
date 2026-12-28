@@ -1,4 +1,4 @@
-import { ApiError } from "./api-error.ts";
+import { ApiError, NO_HTTP_STATUS } from "./api-error.ts";
 import { API_RESPONSE_INVALID } from "./api-messages.ts";
 import { isOneOf } from "../domain/is-one-of.ts";
 import { EXPIRY_STATUSES, type ExpiryStatus } from "../types/certwatch.ts";
@@ -55,5 +55,5 @@ export function readExpiryStatus(value: unknown): ExpiryStatus {
 }
 
 export function invalidPayload(): ApiError {
-  return new ApiError(API_RESPONSE_INVALID, 0);
+  return new ApiError(API_RESPONSE_INVALID, NO_HTTP_STATUS);
 }

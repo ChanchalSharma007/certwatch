@@ -13,14 +13,13 @@ from certwatch.domain.asset_values import (
     EXPIRY_STATUS_OVERDUE,
 )
 from certwatch.services.report_service import ReportService
-from tests.asset_builders import valid_new_asset
+from tests.asset_builders import DEFAULT_ASSET_NAME, valid_new_asset
 from tests.report_fakes import ReportHarness, harness_with_default_owner
 
 INVALID_ENVIRONMENT = "staging"
 PADDED_ENVIRONMENT = "  prod  "
 OK_EXPIRY_DATE = "2027-01-15"
 LATER_TODAY = date(2027, 2, 1)
-ALICE_ASSET_NAME = "api.company.com TLS"
 QA_ASSET_NAME = "staging.internal TLS"
 DEV_ASSET_NAME = "dev.internal TLS"
 
@@ -30,7 +29,7 @@ def test_list_assets_for_environment_returns_only_that_environment() -> None:
 
     assets = harness.reports.list_assets_for_environment(ENVIRONMENT_PROD)
 
-    assert [asset.name for asset in assets] == [ALICE_ASSET_NAME]
+    assert [asset.name for asset in assets] == [DEFAULT_ASSET_NAME]
 
 
 def test_list_assets_for_environment_trims_the_environment() -> None:
@@ -93,6 +92,6 @@ def _harness_with_mixed_environments() -> ReportHarness:
         valid_new_asset(name=QA_ASSET_NAME, environment=ENVIRONMENT_QA)
     )
     harness.assets.add_asset(
-        valid_new_asset(name=ALICE_ASSET_NAME, environment=ENVIRONMENT_PROD)
+        valid_new_asset(name=DEFAULT_ASSET_NAME, environment=ENVIRONMENT_PROD)
     )
     return harness

@@ -30,6 +30,9 @@ def report_by_environment(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> list[dict[str, object]]:
-    assets = services.reports.list_assets_for_environment(environment)
-    visible_ids = {asset.id for asset in services.inventory.list_assets(account)}
-    return [asset_view_json(asset) for asset in assets if asset.id in visible_ids]
+    return [
+        asset_view_json(asset)
+        for asset in services.inventory.list_assets_for_environment(
+            account, environment
+        )
+    ]

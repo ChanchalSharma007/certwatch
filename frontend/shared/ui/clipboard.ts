@@ -6,6 +6,7 @@ export async function writeClipboard(text: string): Promise<void> {
   }
 }
 
+// The Clipboard API is missing outside secure contexts and can be denied by the browser.
 function copyWithFallback(text: string): void {
   const field = document.createElement("textarea");
   field.value = text;

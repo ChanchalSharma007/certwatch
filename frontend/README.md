@@ -19,7 +19,7 @@ frontend/
 Start the FastAPI app first. From the repo root:
 
 ```bash
-python backend/api.py
+python backend/run_api.py
 ```
 
 The API listens on [http://127.0.0.1:8000](http://127.0.0.1:8000).

@@ -2,8 +2,8 @@
 
 from certwatch.domain.asset import AssetUpdate, NewAsset
 from certwatch.domain.asset_values import ASSET_TYPE_CERTIFICATE, ENVIRONMENT_PROD
+from tests.owner_builders import DEFAULT_OWNER_ID
 
-DEFAULT_OWNER_ID = 1
 DEFAULT_PROJECT_ID = 1
 DEFAULT_ASSET_NAME = "api.company.com TLS"
 DEFAULT_SERVICE_NAME = "edge-gateway"

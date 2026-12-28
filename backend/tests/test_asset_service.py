@@ -5,19 +5,21 @@ import pytest
 from certwatch.domain.asset import NewAsset
 from certwatch.domain.asset_errors import AssetValidationError
 from certwatch.domain.asset_values import (
-    ASSET_TYPE_CERTIFICATE,
     ENVIRONMENT_DEV,
     ENVIRONMENT_PROD,
     LIFECYCLE_STATUS_ACTIVE,
 )
-from certwatch.domain.owner import Owner
 from certwatch.domain.owner_errors import OwnerNotFoundError
-from tests.asset_builders import valid_new_asset
+from tests.asset_builders import (
+    DEFAULT_ASSET_NAME,
+    DEFAULT_SERVICE_NAME,
+    valid_new_asset,
+)
 from tests.asset_fakes import InMemoryAssetRepository, asset_service, service_with_owner
+from tests.owner_builders import DEFAULT_OWNER, DEFAULT_OWNER_ID, MISSING_OWNER_ID
 from tests.owner_fakes import InMemoryOwnerLookup
 
-FIRST_OWNER_ID = 1
-MISSING_OWNER_ID = 7
+ASSET_NOTES = "rotate before Friday"
 
 
 def test_add_asset_trims_name() -> None:
@@ -25,7 +27,7 @@ def test_add_asset_trims_name() -> None:
 
     asset = service.add_asset(_padded_new_asset())
 
-    assert asset.name == "api.company.com TLS"
+    assert asset.name == DEFAULT_ASSET_NAME
 
 
 def test_add_asset_trims_service_name() -> None:
@@ -33,7 +35,7 @@ def test_add_asset_trims_service_name() -> None:
 
     asset = service.add_asset(_padded_new_asset())
 
-    assert asset.service_name == "edge-gateway"
+    assert asset.service_name == DEFAULT_SERVICE_NAME
 
 
 def test_add_asset_trims_notes() -> None:
@@ -41,7 +43,7 @@ def test_add_asset_trims_notes() -> None:
 
     asset = service.add_asset(_padded_new_asset())
 
-    assert asset.notes == "rotate before Friday"
+    assert asset.notes == ASSET_NOTES
 
 
 def test_add_asset_stores_new_assets_as_active() -> None:
@@ -57,7 +59,7 @@ def test_add_asset_keeps_the_chosen_owner() -> None:
 
     asset = service.add_asset(valid_new_asset())
 
-    assert asset.owner_id == FIRST_OWNER_ID
+    assert asset.owner_id == DEFAULT_OWNER_ID
 
 
 def test_add_asset_rejects_empty_name() -> None:
@@ -112,9 +114,7 @@ def test_add_asset_rejects_missing_owner() -> None:
 def test_add_asset_allows_the_same_name_more_than_once() -> None:
     assets = InMemoryAssetRepository()
     owners = InMemoryOwnerLookup()
-    owners.add(
-        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
-    )
+    owners.add(DEFAULT_OWNER)
     service = asset_service(assets, owners)
 
     service.add_asset(valid_new_asset(environment=ENVIRONMENT_DEV))
@@ -124,13 +124,8 @@ def test_add_asset_allows_the_same_name_more_than_once() -> None:
 
 
 def _padded_new_asset() -> NewAsset:
-    return NewAsset(
-        name="  api.company.com TLS  ",
-        asset_type=ASSET_TYPE_CERTIFICATE,
-        environment=ENVIRONMENT_PROD,
-        expiry_date="2027-01-15",
-        owner_id=FIRST_OWNER_ID,
-        project_id=1,
-        service_name="  edge-gateway  ",
-        notes="  rotate before Friday  ",
+    return valid_new_asset(
+        name=f"  {DEFAULT_ASSET_NAME}  ",
+        service_name=f"  {DEFAULT_SERVICE_NAME}  ",
+        notes=f"  {ASSET_NOTES}  ",
     )

@@ -4,26 +4,12 @@ from fastapi.testclient import TestClient
 
 from certwatch.api.api_messages import AUTH_LOGIN_PATH, OWNERS_PATH, PROJECTS_PATH
 from certwatch.api.app import create_app
-from certwatch.service_wiring import AppServices
-from certwatch.services.asset_service import AssetService, AssetServiceDependencies
-from certwatch.services.auth_service import AuthService, AuthServiceDependencies
-from certwatch.services.credential_service import CredentialService
-from certwatch.services.inventory_access import InventoryAccess
-from certwatch.services.owner_login_service import OwnerLoginService
-from certwatch.services.owner_service import OwnerService
-from certwatch.services.project_reassignment_service import (
-    ProjectReassignmentDependencies,
-    ProjectReassignmentService,
-)
-from certwatch.services.project_service import ProjectService
-from certwatch.services.renewal_service import RenewalService
-from certwatch.services.report_service import ReportService
-from tests.asset_fakes import (
-    TEST_TODAY,
-    InMemoryAssetRepository,
-    default_expiry_classifier,
-)
-from tests.auth_cipher import build_test_password_cipher
+from certwatch.clock import Clock
+from certwatch.config.settings_keys import DEFAULT_DUE_SOON_DAYS
+from certwatch.repository_wiring import Repositories
+from certwatch.service_wiring import AppServices, ServiceSettings, assemble_services
+from tests.asset_fakes import TEST_TODAY, InMemoryAssetRepository
+from tests.auth_cipher import TEST_SECRET_KEY
 from tests.auth_fakes import (
     TEST_ADMIN_EMAIL,
     TEST_ADMIN_NAME,
@@ -34,74 +20,46 @@ from tests.auth_fakes import (
     InMemoryAccountRepository,
 )
 from tests.fixed_clock import FixedClock
+from tests.owner_builders import DEFAULT_OWNER_ID
 from tests.owner_fakes import InMemoryOwnerRepository
 from tests.owner_login_fakes import InMemoryOwnerLoginWriter
 from tests.project_fakes import DEFAULT_PROJECT_NAME, InMemoryProjectRepository
 from tests.project_reassignment_fakes import InMemoryProjectReassignmentStore
 from tests.renewal_fakes import InMemoryRenewalStore
 
+TEST_SERVICE_SETTINGS = ServiceSettings(
+    due_soon_days=DEFAULT_DUE_SOON_DAYS,
+    token_hours=TEST_TOKEN_HOURS,
+    secret_key=TEST_SECRET_KEY,
+)
 
-def app_services() -> AppServices:
-    owner_repository = InMemoryOwnerRepository()
-    asset_repository = InMemoryAssetRepository()
-    project_repository = InMemoryProjectRepository()
-    clock = FixedClock(TEST_TODAY)
-    expiry = default_expiry_classifier(TEST_TODAY)
-    owners = OwnerService(owner_repository)
-    assets = AssetService(
-        AssetServiceDependencies(
-            assets=asset_repository,
-            owners=owner_repository,
-            projects=project_repository,
-            expiry=expiry,
-        )
+
+def app_services(clock: Clock | None = None) -> AppServices:
+    services = assemble_services(
+        in_memory_repositories(),
+        FixedClock(TEST_TODAY) if clock is None else clock,
+        TEST_SERVICE_SETTINGS,
     )
-    reports = ReportService(assets)
-    projects = ProjectService(project_repository, owner_repository, assets)
-    project_reassignment = ProjectReassignmentService(
-        ProjectReassignmentDependencies(
-            projects=project_repository,
-            owners=owner_repository,
-            store=InMemoryProjectReassignmentStore(
-                project_repository, asset_repository
-            ),
-            visibility=projects,
-        )
-    )
-    renewals = RenewalService(
-        asset_repository,
-        InMemoryRenewalStore(asset_repository),
-        clock,
-    )
-    account_repository = InMemoryAccountRepository()
-    auth = AuthService(
-        AuthServiceDependencies(
-            accounts=account_repository,
-            tokens=InMemoryAccessTokenRepository(),
-            clock=clock,
-            token_hours=TEST_TOKEN_HOURS,
-        )
-    )
-    credentials = CredentialService(account_repository, build_test_password_cipher())
-    owner_logins = OwnerLoginService(
-        owners,
-        credentials,
-        InMemoryOwnerLoginWriter(owner_repository, account_repository),
-    )
-    credentials.ensure_admin_account(
+    services.credentials.ensure_admin_account(
         TEST_ADMIN_EMAIL, TEST_ADMIN_PASSWORD, TEST_ADMIN_NAME
     )
-    return AppServices(
+    return services
+
+
+def in_memory_repositories() -> Repositories:
+    owners = InMemoryOwnerRepository()
+    accounts = InMemoryAccountRepository()
+    assets = InMemoryAssetRepository()
+    projects = InMemoryProjectRepository()
+    return Repositories(
         owners=owners,
+        accounts=accounts,
+        tokens=InMemoryAccessTokenRepository(),
         assets=assets,
-        renewals=renewals,
-        reports=reports,
-        auth=auth,
-        credentials=credentials,
         projects=projects,
-        project_reassignment=project_reassignment,
-        inventory=InventoryAccess(projects, assets),
-        owner_logins=owner_logins,
+        renewals=InMemoryRenewalStore(assets),
+        project_reassignments=InMemoryProjectReassignmentStore(projects, assets),
+        owner_logins=InMemoryOwnerLoginWriter(owners, accounts),
     )
 
 
@@ -128,7 +86,7 @@ def seed_owner_and_project(client: TestClient, name: str, email: str) -> None:
     seed_owner(client, name, email)
     client.post(
         PROJECTS_PATH,
-        json={"name": DEFAULT_PROJECT_NAME, "owner_id": 1},
+        json={"name": DEFAULT_PROJECT_NAME, "owner_id": DEFAULT_OWNER_ID},
     )
 
 

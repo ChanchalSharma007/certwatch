@@ -2,7 +2,7 @@
 
 import psycopg
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool, PoolTimeout
+from psycopg_pool import ConnectionPool
 
 POOL_MIN_SIZE = 1
 POOL_MAX_SIZE = 10
@@ -17,10 +17,6 @@ def pooled_connection(connection_uri: str) -> psycopg.Connection:
 
 def release_connection(connection_uri: str, connection: psycopg.Connection) -> None:
     _pool_for(connection_uri).putconn(connection)
-
-
-def pool_timeout_error() -> type[PoolTimeout]:
-    return PoolTimeout
 
 
 def _pool_for(connection_uri: str) -> ConnectionPool:

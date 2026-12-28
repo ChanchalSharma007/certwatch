@@ -1,7 +1,7 @@
-import { EnvironmentReportScreen } from "@/components/screens/EnvironmentReportScreen";
+import { EnvironmentReportScreen } from "@/features/reports/screens/EnvironmentReportScreen";
 import { Banner } from "@/shared/ui/Banner";
-import { ENVIRONMENT_NOT_FOUND } from "@/components/screens/report-messages";
-import { ENVIRONMENT_NOT_FOUND_BODY } from "../environment-report-messages";
+import { ENVIRONMENT_NOT_FOUND } from "@/features/reports/report-messages";
+import { ENVIRONMENT_NOT_FOUND_BODY } from "../../../../features/reports/environment-report-messages";
 import { isEnvironment } from "@/shared/domain/asset-values";
 
 export default async function EnvironmentReportByNamePage({

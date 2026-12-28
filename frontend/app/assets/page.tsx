@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AssetListScreen } from "@/components/screens/AssetListScreen";
+import { AssetListScreen } from "@/features/assets/screens/AssetListScreen";
 import { LoadingState } from "@/shared/ui/LoadingState";
 import {
   parseExpiryStatus,

@@ -5,12 +5,14 @@ Next.js App Router UI for CertWatch. Python FastAPI remains the backend.
 ```text
 frontend/
   app/           Next.js routes and layouts
-  components/    Shared UI pieces
-  lib/           API client and other helpers
-  types/         JSON types that match the FastAPI payloads
+  features/      One folder per feature: assets, projects, owners,
+                 dashboard, reports, auth and shell
+  shared/        API client, UI pieces, providers, domain rules and types
   test-support/  Shared sample data and fakes for unit tests
   public/        Static files
 ```
+
+`shared/` never imports from `features/` or `app/`. Features import from `shared/`, and `features/shell/` composes the other features. Modules reached by unit tests use relative imports with the `.ts` extension, because plain Node runs those tests.
 
 ## Run locally
 

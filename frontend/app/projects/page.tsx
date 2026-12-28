@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ProjectTilesScreen } from "@/components/screens/ProjectTilesScreen";
+import { ProjectTilesScreen } from "@/features/projects/screens/ProjectTilesScreen";
 import { LoadingState } from "@/shared/ui/LoadingState";
 import { parseExpiryStatus } from "@/shared/domain/project-filters";
 

@@ -30,11 +30,7 @@ export function AddOwnerDrawer({
       submitError={submitError}
       onClose={onClose}
       onSubmit={(payload) =>
-        submitOrReport(
-          () => createOwner(payload).then(() => undefined),
-          onSaved,
-          onSubmitError,
-        )
+        submitOrReport(() => createOwner(payload), onSaved, onSubmitError)
       }
     />
   );
@@ -62,7 +58,7 @@ export function EditOwnerDrawer({
       onClose={onClose}
       onSubmit={(payload) =>
         submitOrReport(
-          () => updateOwner(owner.id, payload).then(() => undefined),
+          () => updateOwner(owner.id, payload),
           onSaved,
           onSubmitError,
         )

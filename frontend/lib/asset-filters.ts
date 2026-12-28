@@ -1,7 +1,6 @@
 import {
   ASSET_TYPES,
   ENVIRONMENTS,
-  EXPIRY_STATUSES,
   type AssetType,
   type AssetView,
   type Environment,
@@ -23,15 +22,6 @@ export const EMPTY_ASSET_FILTERS: AssetFilterState = {
   ownerId: "all",
   expiryStatus: "all",
 };
-
-export function parseExpiryStatus(
-  value: string | undefined,
-): ExpiryStatus | "all" {
-  if ((EXPIRY_STATUSES as readonly string[]).includes(value ?? "")) {
-    return value as ExpiryStatus;
-  }
-  return "all";
-}
 
 export function parseAssetTypeFilter(
   value: string,

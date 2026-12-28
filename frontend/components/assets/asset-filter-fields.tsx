@@ -5,10 +5,10 @@ import { SelectInput, TextInput } from "@/components/ui/Field";
 import {
   parseAssetTypeFilter,
   parseEnvironmentFilter,
-  parseExpiryStatus,
   parseOwnerFilter,
   type AssetFilterState,
 } from "@/lib/asset-filters";
+import { parseExpiryStatus } from "@/lib/project-filters";
 import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS, EXPIRY_STATUS_LABELS } from "@/lib/labels";
 import {
   ALL_ENVIRONMENTS,

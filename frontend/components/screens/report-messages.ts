@@ -5,3 +5,13 @@ export const REPORTS_SUBTITLE =
 export const ENVIRONMENT_REPORT_SUBTITLE =
   "Review production first, then QA and development.";
 export const ENVIRONMENT_NOT_FOUND = "Environment not found";
+export const BY_ENVIRONMENT = "By environment";
+export const BY_PROJECTS = "By projects";
+export const TOTAL_PROJECTS = "Total Projects";
+export const OVERDUE_LABEL = "Overdue";
+export const DUE_SOON_LABEL = "Due soon";
+export const SAFE_LABEL = "Safe";
+export const TOTAL_PROJECTS_HINT = "All watched projects";
+export const OVERDUE_HINT = "Has an item past expiry";
+export const DUE_SOON_HINT = "Has an item due within 14 days";
+export const SAFE_HINT = "Every item more than 14 days out";

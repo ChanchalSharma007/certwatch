@@ -1,6 +1,10 @@
 import { isMissingIdError } from "./missing-id.ts";
 import { parsePositiveId } from "./parse-id.ts";
-import type { ExpiryStatus, ProjectView } from "@/types/certwatch";
+import {
+  EXPIRY_STATUSES,
+  type ExpiryStatus,
+  type ProjectView,
+} from "../types/certwatch.ts";
 
 export const PROJECTS_HREF = "/projects";
 
@@ -20,6 +24,15 @@ export function readProjectFilter(value: string | undefined): ProjectFilter {
     }
     throw error;
   }
+}
+
+export function parseExpiryStatus(
+  value: string | undefined,
+): ExpiryStatus | "all" {
+  if ((EXPIRY_STATUSES as readonly string[]).includes(value ?? "")) {
+    return value as ExpiryStatus;
+  }
+  return "all";
 }
 
 export function filterProjectsByStatus(

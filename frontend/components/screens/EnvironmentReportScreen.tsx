@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { detailFromUnknown } from "@/lib/api-error";
 import { fetchEnvironmentReport } from "@/lib/certwatch-api";
 import { ENVIRONMENT_LABELS } from "@/lib/labels";
-import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/assets/asset-messages";
+import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/ui/ui-messages";
 import {
   CHECK_CONNECTION,
   COULD_NOT_LOAD_REPORTS,

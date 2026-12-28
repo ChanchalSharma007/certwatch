@@ -17,8 +17,6 @@ export const COLUMN_TIMING = "Timing";
 export const COLUMN_STATUS = "Status";
 export const PROJECT_ASSETS_SUBTITLE =
   "Certificates, API tokens and client secrets in this project.";
-export const NO_ASSETS_TITLE = "No assets yet.";
-export const NO_ASSETS_LIST = "Add an asset to start monitoring expiry.";
 export const PROJECT_NOT_FOUND = "Project not found";
 export const BACK_TO_PROJECTS = "Back to projects";
 export const BACK_TO_PROJECT = "Back to project";

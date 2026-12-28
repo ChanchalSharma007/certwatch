@@ -8,9 +8,10 @@ import { useLoadedData } from "@/components/screens/useLoadedData";
 import { useRetry } from "@/components/screens/useRetry";
 import { useHealth } from "@/components/shell/HealthProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { BY_ENVIRONMENT, BY_PROJECTS } from "@/components/dashboard/dashboard-messages";
 import { COULD_NOT_LOAD_REPORTS } from "@/components/screens/load-messages";
 import {
+  BY_ENVIRONMENT,
+  BY_PROJECTS,
   ENVIRONMENT_REPORT,
   PROJECT_REPORT,
   REPORTS_SUBTITLE,

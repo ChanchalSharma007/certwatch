@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { sampleProject } from "../test-support/project-samples.ts";
 import {
   filterProjectsByStatus,
+  parseExpiryStatus,
   projectAssetsHref,
   projectsHref,
   readProjectFilter,
@@ -26,6 +27,17 @@ describe("readProjectFilter", () => {
 
   it("treats an invalid project query as every project", () => {
     assert.deepEqual(readProjectFilter("nope"), { kind: "all" });
+  });
+});
+
+describe("parseExpiryStatus", () => {
+  it("reads a known expiry status", () => {
+    assert.equal(parseExpiryStatus("OVERDUE"), "OVERDUE");
+  });
+
+  it("treats a missing or unknown status as every status", () => {
+    assert.equal(parseExpiryStatus(undefined), "all");
+    assert.equal(parseExpiryStatus("nope"), "all");
   });
 });
 

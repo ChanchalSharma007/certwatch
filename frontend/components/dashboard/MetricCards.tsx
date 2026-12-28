@@ -14,7 +14,7 @@ import {
   SAFE_LABEL,
   TOTAL_PROJECTS,
   TOTAL_PROJECTS_HINT,
-} from "@/components/dashboard/dashboard-messages";
+} from "@/components/screens/report-messages";
 import type { ProjectSummary } from "@/types/certwatch";
 
 export function MetricCards({ summary }: { summary: ProjectSummary }) {

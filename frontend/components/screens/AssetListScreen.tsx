@@ -26,11 +26,10 @@ import { PROJECTS_HREF } from "@/lib/project-filters";
 import {
   ADD_ASSET,
   BACK_TO_PROJECTS,
-  NO_ASSETS_LIST,
-  NO_ASSETS_TITLE,
   PROJECT_ASSETS_SUBTITLE,
   PROJECT_NOT_FOUND,
 } from "@/components/assets/asset-messages";
+import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/ui/ui-messages";
 import { ADD_ASSET_PLAIN } from "@/components/forms/form-messages";
 import {
   COULD_NOT_LOAD_ASSETS,

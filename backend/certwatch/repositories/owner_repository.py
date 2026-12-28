@@ -7,10 +7,9 @@ from certwatch.db.session import (
     DatabaseRow,
     DatabaseSession,
     MissingDatabaseRowError,
-    UniqueConstraintError,
 )
 from certwatch.domain.owner import Owner
-from certwatch.domain.owner_errors import DuplicateOwnerEmailError, OwnerNotFoundError
+from certwatch.domain.owner_errors import OwnerNotFoundError
 from certwatch.errors import CertWatchError
 from certwatch.repositories.owner_sql import (
     COLUMN_EMAIL,
@@ -33,16 +32,6 @@ class PostgresOwnerRepository:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    def add(self, name: str, email: str) -> Owner:
-        try:
-            return self._insert_owner(name, email)
-        except UniqueConstraintError as error:
-            raise DuplicateOwnerEmailError(email) from error
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not add owner with email '{email}'."
-            ) from error
-
     def list_all(self) -> list[Owner]:
         try:
             return self._fetch_owners()
@@ -63,16 +52,6 @@ class PostgresOwnerRepository:
         except DatabaseQueryError as error:
             raise OwnerRepositoryError(
                 f"Could not check owner email '{email}'."
-            ) from error
-
-    def update(self, owner_id: int, name: str, email: str) -> Owner:
-        try:
-            return self._update_owner_row(owner_id, name, email)
-        except UniqueConstraintError as error:
-            raise DuplicateOwnerEmailError(email) from error
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not update owner #{owner_id}."
             ) from error
 
     def insert_row(self, session: DatabaseSession, name: str, email: str) -> Owner:
@@ -98,20 +77,6 @@ class PostgresOwnerRepository:
         except DatabaseQueryError as error:
             raise OwnerRepositoryError(f"Could not load owner #{owner_id}.") from error
 
-    def _insert_owner(self, name: str, email: str) -> Owner:
-        try:
-            return self._insert_owner_row(name, email)
-        except MissingDatabaseRowError as error:
-            raise OwnerRepositoryError(
-                f"Owner write for email '{email}' returned no row."
-            ) from error
-
-    def _insert_owner_row(self, name: str, email: str) -> Owner:
-        with open_connection(self._settings) as session:
-            row = session.require_one(INSERT_OWNER, (name, email))
-            session.commit()
-        return _owner_from_row(row)
-
     def _fetch_owners(self) -> list[Owner]:
         with open_connection(self._settings) as session:
             rows = session.fetch_all(SELECT_OWNERS)
@@ -126,12 +91,6 @@ class PostgresOwnerRepository:
             return session.has_matching_row(
                 SELECT_OWNER_EMAIL_FOR_OTHER, (email, owner_id)
             )
-
-    def _update_owner_row(self, owner_id: int, name: str, email: str) -> Owner:
-        with open_connection(self._settings) as session:
-            owner = self.update_row(session, owner_id, name, email)
-            session.commit()
-        return owner
 
     def _fetch_owner(self, owner_id: int) -> Owner:
         try:

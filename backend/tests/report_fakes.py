@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from certwatch.domain.owner import Owner
+from certwatch.domain.report import AssetSummary
 from certwatch.services.asset_service import AssetService
 from certwatch.services.report_service import ReportService
 from tests.asset_fakes import (
@@ -23,6 +24,9 @@ from tests.project_fakes import projects_with_default
 class ReportHarness:
     reports: ReportService
     assets: AssetService
+
+    def summary_of_all_assets(self) -> AssetSummary:
+        return self.reports.build_summary_from(self.assets.list_assets())
 
 
 def harness_with_default_owner(today: date = TEST_TODAY) -> ReportHarness:

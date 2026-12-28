@@ -28,7 +28,7 @@ DEV_ASSET_NAME = "dev.internal TLS"
 def test_summary_total_is_zero_when_no_assets_exist() -> None:
     harness = harness_with_default_owner()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.total_assets == EMPTY_ASSET_COUNT
 
@@ -36,7 +36,7 @@ def test_summary_total_is_zero_when_no_assets_exist() -> None:
 def test_summary_overdue_count_is_zero_when_no_assets_exist() -> None:
     harness = harness_with_default_owner()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.overdue_count == EMPTY_ASSET_COUNT
 
@@ -44,7 +44,7 @@ def test_summary_overdue_count_is_zero_when_no_assets_exist() -> None:
 def test_summary_due_soon_count_is_zero_when_no_assets_exist() -> None:
     harness = harness_with_default_owner()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.due_soon_count == EMPTY_ASSET_COUNT
 
@@ -52,7 +52,7 @@ def test_summary_due_soon_count_is_zero_when_no_assets_exist() -> None:
 def test_summary_ok_count_is_zero_when_no_assets_exist() -> None:
     harness = harness_with_default_owner()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.ok_count == EMPTY_ASSET_COUNT
 
@@ -60,7 +60,7 @@ def test_summary_ok_count_is_zero_when_no_assets_exist() -> None:
 def test_summary_environment_counts_are_empty_when_no_assets_exist() -> None:
     harness = harness_with_default_owner()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.counts_by_environment == ()
 
@@ -68,7 +68,7 @@ def test_summary_environment_counts_are_empty_when_no_assets_exist() -> None:
 def test_summary_total_counts_every_saved_asset() -> None:
     harness = _harness_with_mixed_expiry_assets()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.total_assets == THREE_ASSETS
 
@@ -76,7 +76,7 @@ def test_summary_total_counts_every_saved_asset() -> None:
 def test_summary_counts_overdue_assets() -> None:
     harness = _harness_with_mixed_expiry_assets()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.overdue_count == ONE_ASSET
 
@@ -84,7 +84,7 @@ def test_summary_counts_overdue_assets() -> None:
 def test_summary_counts_due_soon_assets() -> None:
     harness = _harness_with_mixed_expiry_assets()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.due_soon_count == ONE_ASSET
 
@@ -92,7 +92,7 @@ def test_summary_counts_due_soon_assets() -> None:
 def test_summary_counts_ok_assets() -> None:
     harness = _harness_with_mixed_expiry_assets()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.ok_count == ONE_ASSET
 
@@ -101,7 +101,7 @@ def test_summary_classifies_with_the_injected_clock() -> None:
     harness = harness_with_default_owner(today=LATER_TODAY)
     harness.assets.add_asset(valid_new_asset(expiry_date=OK_EXPIRY_DATE))
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.overdue_count == ONE_ASSET
 
@@ -109,7 +109,7 @@ def test_summary_classifies_with_the_injected_clock() -> None:
 def test_summary_counts_assets_by_environment() -> None:
     harness = _harness_with_mixed_environments()
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.counts_by_environment == (
         GroupCount(label=ENVIRONMENT_DEV, count=ONE_ASSET),
@@ -122,7 +122,7 @@ def test_summary_omits_environments_with_no_assets() -> None:
     harness = harness_with_default_owner()
     harness.assets.add_asset(valid_new_asset(environment=ENVIRONMENT_PROD))
 
-    summary = harness.reports.build_summary()
+    summary = harness.summary_of_all_assets()
 
     assert summary.counts_by_environment == (
         GroupCount(label=ENVIRONMENT_PROD, count=ONE_ASSET),

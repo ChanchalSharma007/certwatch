@@ -46,9 +46,6 @@ class ReportService:
         self._projects = projects
         self._expiry = expiry
 
-    def build_summary(self) -> AssetSummary:
-        return self.build_summary_from(self._classified_assets())
-
     def build_summary_from(self, classified_assets: list[AssetView]) -> AssetSummary:
         return AssetSummary(
             total_assets=len(classified_assets),

@@ -1,4 +1,4 @@
-"""Checks for owner add and list rules."""
+"""Checks for owner validation and list rules."""
 
 import pytest
 
@@ -6,74 +6,79 @@ from certwatch.domain.owner_errors import DuplicateOwnerEmailError, OwnerValidat
 from certwatch.services.owner_service import OwnerService
 from tests.owner_fakes import InMemoryOwnerRepository
 
+ALICE_NAME = "Alice Platform"
+ALICE_EMAIL = "alice@example.com"
+BOB_NAME = "Bob Security"
+BOB_EMAIL = "bob@example.com"
 
-def test_add_owner_trims_name() -> None:
+
+def test_new_owner_name_is_trimmed() -> None:
     service = OwnerService(InMemoryOwnerRepository())
 
-    owner = service.add_owner("  Alice Platform  ", "alice@example.com")
+    name, _ = service.require_new_owner(f"  {ALICE_NAME}  ", ALICE_EMAIL)
 
-    assert owner.name == "Alice Platform"
+    assert name == ALICE_NAME
 
 
-def test_add_owner_normalizes_email() -> None:
+def test_new_owner_email_is_normalized() -> None:
     service = OwnerService(InMemoryOwnerRepository())
 
-    owner = service.add_owner("Alice Platform", "Alice@Example.COM")
+    _, email = service.require_new_owner(ALICE_NAME, "Alice@Example.COM")
 
-    assert owner.email == "alice@example.com"
+    assert email == ALICE_EMAIL
 
 
-def test_add_owner_rejects_empty_name() -> None:
+def test_new_owner_rejects_empty_name() -> None:
     service = OwnerService(InMemoryOwnerRepository())
 
     with pytest.raises(OwnerValidationError, match="name"):
-        service.add_owner("   ", "alice@example.com")
+        service.require_new_owner("   ", ALICE_EMAIL)
 
 
-def test_add_owner_rejects_invalid_email() -> None:
+def test_new_owner_rejects_invalid_email() -> None:
     service = OwnerService(InMemoryOwnerRepository())
 
     with pytest.raises(OwnerValidationError, match="email"):
-        service.add_owner("Alice Platform", "not-an-email")
+        service.require_new_owner(ALICE_NAME, "not-an-email")
 
 
-def test_add_owner_rejects_duplicate_email() -> None:
-    service = OwnerService(InMemoryOwnerRepository())
-    service.add_owner("Alice Platform", "alice@example.com")
+def test_new_owner_rejects_duplicate_email() -> None:
+    owners = InMemoryOwnerRepository()
+    owners.add(ALICE_NAME, ALICE_EMAIL)
+    service = OwnerService(owners)
 
-    with pytest.raises(DuplicateOwnerEmailError, match="alice@example.com"):
-        service.add_owner("Alice Again", "ALICE@example.com")
+    with pytest.raises(DuplicateOwnerEmailError, match=ALICE_EMAIL):
+        service.require_new_owner("Alice Again", "ALICE@example.com")
 
 
 def test_list_owners_returns_saved_owners() -> None:
-    service = OwnerService(InMemoryOwnerRepository())
-    service.add_owner("Alice Platform", "alice@example.com")
-    service.add_owner("Bob Security", "bob@example.com")
+    owners = InMemoryOwnerRepository()
+    owners.add(ALICE_NAME, ALICE_EMAIL)
+    owners.add(BOB_NAME, BOB_EMAIL)
+    service = OwnerService(owners)
 
-    owners = service.list_owners()
+    listed_owners = service.list_owners()
 
-    assert [owner.email for owner in owners] == [
-        "alice@example.com",
-        "bob@example.com",
-    ]
+    assert [owner.email for owner in listed_owners] == [ALICE_EMAIL, BOB_EMAIL]
 
 
-def test_update_owner_changes_name_and_email() -> None:
-    service = OwnerService(InMemoryOwnerRepository())
-    owner = service.add_owner("Alice Platform", "alice@example.com")
+def test_owner_update_returns_cleaned_name_and_email() -> None:
+    owners = InMemoryOwnerRepository()
+    owner = owners.add(ALICE_NAME, ALICE_EMAIL)
+    service = OwnerService(owners)
 
-    updated = service.update_owner(
-        owner.id, "Alice Renewals", "Alice.Renewals@example.com"
+    cleaned = service.require_owner_update(
+        owner.id, "  Alice Renewals  ", "Alice.Renewals@example.com"
     )
 
-    assert updated.name == "Alice Renewals"
-    assert updated.email == "alice.renewals@example.com"
+    assert cleaned == ("Alice Renewals", "alice.renewals@example.com")
 
 
-def test_update_owner_rejects_another_owners_email() -> None:
-    service = OwnerService(InMemoryOwnerRepository())
-    owner = service.add_owner("Alice Platform", "alice@example.com")
-    service.add_owner("Bob Security", "bob@example.com")
+def test_owner_update_rejects_another_owners_email() -> None:
+    owners = InMemoryOwnerRepository()
+    owner = owners.add(ALICE_NAME, ALICE_EMAIL)
+    owners.add(BOB_NAME, BOB_EMAIL)
+    service = OwnerService(owners)
 
-    with pytest.raises(DuplicateOwnerEmailError, match="bob@example.com"):
-        service.update_owner(owner.id, "Alice Platform", "bob@example.com")
+    with pytest.raises(DuplicateOwnerEmailError, match=BOB_EMAIL):
+        service.require_owner_update(owner.id, ALICE_NAME, BOB_EMAIL)

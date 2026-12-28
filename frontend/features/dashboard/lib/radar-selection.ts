@@ -1,3 +1,4 @@
+import { filterProjectsByStatus } from "../../../shared/domain/project-filters.ts";
 import type { ProjectView } from "../../../shared/types/certwatch.ts";
 import { byMostDueSoon, byMostOverdue } from "./project-sort.ts";
 
@@ -38,15 +39,15 @@ export function nextUrgentProjects(
 }
 
 export function expiredProjects(projects: ProjectView[]): ProjectView[] {
-  return projects.filter((project) => project.action_status === "OVERDUE");
+  return filterProjectsByStatus(projects, "OVERDUE");
 }
 
 export function dueSoonProjects(projects: ProjectView[]): ProjectView[] {
-  return projects.filter((project) => project.action_status === "DUE_SOON");
+  return filterProjectsByStatus(projects, "DUE_SOON");
 }
 
 export function safeProjects(projects: ProjectView[]): ProjectView[] {
-  return projects.filter((project) => project.action_status === "OK");
+  return filterProjectsByStatus(projects, "OK");
 }
 
 function mostOverdueProject(expired: ProjectView[]): ProjectView | undefined {

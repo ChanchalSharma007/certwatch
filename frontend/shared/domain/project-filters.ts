@@ -1,3 +1,4 @@
+import { isOneOf } from "./is-one-of.ts";
 import { isMissingIdError } from "./missing-id.ts";
 import { parsePositiveId } from "./parse-id.ts";
 import {
@@ -29,8 +30,8 @@ export function readProjectFilter(value: string | undefined): ProjectFilter {
 export function parseExpiryStatus(
   value: string | undefined,
 ): ExpiryStatus | "all" {
-  if ((EXPIRY_STATUSES as readonly string[]).includes(value ?? "")) {
-    return value as ExpiryStatus;
+  if (isOneOf(EXPIRY_STATUSES, value)) {
+    return value;
   }
   return "all";
 }

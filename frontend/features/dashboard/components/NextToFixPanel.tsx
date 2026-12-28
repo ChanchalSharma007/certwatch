@@ -53,8 +53,7 @@ function NextFixBody({ nextFix }: { nextFix: NextFix }) {
   }
 
   const project = nextFix.project;
-  const timingClass =
-    nextFix.kind === "expired" ? "text-danger" : "text-amber";
+  const timingClass = EXPIRY_TONE_TEXT[nextFix.kind];
 
   return (
     <div className="mt-3">

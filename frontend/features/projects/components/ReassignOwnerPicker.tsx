@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/shared/forms/FormError";
 import { Button } from "@/shared/ui/Button";
 import { Field, TextInput } from "@/shared/ui/Field";
 import { CANCEL_LABEL } from "@/shared/ui/ui-messages";
@@ -58,7 +59,7 @@ export function ReassignOwnerPicker({
         selectedOwnerId={selectedOwnerId}
         onSelect={onSelect}
       />
-      {submitError ? <p className="text-sm text-danger">{submitError}</p> : null}
+      {submitError ? <FormError message={submitError} /> : null}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onClose}>
           {CANCEL_LABEL}

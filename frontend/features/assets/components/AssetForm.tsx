@@ -11,6 +11,7 @@ import {
 } from "@/features/assets/components/AssetFormFields";
 import { useAssetFormValues } from "@/features/assets/hooks/useAssetFormValues";
 import { assetWriteFrom } from "@/features/assets/lib/asset-form-values";
+import { FormError } from "@/shared/forms/FormError";
 import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
 import { useSaving } from "@/shared/forms/useSaving";
 import {
@@ -105,7 +106,7 @@ export function AssetForm({
         onNotesChange={setters.setNotes}
       />
       {submitError && !expiryHasError ? (
-        <p className="text-sm text-danger">{submitError}</p>
+        <FormError message={submitError} />
       ) : null}
       <FormActions
         isSaving={isSaving}

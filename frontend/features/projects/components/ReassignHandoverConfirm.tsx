@@ -1,5 +1,6 @@
 "use client";
 
+import { FormError } from "@/shared/forms/FormError";
 import { Banner } from "@/shared/ui/Banner";
 import { Button } from "@/shared/ui/Button";
 import {
@@ -31,7 +32,7 @@ export function ReassignHandoverConfirm({
         title={HANDOVER_TITLE}
         body={handoverWarning(projectName, ownerName)}
       />
-      {submitError ? <p className="text-sm text-danger">{submitError}</p> : null}
+      {submitError ? <FormError message={submitError} /> : null}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onBack} disabled={isSaving}>
           {BACK_LABEL}

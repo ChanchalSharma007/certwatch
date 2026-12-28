@@ -1,4 +1,5 @@
 import type { Owner } from "@/shared/types/certwatch";
+import { containsText } from "./contains-text.ts";
 
 export function ownersAvailableForHandover(
   owners: Owner[],
@@ -16,7 +17,5 @@ export function matchingOwners(owners: Owner[], query: string): Owner[] {
 }
 
 function ownerMatchesQuery(owner: Owner, needle: string): boolean {
-  return [owner.name, owner.email].some((value) =>
-    value.toLowerCase().includes(needle),
-  );
+  return containsText([owner.name, owner.email], needle);
 }

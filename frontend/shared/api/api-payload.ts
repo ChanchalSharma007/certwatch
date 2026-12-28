@@ -1,6 +1,7 @@
 import { ApiError } from "./api-error.ts";
 import { API_RESPONSE_INVALID } from "./api-messages.ts";
 import { isAssetType, isEnvironment } from "../domain/asset-values.ts";
+import { isOneOf } from "../domain/is-one-of.ts";
 import {
   ACCOUNT_ROLES,
   EXPIRY_STATUSES,
@@ -221,15 +222,15 @@ function readNullableNumber(
 }
 
 function readRole(value: unknown): Account["role"] {
-  if (typeof value === "string" && (ACCOUNT_ROLES as readonly string[]).includes(value)) {
-    return value as Account["role"];
+  if (isOneOf(ACCOUNT_ROLES, value)) {
+    return value;
   }
   throw invalidPayload();
 }
 
 function readExpiryStatus(value: unknown): ExpiryStatus {
-  if (typeof value === "string" && (EXPIRY_STATUSES as readonly string[]).includes(value)) {
-    return value as ExpiryStatus;
+  if (isOneOf(EXPIRY_STATUSES, value)) {
+    return value;
   }
   throw invalidPayload();
 }

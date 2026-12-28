@@ -1,10 +1,10 @@
-import {
-  ASSET_TYPES,
-  ENVIRONMENTS,
-  type AssetType,
-  type AssetView,
-  type Environment,
-  type ExpiryStatus,
+import { isAssetType, isEnvironment } from "../../../shared/domain/asset-values.ts";
+import { containsText } from "../../../shared/domain/contains-text.ts";
+import type {
+  AssetType,
+  AssetView,
+  Environment,
+  ExpiryStatus,
 } from "../../../shared/types/certwatch.ts";
 
 export type AssetFilterState = {
@@ -26,8 +26,8 @@ export const EMPTY_ASSET_FILTERS: AssetFilterState = {
 export function parseAssetTypeFilter(
   value: string,
 ): AssetFilterState["assetType"] {
-  if ((ASSET_TYPES as readonly string[]).includes(value)) {
-    return value as AssetType;
+  if (isAssetType(value)) {
+    return value;
   }
   return "all";
 }
@@ -35,8 +35,8 @@ export function parseAssetTypeFilter(
 export function parseEnvironmentFilter(
   value: string,
 ): AssetFilterState["environment"] {
-  if ((ENVIRONMENTS as readonly string[]).includes(value)) {
-    return value as Environment;
+  if (isEnvironment(value)) {
+    return value;
   }
   return "all";
 }
@@ -84,9 +84,7 @@ function matchesQuery(asset: AssetView, query: string): boolean {
   if (needle === "") {
     return true;
   }
-  return [asset.name, asset.service_name, asset.owner_name].some((value) =>
-    value.toLowerCase().includes(needle),
-  );
+  return containsText([asset.name, asset.service_name, asset.owner_name], needle);
 }
 
 function matchesValue<T extends string>(value: T, selected: T | "all"): boolean {

@@ -25,6 +25,12 @@ const TONE_CLASS: Record<BadgeTone, string> = {
   active: "bg-ok-soft text-ok",
 };
 
+const EXPIRY_BADGE_TONE: Record<ExpiryStatus, BadgeTone> = {
+  OVERDUE: "overdue",
+  DUE_SOON: "dueSoon",
+  OK: "ok",
+};
+
 export function Badge({
   tone,
   children,
@@ -42,8 +48,9 @@ export function Badge({
 }
 
 export function ExpiryBadge({ status }: { status: ExpiryStatus }) {
-  const tone = status === "OVERDUE" ? "overdue" : status === "DUE_SOON" ? "dueSoon" : "ok";
-  return <Badge tone={tone}>{EXPIRY_STATUS_LABELS[status]}</Badge>;
+  return (
+    <Badge tone={EXPIRY_BADGE_TONE[status]}>{EXPIRY_STATUS_LABELS[status]}</Badge>
+  );
 }
 
 export function EnvironmentBadge({ environment }: { environment: Environment }) {

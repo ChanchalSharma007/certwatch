@@ -68,9 +68,7 @@ def build_services() -> AppServices:
             expiry=expiry,
         )
     )
-    reports = ReportService(
-        asset_repository, owner_repository, project_repository, expiry
-    )
+    reports = ReportService(assets)
     projects = ProjectService(project_repository, owner_repository, assets)
     project_reassignment = ProjectReassignmentService(
         ProjectReassignmentDependencies(

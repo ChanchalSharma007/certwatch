@@ -8,6 +8,7 @@ import {
   PencilIcon,
 } from "@/shared/ui/icons/Icons";
 import { OwnerIconButton } from "@/features/owners/components/OwnerIconButton";
+import { writeClipboard } from "@/shared/ui/clipboard";
 import { GlassCard } from "@/shared/ui/GlassCard";
 import { accountInitials } from "@/shared/domain/account-initials";
 import {
@@ -92,26 +93,6 @@ export function OwnerCard({
       </div>
     </GlassCard>
   );
-}
-
-async function writeClipboard(password: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(password);
-  } catch {
-    copyWithFallback(password);
-  }
-}
-
-function copyWithFallback(password: string): void {
-  const field = document.createElement("textarea");
-  field.value = password;
-  field.setAttribute("readonly", "true");
-  field.style.position = "fixed";
-  field.style.left = "-9999px";
-  document.body.appendChild(field);
-  field.select();
-  document.execCommand("copy");
-  document.body.removeChild(field);
 }
 
 function passwordLabel(password: string | null, isVisible: boolean): string {

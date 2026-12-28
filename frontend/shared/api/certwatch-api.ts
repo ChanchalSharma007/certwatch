@@ -1,21 +1,20 @@
 import { apiGet, apiPost, apiPut } from "@/shared/api/api-client";
 import {
-  parseAccount,
   parseAsset,
   parseAssetSummary,
   parseAssets,
-  parseHealth,
-  parseLoginResult,
-  parseLogout,
-  parseOwner,
-  parseOwners,
+  parseRenewal,
+  parseRenewals,
+} from "@/shared/api/asset-payload";
+import { parseAccount, parseLoginResult, parseLogout } from "@/shared/api/auth-payload";
+import { parseHealth } from "@/shared/api/health-payload";
+import { parseOwner, parseOwners } from "@/shared/api/owner-payload";
+import {
   parseProject,
   parseProjectSummary,
   parseProjectView,
   parseProjects,
-  parseRenewal,
-  parseRenewals,
-} from "@/shared/api/api-payload";
+} from "@/shared/api/project-payload";
 import {
   ASSETS_PATH,
   AUTH_LOGIN_PATH,

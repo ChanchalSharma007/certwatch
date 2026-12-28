@@ -42,9 +42,7 @@ class PostgresProjectRepository:
         except UniqueConstraintError as error:
             raise DuplicateProjectNameError(name) from error
         except DatabaseQueryError as error:
-            raise ProjectRepositoryError(
-                f"Could not add project '{name}'."
-            ) from error
+            raise ProjectRepositoryError(f"Could not add project '{name}'.") from error
 
     def list_all(self) -> list[Project]:
         try:
@@ -76,9 +74,7 @@ class PostgresProjectRepository:
         except MissingDatabaseRowError as error:
             raise ProjectNotFoundError(project_id) from error
         except UniqueConstraintError as error:
-            raise DuplicateProjectNameError(
-                self.get_by_id(project_id).name
-            ) from error
+            raise DuplicateProjectNameError(self.get_by_id(project_id).name) from error
 
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool:
         try:

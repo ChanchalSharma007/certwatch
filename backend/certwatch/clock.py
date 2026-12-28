@@ -1,6 +1,6 @@
 """Clock used when expiry or token lifetime depends on the current time."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Protocol
 
 
@@ -15,4 +15,4 @@ class SystemClock:
         return date.today()
 
     def now(self) -> datetime:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)

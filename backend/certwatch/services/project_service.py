@@ -86,9 +86,7 @@ class ProjectService:
             self._owner_names(),
         )
 
-    def list_project_assets(
-        self, account: Account, project_id: int
-    ) -> list[AssetView]:
+    def list_project_assets(self, account: Account, project_id: int) -> list[AssetView]:
         self.require_visible_project(account, project_id)
         return self._assets.list_assets_for_project(project_id)
 
@@ -134,9 +132,7 @@ class ProjectService:
         assets: list[AssetView],
         owner_names: dict[int, str],
     ) -> ProjectView:
-        project_assets = [
-            asset for asset in assets if asset.project_id == project.id
-        ]
+        project_assets = [asset for asset in assets if asset.project_id == project.id]
         overdue_count = _asset_status_count(project_assets, EXPIRY_STATUS_OVERDUE)
         due_soon_count = _asset_status_count(project_assets, EXPIRY_STATUS_DUE_SOON)
         ok_count = _asset_status_count(project_assets, EXPIRY_STATUS_OK)
@@ -181,6 +177,4 @@ def _status_count(projects: tuple[ProjectView, ...], action_status: str) -> int:
 
 
 def _asset_status_count(assets: list[AssetView], expiry_status: str) -> int:
-    return len(
-        [asset for asset in assets if asset.expiry_status == expiry_status]
-    )
+    return len([asset for asset in assets if asset.expiry_status == expiry_status])

@@ -99,9 +99,7 @@ class PostgresOwnerLoginWriter:
         password_cipher: str,
     ) -> Owner:
         with open_transaction(self._settings) as session:
-            owner = _insert_owner_or_duplicate(
-                self._owners, session, name, email
-            )
+            owner = _insert_owner_or_duplicate(self._owners, session, name, email)
             _insert_account_or_duplicate(
                 self._accounts,
                 session,

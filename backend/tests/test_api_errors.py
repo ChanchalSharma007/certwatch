@@ -128,8 +128,6 @@ def _raiser(error: CertWatchError) -> Callable[[], None]:
     return raise_error
 
 
-def _assert_error_response(
-    response: Response, status_code: int, detail: str
-) -> None:
+def _assert_error_response(response: Response, status_code: int, detail: str) -> None:
     assert response.status_code == status_code
     assert response.json() == {ERROR_DETAIL_KEY: detail}

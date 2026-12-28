@@ -65,7 +65,5 @@ def _asset_for_visible_project(
     services: AppServices,
     asset_write: AssetWrite,
 ) -> AssetWrite:
-    project = services.projects.require_visible_project(
-        account, asset_write.project_id
-    )
+    project = services.projects.require_visible_project(account, asset_write.project_id)
     return replace(asset_write, owner_id=project.owner_id)

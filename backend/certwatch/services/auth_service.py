@@ -100,9 +100,7 @@ class AuthService:
             raise LoginRequiredError()
         self._tokens.delete_by_hash(hash_access_token(token))
 
-    def prepared_new_owner_login(
-        self, email: str, password: str
-    ) -> tuple[str, str]:
+    def prepared_new_owner_login(self, email: str, password: str) -> tuple[str, str]:
         cleaned_password = _require_password_text(password)
         if self._accounts.email_exists(email):
             raise DuplicateAccountEmailError(email)
@@ -143,9 +141,7 @@ class AuthService:
             "",
         )
 
-    def _login_secret(
-        self, stored: StoredAccount, password: str
-    ) -> tuple[str, str]:
+    def _login_secret(self, stored: StoredAccount, password: str) -> tuple[str, str]:
         if password.strip() == "":
             return stored.password_hash, stored.password_cipher
         cleaned_password = _require_password_text(password)

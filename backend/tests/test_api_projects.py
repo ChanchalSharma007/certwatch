@@ -45,9 +45,7 @@ def test_owner_lists_only_their_projects() -> None:
 
     response = owner.get(PROJECTS_PATH)
 
-    assert [project["name"] for project in response.json()] == [
-        DEFAULT_PROJECT_NAME
-    ]
+    assert [project["name"] for project in response.json()] == [DEFAULT_PROJECT_NAME]
 
 
 def test_project_summary_counts_projects_that_need_action() -> None:
@@ -100,9 +98,7 @@ def test_owner_cannot_open_another_owners_project() -> None:
     owner = TestClient(admin.app)
     login(owner, DEFAULT_OWNER_EMAIL, TEST_OWNER_PASSWORD)
 
-    response = owner.get(
-        PROJECT_ASSETS_PATH.format(project_id=SECOND_PROJECT_ID)
-    )
+    response = owner.get(PROJECT_ASSETS_PATH.format(project_id=SECOND_PROJECT_ID))
 
     assert response.status_code == HTTPStatus.FORBIDDEN
     assert response.json()["detail"] == ACCESS_DENIED

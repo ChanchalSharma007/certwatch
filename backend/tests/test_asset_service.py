@@ -112,7 +112,9 @@ def test_add_asset_rejects_missing_owner() -> None:
 def test_add_asset_allows_the_same_name_more_than_once() -> None:
     assets = InMemoryAssetRepository()
     owners = InMemoryOwnerLookup()
-    owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
+    owners.add(
+        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
+    )
     service = asset_service(assets, owners)
 
     service.add_asset(valid_new_asset(environment=ENVIRONMENT_DEV))

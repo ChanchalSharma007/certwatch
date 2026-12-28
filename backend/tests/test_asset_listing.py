@@ -97,7 +97,9 @@ def test_get_asset_rejects_missing_asset() -> None:
 
 def test_list_assets_orders_by_name_then_id() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
+    owners.add(
+        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
+    )
     owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
     service = asset_service(InMemoryAssetRepository(), owners)
     service.add_asset(valid_new_asset(owner_id=FIRST_OWNER_ID))
@@ -113,7 +115,9 @@ def test_list_assets_orders_by_name_then_id() -> None:
 
 def test_list_assets_for_project_returns_only_that_project() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
+    owners.add(
+        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
+    )
     projects = InMemoryProjectRepository()
     projects.add("Edge Gateway", FIRST_OWNER_ID)
     projects.add("Backup", FIRST_OWNER_ID)
@@ -128,7 +132,9 @@ def test_list_assets_for_project_returns_only_that_project() -> None:
 
 def test_list_assets_includes_each_owner_name() -> None:
     owners = InMemoryOwnerLookup()
-    owners.add(Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com"))
+    owners.add(
+        Owner(id=FIRST_OWNER_ID, name="Alice Platform", email="alice@example.com")
+    )
     owners.add(Owner(id=SECOND_OWNER_ID, name="Bob Security", email="bob@example.com"))
     service = asset_service(InMemoryAssetRepository(), owners)
     service.add_asset(valid_new_asset(owner_id=FIRST_OWNER_ID))

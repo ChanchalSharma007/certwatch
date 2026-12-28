@@ -2,9 +2,7 @@
 
 from certwatch.db.schema.tables.accounts import ACCOUNTS_TABLE
 
-ACCOUNT_COLUMNS = (
-    "id, email, password_hash, password_cipher, role, owner_id, is_active"
-)
+ACCOUNT_COLUMNS = "id, email, password_hash, password_cipher, role, owner_id, is_active"
 INSERT_ACCOUNT = (
     f"INSERT INTO {ACCOUNTS_TABLE} "
     f"(email, password_hash, password_cipher, role, owner_id, is_active) "
@@ -13,9 +11,7 @@ INSERT_ACCOUNT = (
 SELECT_ACCOUNT_BY_EMAIL = (
     f"SELECT {ACCOUNT_COLUMNS} FROM {ACCOUNTS_TABLE} WHERE email = %s"
 )
-SELECT_ACCOUNT_BY_ID = (
-    f"SELECT {ACCOUNT_COLUMNS} FROM {ACCOUNTS_TABLE} WHERE id = %s"
-)
+SELECT_ACCOUNT_BY_ID = f"SELECT {ACCOUNT_COLUMNS} FROM {ACCOUNTS_TABLE} WHERE id = %s"
 SELECT_ACCOUNT_BY_OWNER_ID = (
     f"SELECT {ACCOUNT_COLUMNS} FROM {ACCOUNTS_TABLE} WHERE owner_id = %s"
 )

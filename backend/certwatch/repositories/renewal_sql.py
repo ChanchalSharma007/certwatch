@@ -3,8 +3,7 @@
 from certwatch.db.schema.tables.renewals import RENEWALS_TABLE
 
 RENEWAL_COLUMNS = (
-    "id, asset_id, old_expiry_date, new_expiry_date, "
-    "renewed_on, renewed_at, note"
+    "id, asset_id, old_expiry_date, new_expiry_date, renewed_on, renewed_at, note"
 )
 INSERT_RENEWAL = (
     f"INSERT INTO {RENEWALS_TABLE} ("
@@ -13,8 +12,7 @@ INSERT_RENEWAL = (
     f"RETURNING {RENEWAL_COLUMNS}"
 )
 SELECT_RENEWALS_FOR_ASSET = (
-    f"SELECT {RENEWAL_COLUMNS} FROM {RENEWALS_TABLE} "
-    f"WHERE asset_id = %s ORDER BY id"
+    f"SELECT {RENEWAL_COLUMNS} FROM {RENEWALS_TABLE} WHERE asset_id = %s ORDER BY id"
 )
 
 COLUMN_ID = "id"

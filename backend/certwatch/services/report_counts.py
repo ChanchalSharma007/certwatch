@@ -8,15 +8,9 @@ EMPTY_COUNT = 0
 COUNT_STEP = 1
 
 
-def status_count(
-    classified_assets: list[AssetView], expiry_status: str
-) -> int:
+def status_count(classified_assets: list[AssetView], expiry_status: str) -> int:
     return len(
-        [
-            asset
-            for asset in classified_assets
-            if asset.expiry_status == expiry_status
-        ]
+        [asset for asset in classified_assets if asset.expiry_status == expiry_status]
     )
 
 
@@ -40,21 +34,13 @@ def _counts_by_environment(
 
 def _environment_labels(counts: dict[str, int]) -> list[str]:
     known_labels = [
-        environment
-        for environment in ALLOWED_ENVIRONMENTS
-        if environment in counts
+        environment for environment in ALLOWED_ENVIRONMENTS if environment in counts
     ]
     extra_labels = sorted(
-        environment
-        for environment in counts
-        if environment not in ALLOWED_ENVIRONMENTS
+        environment for environment in counts if environment not in ALLOWED_ENVIRONMENTS
     )
     return [*known_labels, *extra_labels]
 
 
-def _group_counts(
-    labels: list[str], counts: dict[str, int]
-) -> tuple[GroupCount, ...]:
-    return tuple(
-        GroupCount(label=label, count=counts[label]) for label in labels
-    )
+def _group_counts(labels: list[str], counts: dict[str, int]) -> tuple[GroupCount, ...]:
+    return tuple(GroupCount(label=label, count=counts[label]) for label in labels)

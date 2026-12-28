@@ -29,9 +29,7 @@ class ProjectReassignmentStore(Protocol):
 
 
 class ProjectVisibility(Protocol):
-    def require_visible_project(
-        self, account: Account, project_id: int
-    ) -> Project: ...
+    def require_visible_project(self, account: Account, project_id: int) -> Project: ...
 
     def view_project(self, project_id: int) -> ProjectView: ...
 

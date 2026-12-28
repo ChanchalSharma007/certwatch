@@ -62,7 +62,9 @@ def test_update_owner_changes_name_and_email() -> None:
     service = OwnerService(InMemoryOwnerRepository())
     owner = service.add_owner("Alice Platform", "alice@example.com")
 
-    updated = service.update_owner(owner.id, "Alice Renewals", "Alice.Renewals@example.com")
+    updated = service.update_owner(
+        owner.id, "Alice Renewals", "Alice.Renewals@example.com"
+    )
 
     assert updated.name == "Alice Renewals"
     assert updated.email == "alice.renewals@example.com"

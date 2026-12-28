@@ -31,9 +31,7 @@ class PasswordCipher:
 
     def decrypt(self, password_cipher: str) -> str:
         try:
-            return self._fernet.decrypt(password_cipher.encode("utf-8")).decode(
-                "utf-8"
-            )
+            return self._fernet.decrypt(password_cipher.encode("utf-8")).decode("utf-8")
         except InvalidToken as error:
             raise PasswordCipherError() from error
 

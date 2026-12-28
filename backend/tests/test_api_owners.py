@@ -31,7 +31,12 @@ def test_add_owner_returns_the_saved_owner_and_password() -> None:
     client = api_client()
 
     response = client.post(
-        OWNERS_PATH, json={"name": OWNER_NAME, "email": OWNER_EMAIL, "password": TEST_OWNER_PASSWORD}
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": OWNER_EMAIL,
+            "password": TEST_OWNER_PASSWORD,
+        },
     )
 
     assert response.status_code == HTTPStatus.CREATED
@@ -119,7 +124,14 @@ def test_add_owner_leaves_the_list_empty_when_the_email_belongs_to_an_account() 
 
 def test_add_owner_rejects_a_duplicate_email() -> None:
     client = api_client()
-    client.post(OWNERS_PATH, json={"name": OWNER_NAME, "email": OWNER_EMAIL, "password": TEST_OWNER_PASSWORD})
+    client.post(
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": OWNER_EMAIL,
+            "password": TEST_OWNER_PASSWORD,
+        },
+    )
 
     response = client.post(
         OWNERS_PATH,
@@ -131,9 +143,7 @@ def test_add_owner_rejects_a_duplicate_email() -> None:
     )
 
     assert response.status_code == HTTPStatus.CONFLICT
-    assert response.json()["detail"] == str(
-        DuplicateOwnerEmailError(OWNER_EMAIL)
-    )
+    assert response.json()["detail"] == str(DuplicateOwnerEmailError(OWNER_EMAIL))
 
 
 def test_list_owners_returns_an_empty_list() -> None:
@@ -147,7 +157,14 @@ def test_list_owners_returns_an_empty_list() -> None:
 
 def test_list_owners_returns_saved_owners_with_passwords_for_admin() -> None:
     client = api_client()
-    client.post(OWNERS_PATH, json={"name": OWNER_NAME, "email": OWNER_EMAIL, "password": TEST_OWNER_PASSWORD})
+    client.post(
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": OWNER_EMAIL,
+            "password": TEST_OWNER_PASSWORD,
+        },
+    )
     client.post(
         OWNERS_PATH,
         json={

@@ -57,9 +57,7 @@ def test_renew_asset_records_renewed_at_from_the_clock() -> None:
 def test_renew_asset_trims_the_optional_note() -> None:
     harness = harness_with_asset()
 
-    harness.service.renew_asset(
-        _renewal_request(harness, note=PADDED_NOTE)
-    )
+    harness.service.renew_asset(_renewal_request(harness, note=PADDED_NOTE))
 
     assert harness.store.recorded_renewals[0].note == TRIMMED_NOTE
 

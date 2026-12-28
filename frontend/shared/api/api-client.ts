@@ -18,34 +18,34 @@ const JSON_CONTENT_TYPE = "application/json";
 const PUBLIC_PATHS = new Set([HEALTH_PATH, AUTH_LOGIN_PATH]);
 const pendingGets = new Map<string, Promise<unknown>>();
 
-export async function apiGet<T>(path: string): Promise<T> {
+export async function apiGet(path: string): Promise<unknown> {
   const pending = pendingGets.get(path);
   if (pending !== undefined) {
-    return pending as Promise<T>;
+    return pending;
   }
-  const request = sendJson<T>(path, { method: "GET" }).finally(() => {
+  const request = sendJson(path, { method: "GET" }).finally(() => {
     pendingGets.delete(path);
   });
   pendingGets.set(path, request);
   return request;
 }
 
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
-  return sendJson<T>(path, writeInit("POST", body));
+export async function apiPost(path: string, body?: unknown): Promise<unknown> {
+  return sendJson(path, writeInit("POST", body));
 }
 
-export async function apiPut<T>(path: string, body: unknown): Promise<T> {
-  return sendJson<T>(path, writeInit("PUT", body));
+export async function apiPut(path: string, body: unknown): Promise<unknown> {
+  return sendJson(path, writeInit("PUT", body));
 }
 
-async function sendJson<T>(path: string, init: RequestInit): Promise<T> {
+async function sendJson(path: string, init: RequestInit): Promise<unknown> {
   const response = await fetchFromApi(path, init);
   const payload = await readPayload(response);
   if (!response.ok) {
     redirectIfSessionExpired(path, response.status);
     throw new ApiError(detailFromPayload(payload), response.status);
   }
-  return payload as T;
+  return payload;
 }
 
 async function fetchFromApi(path: string, init: RequestInit): Promise<Response> {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FormActions } from "@/components/ui/FormActions";
+import { FormActions } from "@/shared/ui/FormActions";
 import {
   AssetExpiryField,
   AssetNameField,
@@ -14,7 +14,7 @@ import {
   DEFAULT_ASSET_TYPE,
   DEFAULT_ENVIRONMENT,
   SAVE_ASSET,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 import type {
   AssetType,
   AssetView,
@@ -22,7 +22,7 @@ import type {
   Environment,
   Owner,
   ProjectView,
-} from "@/types/certwatch";
+} from "@/shared/types/certwatch";
 
 export function AssetForm({
   owners,

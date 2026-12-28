@@ -2,22 +2,22 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { OwnerCard } from "@/components/owners/OwnerCard";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { useToast } from "@/components/shell/ToastProvider";
-import { isAdmin } from "@/lib/account-role";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { TextInput } from "@/components/ui/Field";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { fetchOwners } from "@/lib/certwatch-api";
-import { matchingOwners } from "@/lib/owner-search";
-import { ADD_OWNER_PLAIN } from "@/components/forms/form-messages";
-import { COULD_NOT_LOAD_OWNERS } from "@/components/screens/load-messages";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
+import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { isAdmin } from "@/shared/domain/account-role";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { TextInput } from "@/shared/ui/Field";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { fetchOwners } from "@/shared/api/certwatch-api";
+import { matchingOwners } from "@/shared/domain/owner-search";
+import { ADD_OWNER_PLAIN } from "@/shared/forms/form-messages";
+import { COULD_NOT_LOAD_OWNERS } from "@/shared/loading/load-messages";
 import {
   ADD_OWNER,
   NO_OWNERS_BODY,
@@ -27,8 +27,8 @@ import {
   PASSWORD_COPIED,
   SEARCH_OWNERS,
 } from "@/components/screens/owners-messages";
-import { NAV_OWNERS } from "@/components/shell/shell-messages";
-import type { Owner } from "@/types/certwatch";
+import { NAV_OWNERS } from "@/shared/config/shell-messages";
+import type { Owner } from "@/shared/types/certwatch";
 
 export function OwnersScreen() {
   const { isOnline, isChecking } = useHealth();

@@ -3,25 +3,25 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AssetTableCard } from "@/components/assets/AssetTableCard";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useRetry } from "@/components/screens/useRetry";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { detailFromUnknown } from "@/lib/api-error";
-import { fetchEnvironmentReport } from "@/lib/certwatch-api";
-import { ENVIRONMENT_LABELS } from "@/lib/labels";
-import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/ui/ui-messages";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useRetry } from "@/shared/loading/useRetry";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { detailFromUnknown } from "@/shared/api/api-error";
+import { fetchEnvironmentReport } from "@/shared/api/certwatch-api";
+import { ENVIRONMENT_LABELS } from "@/shared/domain/labels";
+import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/shared/ui/ui-messages";
 import {
   CHECK_CONNECTION,
   COULD_NOT_LOAD_REPORTS,
-} from "@/components/screens/load-messages";
+} from "@/shared/loading/load-messages";
 import {
   ENVIRONMENT_REPORT,
   ENVIRONMENT_REPORT_SUBTITLE,
 } from "@/components/screens/report-messages";
-import { NAV_REPORTS } from "@/components/shell/shell-messages";
-import { ENVIRONMENTS, type AssetView, type Environment } from "@/types/certwatch";
+import { NAV_REPORTS } from "@/shared/config/shell-messages";
+import { ENVIRONMENTS, type AssetView, type Environment } from "@/shared/types/certwatch";
 
 export function EnvironmentReportScreen({
   initialEnvironment = "prod",

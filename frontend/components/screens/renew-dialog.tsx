@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useToast } from "@/components/shell/ToastProvider";
-import { DateBox } from "@/components/ui/DateBox";
-import { Dialog } from "@/components/ui/Dialog";
-import { Field, TextArea, TextInput } from "@/components/ui/Field";
-import { FormActions } from "@/components/ui/FormActions";
-import { detailFromUnknown } from "@/lib/api-error";
-import { createRenewal } from "@/lib/certwatch-api";
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { DateBox } from "@/shared/ui/DateBox";
+import { Dialog } from "@/shared/ui/Dialog";
+import { Field, TextArea, TextInput } from "@/shared/ui/Field";
+import { FormActions } from "@/shared/ui/FormActions";
+import { detailFromUnknown } from "@/shared/api/api-error";
+import { createRenewal } from "@/shared/api/certwatch-api";
+import { CHECK_CONNECTION } from "@/shared/loading/load-messages";
 import {
   FIELD_CURRENT_EXPIRY,
   FIELD_NEW_EXPIRY,
@@ -18,7 +18,7 @@ import {
   RECORD_RENEWAL_TITLE,
   RENEWAL_RECORDED,
 } from "@/components/screens/asset-detail-messages";
-import type { AssetView } from "@/types/certwatch";
+import type { AssetView } from "@/shared/types/certwatch";
 
 export function RenewDialog({
   asset,

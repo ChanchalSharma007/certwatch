@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { displayGroupLabel, sortEnvironmentCounts } from "./environment-label.ts";
-import { ENVIRONMENT_LABELS } from "./labels.ts";
+import { ENVIRONMENT_LABELS } from "../shared/domain/labels.ts";
 
 const UNKNOWN_GROUP = "staging";
 

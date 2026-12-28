@@ -6,10 +6,10 @@ import {
   EyeIcon,
   EyeOffIcon,
   PencilIcon,
-} from "@/components/icons/OwnerCardIcons";
+} from "@/shared/ui/icons/OwnerCardIcons";
 import { OwnerIconButton } from "@/components/owners/OwnerIconButton";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { accountInitials } from "@/lib/account-initials";
+import { GlassCard } from "@/shared/ui/GlassCard";
+import { accountInitials } from "@/shared/domain/account-initials";
 import {
   COPY_PASSWORD,
   EDIT_OWNER,
@@ -18,7 +18,7 @@ import {
   PASSWORD_UNAVAILABLE,
   SHOW_PASSWORD,
 } from "@/components/screens/owners-messages";
-import type { Owner } from "@/types/certwatch";
+import type { Owner } from "@/shared/types/certwatch";
 
 const MASKED_PASSWORD = "••••••••";
 const ICON_CLASS = "h-4 w-4";

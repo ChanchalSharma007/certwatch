@@ -1,11 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { DateBox } from "@/components/ui/DateBox";
-import { EnumSelect } from "@/components/ui/EnumSelect";
-import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/Field";
-import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/lib/labels";
-import { parseAssetType, parseEnvironment } from "@/lib/asset-values";
+import { Button } from "@/shared/ui/Button";
+import { DateBox } from "@/shared/ui/DateBox";
+import { EnumSelect } from "@/shared/ui/EnumSelect";
+import { Field, SelectInput, TextArea, TextInput } from "@/shared/ui/Field";
+import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/shared/domain/labels";
+import { parseAssetType, parseEnvironment } from "@/shared/domain/asset-values";
 import {
   ADD_OWNER_PLAIN,
   ADD_PROJECT_PLAIN,
@@ -25,7 +25,7 @@ import {
   PLACEHOLDER_ASSET_NAME,
   PLACEHOLDER_NOTES,
   PLACEHOLDER_SERVICE,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 import {
   ASSET_TYPES,
   ENVIRONMENTS,
@@ -33,7 +33,7 @@ import {
   type Environment,
   type Owner,
   type ProjectView,
-} from "@/types/certwatch";
+} from "@/shared/types/certwatch";
 
 export function AssetNameField({
   name,

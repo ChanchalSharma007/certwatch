@@ -1,16 +1,16 @@
 "use client";
 
 import { OwnerForm } from "@/components/forms/OwnerForm";
-import { Drawer } from "@/components/ui/Drawer";
-import { createOwner, updateOwner } from "@/lib/certwatch-api";
-import { submitOrReport } from "@/lib/submit-or-report";
+import { Drawer } from "@/shared/ui/Drawer";
+import { createOwner, updateOwner } from "@/shared/api/certwatch-api";
+import { submitOrReport } from "@/shared/forms/submit-or-report";
 import {
   ADD_OWNER_SUBTITLE,
   ADD_OWNER_TITLE,
   EDIT_OWNER_SUBTITLE,
   EDIT_OWNER_TITLE,
-} from "@/components/forms/form-messages";
-import type { Owner } from "@/types/certwatch";
+} from "@/shared/forms/form-messages";
+import type { Owner } from "@/shared/types/certwatch";
 
 export function AddOwnerDrawer({
   submitError,

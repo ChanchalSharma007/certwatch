@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { AccountMenu } from "@/components/shell/AccountMenu";
-import { useAuth, signedInAccount } from "@/components/shell/AuthProvider";
-import { LOGIN_PATH } from "@/lib/auth-keys";
-import { APP_NAME } from "@/components/shell/shell-messages";
+import { useAuth, signedInAccount } from "@/shared/providers/AuthProvider";
+import { LOGIN_PATH } from "@/shared/api/auth-keys";
+import { APP_NAME } from "@/shared/config/shell-messages";
 
 export function TopBar() {
   const { account, signOut } = useAuth();

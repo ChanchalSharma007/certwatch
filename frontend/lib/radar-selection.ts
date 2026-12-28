@@ -1,4 +1,4 @@
-import type { ProjectView } from "../types/certwatch.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
 import { byMostDueSoon, byMostOverdue } from "./project-sort.ts";
 
 const URGENT_LIST_LIMIT = 4;

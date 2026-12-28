@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { sampleProject } from "../test-support/project-samples.ts";
 import { nextFixProject, nextUrgentProjects } from "./radar-selection.ts";
-import type { ProjectView } from "../types/certwatch.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
 
 describe("nextFixProject", () => {
   it("features the project with the most overdue items", () => {

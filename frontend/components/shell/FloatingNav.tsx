@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
+import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
 import { isActivePath, navItemsForAccount } from "@/components/shell/nav-items";
-import { PRIMARY_NAV_LABEL } from "@/components/shell/shell-messages";
+import { PRIMARY_NAV_LABEL } from "@/shared/config/shell-messages";
 
 export function FloatingNav() {
   const pathname = usePathname();

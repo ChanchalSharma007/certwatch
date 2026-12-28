@@ -1,25 +1,25 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useAuth } from "@/components/shell/AuthProvider";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
-import { Field, TextInput } from "@/components/ui/Field";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
-import { detailFromUnknown } from "@/lib/api-error";
+import { useAuth } from "@/shared/providers/AuthProvider";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { Banner } from "@/shared/ui/Banner";
+import { Button } from "@/shared/ui/Button";
+import { Field, TextInput } from "@/shared/ui/Field";
+import { GlassCard } from "@/shared/ui/GlassCard";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import { detailFromUnknown } from "@/shared/api/api-error";
 import {
   FIELD_EMAIL,
   FIELD_PASSWORD,
   PLACEHOLDER_OWNER_EMAIL,
   PLACEHOLDER_PASSWORD,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 import {
   API_OFFLINE,
   API_OFFLINE_BODY,
   CHECK_CONNECTION,
-} from "@/components/screens/load-messages";
+} from "@/shared/loading/load-messages";
 import {
   LOGIN_ACTION,
   LOGIN_BUSY,
@@ -27,7 +27,7 @@ import {
   LOGIN_SUBTITLE,
   LOGIN_TITLE,
 } from "@/components/screens/login-messages";
-import { APP_NAME } from "@/components/shell/shell-messages";
+import { APP_NAME } from "@/shared/config/shell-messages";
 
 export function LoginScreen() {
   const { signIn } = useAuth();

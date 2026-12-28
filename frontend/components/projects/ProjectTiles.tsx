@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ExpiryBadge } from "@/components/ui/Badge";
-import { projectAssetsHref } from "@/lib/project-filters";
-import { projectActionText } from "@/lib/radar-copy";
-import { assetCountLabel } from "@/lib/dashboard-copy";
-import type { ProjectView } from "@/types/certwatch";
+import { ExpiryBadge } from "@/shared/ui/Badge";
+import { projectAssetsHref } from "@/shared/domain/project-filters";
+import { projectActionText } from "@/shared/domain/radar-copy";
+import { assetCountLabel } from "@/shared/domain/dashboard-copy";
+import type { ProjectView } from "@/shared/types/certwatch";
 
 export function ProjectTiles({ projects }: { projects: ProjectView[] }) {
   return (

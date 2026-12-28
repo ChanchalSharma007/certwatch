@@ -1,8 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { Field, TextInput } from "@/components/ui/Field";
-import { CANCEL_LABEL } from "@/components/ui/ui-messages";
+import { Button } from "@/shared/ui/Button";
+import { Field, TextInput } from "@/shared/ui/Field";
+import { CANCEL_LABEL } from "@/shared/ui/ui-messages";
 import {
   CHOOSE_OWNER,
   CONTINUE_LABEL,
@@ -10,7 +10,7 @@ import {
   NO_OTHER_OWNERS,
   SEARCH_OWNERS,
 } from "@/components/projects/reassign-project-messages";
-import type { Owner } from "@/types/certwatch";
+import type { Owner } from "@/shared/types/certwatch";
 
 export function ReassignOwnerPicker({
   query,

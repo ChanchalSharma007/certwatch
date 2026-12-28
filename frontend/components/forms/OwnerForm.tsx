@@ -2,8 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { PasswordField } from "@/components/forms/PasswordField";
-import { FormActions } from "@/components/ui/FormActions";
-import { Field, TextInput } from "@/components/ui/Field";
+import { FormActions } from "@/shared/ui/FormActions";
+import { Field, TextInput } from "@/shared/ui/Field";
 import {
   EDIT_PASSWORD_HELPER,
   FIELD_EMAIL,
@@ -13,8 +13,8 @@ import {
   PLACEHOLDER_OWNER_NAME,
   SAVE_OWNER,
   SAVE_OWNER_CHANGES,
-} from "@/components/forms/form-messages";
-import type { Owner } from "@/types/certwatch";
+} from "@/shared/forms/form-messages";
+import type { Owner } from "@/shared/types/certwatch";
 
 export type OwnerWrite = {
   name: string;

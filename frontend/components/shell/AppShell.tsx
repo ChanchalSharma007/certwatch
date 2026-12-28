@@ -2,21 +2,21 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { AuthProvider, useAuth } from "@/components/shell/AuthProvider";
+import { AuthProvider, useAuth } from "@/shared/providers/AuthProvider";
 import { FloatingNav } from "@/components/shell/FloatingNav";
-import { HealthProvider } from "@/components/shell/HealthProvider";
+import { HealthProvider } from "@/shared/providers/HealthProvider";
 import { OverlayHost } from "@/components/shell/OverlayHost";
-import { OverlayProvider } from "@/components/shell/OverlayProvider";
-import { ToastProvider } from "@/components/shell/ToastProvider";
+import { OverlayProvider } from "@/shared/providers/OverlayProvider";
+import { ToastProvider } from "@/shared/providers/ToastProvider";
 import { TopBar } from "@/components/shell/TopBar";
-import { isAdmin } from "@/lib/account-role";
-import { LOGIN_PATH } from "@/lib/auth-keys";
+import { isAdmin } from "@/shared/domain/account-role";
+import { LOGIN_PATH } from "@/shared/api/auth-keys";
 import {
   homePathForAccount,
   shouldLeaveAdminPortal,
   shouldLeaveOwnerPortal,
-} from "@/lib/portal-home";
-import { CHECKING_SESSION, SHELL_MAX_WIDTH_CLASS } from "@/components/shell/shell-messages";
+} from "@/shared/domain/portal-home";
+import { CHECKING_SESSION, SHELL_MAX_WIDTH_CLASS } from "@/shared/config/shell-messages";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (

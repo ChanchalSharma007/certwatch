@@ -7,11 +7,11 @@ import {
   ORBIT_BUBBLE_SLOT_CLASS,
   bubbleFloatStyle,
 } from "@/lib/orbit-bubble-motion";
-import { EXPIRY_TONE_FILL, EXPIRY_TONE_TEXT } from "@/lib/expiry-tone";
+import { EXPIRY_TONE_FILL, EXPIRY_TONE_TEXT } from "@/shared/domain/expiry-tone";
 import { OrbitRings } from "@/components/dashboard/OrbitRings";
 import type { OrbitMark, OrbitRing } from "@/lib/orbit-map";
-import { projectAssetsHref, projectsHref } from "@/lib/project-filters";
-import { projectActionText } from "@/lib/radar-copy";
+import { projectAssetsHref, projectsHref } from "@/shared/domain/project-filters";
+import { projectActionText } from "@/shared/domain/radar-copy";
 import {
   DUE_SOON_RING_LABEL,
   EXPIRED_RING_LABEL,

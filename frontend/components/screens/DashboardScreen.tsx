@@ -5,15 +5,15 @@ import { NextToFixPanel } from "@/components/dashboard/NextToFixPanel";
 import { OrbitMap } from "@/components/dashboard/OrbitMap";
 import { RadarLoadingState } from "@/components/dashboard/RadarLoadingState";
 import { RadarSummary } from "@/components/dashboard/RadarSummary";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
 import { useVisitSeed } from "@/components/screens/useVisitSeed";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { fetchProjectSummary } from "@/lib/certwatch-api";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { fetchProjectSummary } from "@/shared/api/certwatch-api";
 import { buildOrbitMarks } from "@/lib/orbit-map";
 import {
   dueSoonProjects,
@@ -22,13 +22,13 @@ import {
   nextUrgentProjects,
   safeProjects,
 } from "@/lib/radar-selection";
-import { ADD_PROJECT_PLAIN } from "@/components/forms/form-messages";
+import { ADD_PROJECT_PLAIN } from "@/shared/forms/form-messages";
 import {
   NO_ASSETS_DASHBOARD,
   NO_PROJECTS_TITLE,
 } from "@/components/dashboard/dashboard-messages";
-import { COULD_NOT_LOAD_DASHBOARD } from "@/components/screens/load-messages";
-import type { ProjectSummary } from "@/types/certwatch";
+import { COULD_NOT_LOAD_DASHBOARD } from "@/shared/loading/load-messages";
+import type { ProjectSummary } from "@/shared/types/certwatch";
 
 export function DashboardScreen() {
   const { isOnline, isChecking } = useHealth();

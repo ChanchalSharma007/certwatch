@@ -1,7 +1,7 @@
 "use client";
 
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
+import { Banner } from "@/shared/ui/Banner";
+import { Button } from "@/shared/ui/Button";
 import {
   BACK_LABEL,
   HANDOVER_TITLE,

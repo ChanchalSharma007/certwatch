@@ -1,11 +1,11 @@
-import { StatusCountRow } from "@/components/ui/StatusCountRow";
-import { radarHeadline } from "@/lib/radar-copy";
+import { StatusCountRow } from "@/shared/ui/StatusCountRow";
+import { radarHeadline } from "@/shared/domain/radar-copy";
 import {
   DUE_WITHIN_FOURTEEN_DAYS,
   EXPIRED_COUNT_LABEL,
   SAFE_COUNT_LABEL,
 } from "@/components/dashboard/dashboard-messages";
-import type { ProjectSummary } from "@/types/certwatch";
+import type { ProjectSummary } from "@/shared/types/certwatch";
 
 export function RadarSummary({ summary }: { summary: ProjectSummary }) {
   return (

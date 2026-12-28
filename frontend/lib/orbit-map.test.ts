@@ -17,7 +17,7 @@ import {
   OUTER_RING_FULL_LIMIT,
   OUTER_RING_OVERFLOW_VISIBLE,
 } from "./orbit-map-rules.ts";
-import type { ProjectView } from "../types/certwatch.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
 
 const DISTANCE_DIGITS = 4;
 const SIZE_SPREAD = 0.012;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { projectsHref } from "@/lib/project-filters";
+import { projectsHref } from "@/shared/domain/project-filters";
 import {
   FILTER_ALL,
   FILTER_DUE_SOON,
@@ -7,7 +7,7 @@ import {
   FILTER_SAFE,
   FILTER_STATUS_LABEL,
 } from "@/components/screens/project-messages";
-import type { ExpiryStatus } from "@/types/certwatch";
+import type { ExpiryStatus } from "@/shared/types/certwatch";
 
 const STATUS_FILTERS: { status: ExpiryStatus | "all"; label: string }[] = [
   { status: "all", label: FILTER_ALL },

@@ -3,17 +3,17 @@ import {
   NAV_PROJECTS,
   NAV_RADAR,
   NAV_REPORTS,
-} from "@/components/shell/shell-messages";
-import { isAdmin } from "@/lib/account-role";
-import { PROJECTS_HREF } from "@/lib/project-filters";
-import type { Account } from "@/types/certwatch";
+} from "@/shared/config/shell-messages";
+import { isAdmin } from "@/shared/domain/account-role";
+import { PROJECTS_HREF } from "@/shared/domain/project-filters";
+import type { Account } from "@/shared/types/certwatch";
 
 export type NavItem = {
   href: string;
   label: string;
 };
 
-export { isActivePath } from "@/lib/active-path";
+export { isActivePath } from "@/shared/domain/active-path";
 
 export const PILL_NAV_ITEMS: NavItem[] = [
   { href: "/", label: NAV_RADAR },

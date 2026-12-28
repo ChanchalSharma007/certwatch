@@ -1,5 +1,5 @@
 import { displayGroupLabel, sortEnvironmentCounts } from "./environment-label.ts";
-import type { GroupCount, ProjectView } from "../types/certwatch.ts";
+import type { GroupCount, ProjectView } from "../shared/types/certwatch.ts";
 
 export type BreakdownRow = {
   key: string;

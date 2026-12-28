@@ -1,4 +1,4 @@
-import type { ProjectView } from "../types/certwatch.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
 
 export function byMostOverdue(left: ProjectView, right: ProjectView): number {
   return right.overdue_count - left.overdue_count;

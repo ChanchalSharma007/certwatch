@@ -5,7 +5,7 @@ import {
   type AssetView,
   type Environment,
   type ExpiryStatus,
-} from "../types/certwatch.ts";
+} from "../shared/types/certwatch.ts";
 
 export type AssetFilterState = {
   query: string;

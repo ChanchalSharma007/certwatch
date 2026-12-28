@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import {
   EnvironmentFilter,
   OwnerFilter,
@@ -15,7 +15,7 @@ import {
   type AssetFilterState,
 } from "@/lib/asset-filters";
 import { CLEAR_FILTERS } from "@/components/assets/asset-messages";
-import type { AssetView } from "@/types/certwatch";
+import type { AssetView } from "@/shared/types/certwatch";
 
 export function AssetFiltersWithStatus({
   assets,

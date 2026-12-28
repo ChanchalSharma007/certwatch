@@ -4,7 +4,7 @@ import {
   ClockIcon,
   DashboardIcon,
   WarningIcon,
-} from "@/components/icons/NavIcons";
+} from "@/shared/ui/icons/NavIcons";
 import {
   DUE_SOON_HINT,
   DUE_SOON_LABEL,
@@ -15,7 +15,7 @@ import {
   TOTAL_PROJECTS,
   TOTAL_PROJECTS_HINT,
 } from "@/components/screens/report-messages";
-import type { ProjectSummary } from "@/types/certwatch";
+import type { ProjectSummary } from "@/shared/types/certwatch";
 
 export function MetricCards({ summary }: { summary: ProjectSummary }) {
   return (

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { detailFromUnknown } from "@/lib/api-error";
-import { fetchOwners } from "@/lib/certwatch-api";
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
-import type { Owner } from "@/types/certwatch";
+import { detailFromUnknown } from "@/shared/api/api-error";
+import { fetchOwners } from "@/shared/api/certwatch-api";
+import { CHECK_CONNECTION } from "@/shared/loading/load-messages";
+import type { Owner } from "@/shared/types/certwatch";
 
 export function useFetchedOwners(): {
   owners: Owner[];

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
 import { ASSET_DETAIL, ASSET_NOT_FOUND } from "@/components/screens/asset-detail-messages";
-import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
-import { PageTrail } from "@/components/ui/PageTrail";
-import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
-import { PROJECTS_HREF } from "@/lib/project-filters";
+import { NAV_PROJECTS } from "@/shared/config/shell-messages";
+import { Banner } from "@/shared/ui/Banner";
+import { Button } from "@/shared/ui/Button";
+import { PageTrail } from "@/shared/ui/PageTrail";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import { PROJECTS_HREF } from "@/shared/domain/project-filters";
 
 export function AssetNotFound({ body }: { body: string }) {
   return (

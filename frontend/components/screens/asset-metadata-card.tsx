@@ -2,15 +2,15 @@ import {
   EnvironmentBadge,
   ExpiryBadge,
   LifecycleBadge,
-} from "@/components/ui/Badge";
-import { ASSET_TYPE_LABELS } from "@/lib/labels";
-import { LIFECYCLE_LABEL } from "@/lib/labels";
+} from "@/shared/ui/Badge";
+import { ASSET_TYPE_LABELS } from "@/shared/domain/labels";
+import { LIFECYCLE_LABEL } from "@/shared/domain/labels";
 import {
   FIELD_EXPIRY,
   FIELD_OWNER,
   FIELD_PROJECT,
   FIELD_TYPE,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 import {
   ASSET_METADATA,
   EMPTY_NOTES_MARK,
@@ -18,8 +18,8 @@ import {
   FIELD_NOTES_HEADING,
   FIELD_SERVICE_DETAIL,
 } from "@/components/screens/asset-detail-messages";
-import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
-import type { AssetView } from "@/types/certwatch";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import type { AssetView } from "@/shared/types/certwatch";
 
 export function AssetMetadataCard({ asset }: { asset: AssetView }) {
   return (

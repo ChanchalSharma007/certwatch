@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { EnvironmentBadge, ExpiryBadge } from "@/components/ui/Badge";
+import { EnvironmentBadge, ExpiryBadge } from "@/shared/ui/Badge";
 import {
   COLUMN_ENVIRONMENT,
   COLUMN_EXPIRY,
@@ -13,10 +13,10 @@ import {
   COLUMN_TIMING,
   COLUMN_TYPE,
 } from "@/components/assets/asset-messages";
-import { EXPIRY_TONE_TEXT, expiryTone } from "@/lib/expiry-tone";
-import { ASSET_TYPE_LABELS } from "@/lib/labels";
+import { EXPIRY_TONE_TEXT, expiryTone } from "@/shared/domain/expiry-tone";
+import { ASSET_TYPE_LABELS } from "@/shared/domain/labels";
 import { expiryTimingText } from "@/lib/timing";
-import type { AssetView } from "@/types/certwatch";
+import type { AssetView } from "@/shared/types/certwatch";
 
 const TABLE_COLUMNS = [
   COLUMN_NAME,

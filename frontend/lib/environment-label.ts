@@ -1,5 +1,5 @@
-import { isEnvironment } from "./asset-values.ts";
-import { ENVIRONMENT_LABELS } from "./labels.ts";
+import { isEnvironment } from "../shared/domain/asset-values.ts";
+import { ENVIRONMENT_LABELS } from "../shared/domain/labels.ts";
 
 const ENVIRONMENT_DISPLAY_ORDER = ["prod", "qa", "dev"] as const;
 

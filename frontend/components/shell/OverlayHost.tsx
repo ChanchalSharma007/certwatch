@@ -4,13 +4,13 @@ import { useState } from "react";
 import { AssetForm } from "@/components/forms/AssetForm";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import { AddOwnerDrawer, EditOwnerDrawer } from "@/components/shell/owner-drawers";
-import { Drawer } from "@/components/ui/Drawer";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { useToast } from "@/components/shell/ToastProvider";
-import { isAdmin } from "@/lib/account-role";
-import { createAsset, createProject } from "@/lib/certwatch-api";
-import { submitOrReport } from "@/lib/submit-or-report";
+import { Drawer } from "@/shared/ui/Drawer";
+import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { isAdmin } from "@/shared/domain/account-role";
+import { createAsset, createProject } from "@/shared/api/certwatch-api";
+import { submitOrReport } from "@/shared/forms/submit-or-report";
 import {
   ADD_ASSET_TITLE,
   ADD_PROJECT_SUBTITLE,
@@ -19,11 +19,11 @@ import {
   ASSET_SAVED,
   OWNER_SAVED,
   PROJECT_SAVED,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 import { useFormLists } from "@/components/screens/useFormLists";
 import { OWNER_UPDATED } from "@/components/screens/owners-messages";
-import { LOADING_LABEL } from "@/components/ui/ui-messages";
-import type { Owner, ProjectView } from "@/types/certwatch";
+import { LOADING_LABEL } from "@/shared/ui/ui-messages";
+import type { Owner, ProjectView } from "@/shared/types/certwatch";
 
 export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   const { account } = useAuth();

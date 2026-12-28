@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { EXPIRY_TONE_TEXT, expiryTone } from "@/lib/expiry-tone";
-import { projectAssetsHref } from "@/lib/project-filters";
-import { projectActionText, viewAllProjectsLabel } from "@/lib/radar-copy";
+import { GlassCard } from "@/shared/ui/GlassCard";
+import { EXPIRY_TONE_TEXT, expiryTone } from "@/shared/domain/expiry-tone";
+import { projectAssetsHref } from "@/shared/domain/project-filters";
+import { projectActionText, viewAllProjectsLabel } from "@/shared/domain/radar-copy";
 import type { NextFix } from "@/lib/radar-selection";
 import {
   ALL_CLEAR_BODY,
@@ -12,7 +12,7 @@ import {
   OWNED_BY_PREFIX,
 } from "@/components/dashboard/dashboard-messages";
 import { OPEN_PROJECT_BUTTON_CLASS } from "@/components/dashboard/orbit-ring-styles";
-import type { ProjectView } from "@/types/certwatch";
+import type { ProjectView } from "@/shared/types/certwatch";
 
 export function NextToFixPanel({
   nextFix,

@@ -1,12 +1,12 @@
 "use client";
 
-import { Field, TextInput } from "@/components/ui/Field";
+import { Field, TextInput } from "@/shared/ui/Field";
 import { generatePassword } from "@/lib/generate-password";
 import {
   AUTO_GENERATE_PASSWORD,
   FIELD_PASSWORD,
   PLACEHOLDER_PASSWORD,
-} from "@/components/forms/form-messages";
+} from "@/shared/forms/form-messages";
 
 export function PasswordField({
   value,

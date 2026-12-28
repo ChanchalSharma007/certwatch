@@ -1,5 +1,5 @@
-import { fetchAsset, fetchRenewals } from "@/lib/certwatch-api";
-import type { AssetView, Renewal } from "@/types/certwatch";
+import { fetchAsset, fetchRenewals } from "@/shared/api/certwatch-api";
+import type { AssetView, Renewal } from "@/shared/types/certwatch";
 
 export type DetailData = {
   asset: AssetView;

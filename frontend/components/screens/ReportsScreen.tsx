@@ -3,12 +3,12 @@
 import { useCallback } from "react";
 import { BreakdownCard } from "@/components/dashboard/BreakdownCard";
 import { MetricCards } from "@/components/dashboard/MetricCards";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { COULD_NOT_LOAD_REPORTS } from "@/components/screens/load-messages";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { COULD_NOT_LOAD_REPORTS } from "@/shared/loading/load-messages";
 import {
   BY_ENVIRONMENT,
   BY_PROJECTS,
@@ -16,14 +16,14 @@ import {
   PROJECT_REPORT,
   REPORTS_SUBTITLE,
 } from "@/components/screens/report-messages";
-import { NAV_REPORTS } from "@/components/shell/shell-messages";
-import { fetchProjectSummary, fetchSummary } from "@/lib/certwatch-api";
-import { PROJECTS_HREF } from "@/lib/project-filters";
+import { NAV_REPORTS } from "@/shared/config/shell-messages";
+import { fetchProjectSummary, fetchSummary } from "@/shared/api/certwatch-api";
+import { PROJECTS_HREF } from "@/shared/domain/project-filters";
 import {
   environmentBreakdownRows,
   projectBreakdownRows,
 } from "@/lib/report-breakdown";
-import type { AssetSummary, ProjectSummary } from "@/types/certwatch";
+import type { AssetSummary, ProjectSummary } from "@/shared/types/certwatch";
 
 type ReportsOverview = {
   assetSummary: AssetSummary;

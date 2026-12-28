@@ -8,8 +8,8 @@ import {
   type RefObject,
   type SetStateAction,
 } from "react";
-import { accountInitials } from "@/lib/account-initials";
-import { ACCOUNT_MENU, SIGN_OUT } from "@/components/shell/shell-messages";
+import { accountInitials } from "@/shared/domain/account-initials";
+import { ACCOUNT_MENU, SIGN_OUT } from "@/shared/config/shell-messages";
 
 const ESCAPE_KEY = "Escape";
 

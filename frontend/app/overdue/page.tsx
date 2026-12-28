@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { projectsHref } from "@/lib/project-filters";
+import { projectsHref } from "@/shared/domain/project-filters";
 
 export default function OverduePage() {
   redirect(projectsHref("OVERDUE"));

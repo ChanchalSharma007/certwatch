@@ -8,19 +8,19 @@ import {
   PROJECT_REASSIGNED,
   REASSIGN_PROJECT_TITLE,
 } from "@/components/projects/reassign-project-messages";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
-import { useToast } from "@/components/shell/ToastProvider";
-import { Dialog } from "@/components/ui/Dialog";
-import { LOADING_LABEL } from "@/components/ui/ui-messages";
-import { detailFromUnknown } from "@/lib/api-error";
-import { reassignProject } from "@/lib/certwatch-api";
+import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { Dialog } from "@/shared/ui/Dialog";
+import { LOADING_LABEL } from "@/shared/ui/ui-messages";
+import { detailFromUnknown } from "@/shared/api/api-error";
+import { reassignProject } from "@/shared/api/certwatch-api";
 import { useFetchedOwners } from "@/components/screens/useFetchedOwners";
 import {
   matchingOwners,
   ownersAvailableForHandover,
-} from "@/lib/owner-search";
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
-import type { ProjectView } from "@/types/certwatch";
+} from "@/shared/domain/owner-search";
+import { CHECK_CONNECTION } from "@/shared/loading/load-messages";
+import type { ProjectView } from "@/shared/types/certwatch";
 
 export function ReassignProjectDialog({
   project,

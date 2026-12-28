@@ -1,12 +1,12 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AssetListScreen } from "@/components/screens/AssetListScreen";
-import { LoadingState } from "@/components/ui/LoadingState";
+import { LoadingState } from "@/shared/ui/LoadingState";
 import {
   parseExpiryStatus,
   projectsHref,
   readProjectFilter,
-} from "@/lib/project-filters";
+} from "@/shared/domain/project-filters";
 
 export default function AssetsPage({
   searchParams,

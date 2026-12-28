@@ -1,5 +1,5 @@
-import type { ProjectView } from "../types/certwatch.ts";
-import type { ExpiryTone } from "./expiry-tone.ts";
+import type { ProjectView } from "../shared/types/certwatch.ts";
+import type { ExpiryTone } from "../shared/domain/expiry-tone.ts";
 import { byMostDueSoon, byMostOverdue } from "./project-sort.ts";
 import {
   COUNT_ONLY_SIZE,

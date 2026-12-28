@@ -1,5 +1,5 @@
-import { GlassCard } from "@/components/ui/GlassCard";
-import { LOADING_LABEL } from "@/components/ui/ui-messages";
+import { GlassCard } from "@/shared/ui/GlassCard";
+import { LOADING_LABEL } from "@/shared/ui/ui-messages";
 
 export function RadarLoadingState() {
   return (

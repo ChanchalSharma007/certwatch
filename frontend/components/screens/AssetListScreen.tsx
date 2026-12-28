@@ -7,36 +7,36 @@ import { AssetFiltersWithStatus } from "@/components/assets/AssetFilters";
 import { AssetTableCard } from "@/components/assets/AssetTableCard";
 import { ReassignProjectDialog } from "@/components/projects/reassign-project-dialog";
 import { REASSIGN_PROJECT } from "@/components/projects/reassign-project-messages";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { PageTrail } from "@/components/ui/PageTrail";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { PageTrail } from "@/shared/ui/PageTrail";
 import {
   EMPTY_ASSET_FILTERS,
   filterAssets,
   type AssetFilterState,
 } from "@/lib/asset-filters";
-import { fetchProject, fetchProjectAssets } from "@/lib/certwatch-api";
-import { PROJECTS_HREF } from "@/lib/project-filters";
+import { fetchProject, fetchProjectAssets } from "@/shared/api/certwatch-api";
+import { PROJECTS_HREF } from "@/shared/domain/project-filters";
 import {
   ADD_ASSET,
   BACK_TO_PROJECTS,
   PROJECT_ASSETS_SUBTITLE,
   PROJECT_NOT_FOUND,
 } from "@/components/assets/asset-messages";
-import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/ui/ui-messages";
-import { ADD_ASSET_PLAIN } from "@/components/forms/form-messages";
+import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/shared/ui/ui-messages";
+import { ADD_ASSET_PLAIN } from "@/shared/forms/form-messages";
 import {
   COULD_NOT_LOAD_ASSETS,
   PROJECT_NOT_FOUND_PREFIX,
-} from "@/components/screens/load-messages";
-import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import type { AssetView, ProjectView } from "@/types/certwatch";
+} from "@/shared/loading/load-messages";
+import { NAV_PROJECTS } from "@/shared/config/shell-messages";
+import type { AssetView, ProjectView } from "@/shared/types/certwatch";
 
 type ProjectAssetsData = {
   project: ProjectView;

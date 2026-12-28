@@ -3,20 +3,20 @@
 import { useCallback } from "react";
 import { ProjectStatusFilters } from "@/components/projects/ProjectStatusFilters";
 import { ProjectTiles } from "@/components/projects/ProjectTiles";
-import { LoadStatus } from "@/components/screens/load-status";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { fetchProjects } from "@/lib/certwatch-api";
-import { overdueBannerText, projectCountLabel } from "@/lib/dashboard-copy";
-import { filterProjectsByStatus } from "@/lib/project-filters";
-import { ADD_PROJECT_PLAIN } from "@/components/forms/form-messages";
-import { COULD_NOT_LOAD_PROJECTS } from "@/components/screens/load-messages";
+import { LoadStatus } from "@/shared/loading/load-status";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { Banner } from "@/shared/ui/Banner";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { fetchProjects } from "@/shared/api/certwatch-api";
+import { overdueBannerText, projectCountLabel } from "@/shared/domain/dashboard-copy";
+import { filterProjectsByStatus } from "@/shared/domain/project-filters";
+import { ADD_PROJECT_PLAIN } from "@/shared/forms/form-messages";
+import { COULD_NOT_LOAD_PROJECTS } from "@/shared/loading/load-messages";
 import {
   ADD_PROJECT,
   NO_DUE_SOON_BODY,
@@ -29,8 +29,8 @@ import {
   NO_SAFE_TITLE,
   PROJECTS_SUBTITLE,
 } from "@/components/screens/project-messages";
-import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import type { ExpiryStatus, ProjectView } from "@/types/certwatch";
+import { NAV_PROJECTS } from "@/shared/config/shell-messages";
+import type { ExpiryStatus, ProjectView } from "@/shared/types/certwatch";
 
 const EMPTY_PROJECTS_COPY = {
   title: NO_PROJECTS_TITLE,

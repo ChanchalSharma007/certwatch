@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { AssetTable } from "@/components/assets/AssetTable";
-import { GlassCard } from "@/components/ui/GlassCard";
-import { assetCountLabel } from "@/lib/dashboard-copy";
-import type { AssetView } from "@/types/certwatch";
+import { GlassCard } from "@/shared/ui/GlassCard";
+import { assetCountLabel } from "@/shared/domain/dashboard-copy";
+import type { AssetView } from "@/shared/types/certwatch";
 
 export function AssetTableCard({
   assets,

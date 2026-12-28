@@ -6,7 +6,7 @@ import {
   RENEWED_ON_LABEL,
 } from "@/components/screens/asset-detail-messages";
 import { formatDisplayDate, formatRenewedOn } from "@/lib/display-date";
-import type { Renewal } from "@/types/certwatch";
+import type { Renewal } from "@/shared/types/certwatch";
 
 const LATEST_RENEWAL_INDEX = 0;
 

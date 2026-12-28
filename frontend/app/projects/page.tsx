@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { ProjectTilesScreen } from "@/components/screens/ProjectTilesScreen";
-import { LoadingState } from "@/components/ui/LoadingState";
-import { parseExpiryStatus } from "@/lib/project-filters";
+import { LoadingState } from "@/shared/ui/LoadingState";
+import { parseExpiryStatus } from "@/shared/domain/project-filters";
 
 export default function ProjectsPage({
   searchParams,

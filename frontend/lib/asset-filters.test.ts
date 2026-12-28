@@ -5,7 +5,7 @@ import {
   filterAssets,
   hasAppliedAssetFilters,
 } from "./asset-filters.ts";
-import type { AssetView } from "../types/certwatch.ts";
+import type { AssetView } from "../shared/types/certwatch.ts";
 
 const SAMPLE_ASSETS: AssetView[] = [
   sampleAsset({

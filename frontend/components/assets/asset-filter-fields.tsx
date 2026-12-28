@@ -1,15 +1,15 @@
 "use client";
 
-import { EnumSelect } from "@/components/ui/EnumSelect";
-import { SelectInput, TextInput } from "@/components/ui/Field";
+import { EnumSelect } from "@/shared/ui/EnumSelect";
+import { SelectInput, TextInput } from "@/shared/ui/Field";
 import {
   parseAssetTypeFilter,
   parseEnvironmentFilter,
   parseOwnerFilter,
   type AssetFilterState,
 } from "@/lib/asset-filters";
-import { parseExpiryStatus } from "@/lib/project-filters";
-import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS, EXPIRY_STATUS_LABELS } from "@/lib/labels";
+import { parseExpiryStatus } from "@/shared/domain/project-filters";
+import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS, EXPIRY_STATUS_LABELS } from "@/shared/domain/labels";
 import {
   ALL_ENVIRONMENTS,
   ALL_OWNERS,
@@ -23,7 +23,7 @@ import {
   ENVIRONMENTS,
   EXPIRY_STATUSES,
   type AssetView,
-} from "@/types/certwatch";
+} from "@/shared/types/certwatch";
 
 const APPLIED_FILTER_CLASS = "!border-ink/25 !bg-teal";
 

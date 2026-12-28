@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/Button";
-import { FormActions } from "@/components/ui/FormActions";
-import { Field, SelectInput, TextInput } from "@/components/ui/Field";
+import { Button } from "@/shared/ui/Button";
+import { FormActions } from "@/shared/ui/FormActions";
+import { Field, SelectInput, TextInput } from "@/shared/ui/Field";
 import {
   ADD_OWNER_PLAIN,
   FIELD_OWNER,
@@ -12,8 +12,8 @@ import {
   NO_OWNERS_AVAILABLE,
   PLACEHOLDER_PROJECT_NAME,
   SAVE_PROJECT,
-} from "@/components/forms/form-messages";
-import type { Owner, ProjectCreate } from "@/types/certwatch";
+} from "@/shared/forms/form-messages";
+import type { Owner, ProjectCreate } from "@/shared/types/certwatch";
 
 export function ProjectForm({
   owners,

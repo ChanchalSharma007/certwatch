@@ -2,17 +2,17 @@
 
 import { useState } from "react";
 import { AssetForm } from "@/components/forms/AssetForm";
-import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
-import { useOverlay } from "@/components/shell/OverlayProvider";
-import { useToast } from "@/components/shell/ToastProvider";
-import { isAdmin } from "@/lib/account-role";
-import { Drawer } from "@/components/ui/Drawer";
-import { updateAsset } from "@/lib/certwatch-api";
-import { submitOrReport } from "@/lib/submit-or-report";
-import { ASSET_FORM_SUBTITLE, ASSET_SAVED, EDIT_ASSET_TITLE } from "@/components/forms/form-messages";
+import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
+import { useOverlay } from "@/shared/providers/OverlayProvider";
+import { useToast } from "@/shared/providers/ToastProvider";
+import { isAdmin } from "@/shared/domain/account-role";
+import { Drawer } from "@/shared/ui/Drawer";
+import { updateAsset } from "@/shared/api/certwatch-api";
+import { submitOrReport } from "@/shared/forms/submit-or-report";
+import { ASSET_FORM_SUBTITLE, ASSET_SAVED, EDIT_ASSET_TITLE } from "@/shared/forms/form-messages";
 import { useFormLists } from "@/components/screens/useFormLists";
-import { LOADING_LABEL } from "@/components/ui/ui-messages";
-import type { AssetView } from "@/types/certwatch";
+import { LOADING_LABEL } from "@/shared/ui/ui-messages";
+import type { AssetView } from "@/shared/types/certwatch";
 
 const EDIT_ASSET_LISTS = "edit-asset";
 

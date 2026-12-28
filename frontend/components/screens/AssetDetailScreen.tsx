@@ -11,16 +11,16 @@ import {
   type DetailData,
 } from "@/components/screens/asset-detail-data";
 import { AssetNotFound } from "@/components/screens/asset-not-found";
-import { useLoadedData } from "@/components/screens/useLoadedData";
-import { useRetry } from "@/components/screens/useRetry";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { useHealth } from "@/components/shell/HealthProvider";
-import { RenewIcon } from "@/components/icons/NavIcons";
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
-import { LoadingState } from "@/components/ui/LoadingState";
-import { PageTrail } from "@/components/ui/PageTrail";
+import { useLoadedData } from "@/shared/loading/useLoadedData";
+import { useRetry } from "@/shared/loading/useRetry";
+import { LoadErrorBanner } from "@/shared/loading/load-error-banner";
+import { OfflineBanner } from "@/shared/loading/offline-banner";
+import { useHealth } from "@/shared/providers/HealthProvider";
+import { RenewIcon } from "@/shared/ui/icons/NavIcons";
+import { Banner } from "@/shared/ui/Banner";
+import { Button } from "@/shared/ui/Button";
+import { LoadingState } from "@/shared/ui/LoadingState";
+import { PageTrail } from "@/shared/ui/PageTrail";
 import { expiryTimingText } from "@/lib/timing";
 import { BACK_TO_PROJECT } from "@/components/assets/asset-messages";
 import {
@@ -31,9 +31,9 @@ import {
 import {
   ASSET_NOT_FOUND_PREFIX,
   COULD_NOT_LOAD_ASSET,
-} from "@/components/screens/load-messages";
-import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import { PROJECTS_HREF, projectAssetsHref } from "@/lib/project-filters";
+} from "@/shared/loading/load-messages";
+import { NAV_PROJECTS } from "@/shared/config/shell-messages";
+import { PROJECTS_HREF, projectAssetsHref } from "@/shared/domain/project-filters";
 
 export function AssetDetailScreen({ assetId }: { assetId: number }) {
   const loader = useCallback(() => loadDetail(assetId), [assetId]);

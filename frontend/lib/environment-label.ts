@@ -1,5 +1,5 @@
+import { isEnvironment } from "./asset-values.ts";
 import { ENVIRONMENT_LABELS } from "./labels.ts";
-import { ENVIRONMENTS, type Environment } from "../types/certwatch.ts";
 
 const ENVIRONMENT_DISPLAY_ORDER = ["prod", "qa", "dev"] as const;
 
@@ -21,8 +21,4 @@ function environmentRank(label: string): number {
     label as (typeof ENVIRONMENT_DISPLAY_ORDER)[number],
   );
   return index === -1 ? ENVIRONMENT_DISPLAY_ORDER.length : index;
-}
-
-function isEnvironment(label: string): label is Environment {
-  return (ENVIRONMENTS as readonly string[]).includes(label);
 }

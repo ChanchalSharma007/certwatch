@@ -3,16 +3,14 @@
 import { useCallback } from "react";
 import { ProjectStatusFilters } from "@/components/projects/ProjectStatusFilters";
 import { ProjectTiles } from "@/components/projects/ProjectTiles";
+import { LoadStatus } from "@/components/screens/load-status";
 import { useLoadedData } from "@/components/screens/useLoadedData";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { retryAfterHealth } from "@/components/screens/retry-after-health";
+import { useRetry } from "@/components/screens/useRetry";
 import { useHealth } from "@/components/shell/HealthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
 import { Banner } from "@/components/ui/Banner";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { LoadingState } from "@/components/ui/LoadingState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { fetchProjects } from "@/lib/certwatch-api";
 import { overdueBannerText, projectCountLabel } from "@/lib/dashboard-copy";
@@ -54,15 +52,13 @@ export function ProjectTilesScreen({
 }: {
   initialStatus?: ExpiryStatus | "all";
 }) {
-  const { isOnline, isChecking, refreshHealth } = useHealth();
+  const { isOnline, isChecking } = useHealth();
   const { openAddProject } = useOverlay();
   const loader = useCallback(() => fetchProjects(), []);
   const { data, error, isLoading, reload } = useLoadedData(loader);
   const visibleProjects = data ? filterProjectsByStatus(data, initialStatus) : [];
 
-  async function retry() {
-    await retryAfterHealth(refreshHealth, reload);
-  }
+  const retry = useRetry(reload);
 
   return (
     <div>
@@ -76,20 +72,21 @@ export function ProjectTilesScreen({
         }
       />
       <ProjectStatusFilters status={initialStatus} />
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {initialStatus === "OVERDUE" && visibleProjects.length > 0 ? (
-        <div className="mb-4">
-          <Banner tone="danger" title={overdueBannerText(visibleProjects.length)} />
-        </div>
-      ) : null}
-      {isLoading ? <LoadingState /> : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={COULD_NOT_LOAD_PROJECTS}
-          error={error}
-          onRetry={() => void retry()}
-        />
-      ) : null}
+      <LoadStatus
+        isChecking={isChecking}
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        errorTitle={COULD_NOT_LOAD_PROJECTS}
+        onRetry={() => void retry()}
+        afterOffline={
+          initialStatus === "OVERDUE" && visibleProjects.length > 0 ? (
+            <div className="mb-4">
+              <Banner tone="danger" title={overdueBannerText(visibleProjects.length)} />
+            </div>
+          ) : null
+        }
+      />
       {data && visibleProjects.length === 0 ? (
         <ProjectEmptyState
           projects={data}

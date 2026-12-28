@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/Button";
+import { FormActions } from "@/components/ui/FormActions";
 import {
   AssetExpiryField,
   AssetNameField,
@@ -15,7 +15,6 @@ import {
   DEFAULT_ENVIRONMENT,
   SAVE_ASSET,
 } from "@/components/forms/form-messages";
-import { CANCEL_LABEL } from "@/components/ui/ui-messages";
 import type {
   AssetType,
   AssetView,
@@ -137,14 +136,12 @@ export function AssetForm({
       {submitError && !expiryHasError ? (
         <p className="text-sm text-danger">{submitError}</p>
       ) : null}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {CANCEL_LABEL}
-        </Button>
-        <Button type="submit" disabled={!hasOwners || !hasProjects || isSaving}>
-          {SAVE_ASSET}
-        </Button>
-      </div>
+      <FormActions
+        isSaving={isSaving}
+        saveLabel={SAVE_ASSET}
+        onCancel={onCancel}
+        saveDisabled={!hasOwners || !hasProjects}
+      />
     </form>
   );
 }

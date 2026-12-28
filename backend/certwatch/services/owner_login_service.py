@@ -17,6 +17,15 @@ class OwnerLoginService:
         self._auth = auth
         self._writer = writer
 
+    def add_owner(self, name: str, email: str, password: str) -> Owner:
+        cleaned_name, cleaned_email = self._owners.require_new_owner(name, email)
+        password_hash, password_cipher = self._auth.prepared_new_owner_login(
+            cleaned_email, password
+        )
+        return self._writer.add_owner_login(
+            cleaned_name, cleaned_email, password_hash, password_cipher
+        )
+
     def update_owner(
         self, owner_id: int, name: str, email: str, password: str
     ) -> Owner:

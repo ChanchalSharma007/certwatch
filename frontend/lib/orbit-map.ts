@@ -1,5 +1,6 @@
 import type { ProjectView } from "../types/certwatch.ts";
 import type { ExpiryTone } from "./expiry-tone.ts";
+import { byMostDueSoon, byMostOverdue } from "./project-sort.ts";
 import {
   COUNT_ONLY_SIZE,
   INNER_RING_COUNT_ONLY_LIMIT,
@@ -151,14 +152,6 @@ function projectMark(ring: OrbitRing, project: ProjectView): UnplacedMark {
     project,
     size: Math.min(randomBubbleSize(ring, key), maxBubbleSize(ring)),
   };
-}
-
-function byMostOverdue(left: ProjectView, right: ProjectView): number {
-  return right.overdue_count - left.overdue_count;
-}
-
-function byMostDueSoon(left: ProjectView, right: ProjectView): number {
-  return right.due_soon_count - left.due_soon_count;
 }
 
 function byName(left: ProjectView, right: ProjectView): number {

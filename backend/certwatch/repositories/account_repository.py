@@ -14,6 +14,7 @@ from certwatch.domain.account_errors import (
     AccountNotFoundError,
     DuplicateAccountEmailError,
 )
+from certwatch.domain.roles import ROLE_OWNER
 from certwatch.errors import CertWatchError
 from certwatch.repositories.account_mapping import StoredAccount, stored_account_from_row
 from certwatch.repositories.account_sql import (
@@ -105,6 +106,26 @@ class PostgresAccountRepository:
             raise AccountRepositoryError(
                 f"Could not check account email '{email}'."
             ) from error
+
+    def insert_owner_account_row(
+        self,
+        session: DatabaseSession,
+        email: str,
+        password_hash: str,
+        password_cipher: str,
+        owner_id: int,
+    ) -> None:
+        session.require_one(
+            INSERT_ACCOUNT,
+            (
+                email,
+                password_hash,
+                password_cipher,
+                ROLE_OWNER,
+                owner_id,
+                True,
+            ),
+        )
 
     def update_owner_login_row(
         self,

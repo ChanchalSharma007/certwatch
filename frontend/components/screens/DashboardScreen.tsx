@@ -5,11 +5,10 @@ import { NextToFixPanel } from "@/components/dashboard/NextToFixPanel";
 import { OrbitMap } from "@/components/dashboard/OrbitMap";
 import { RadarLoadingState } from "@/components/dashboard/RadarLoadingState";
 import { RadarSummary } from "@/components/dashboard/RadarSummary";
+import { LoadStatus } from "@/components/screens/load-status";
 import { useLoadedData } from "@/components/screens/useLoadedData";
+import { useRetry } from "@/components/screens/useRetry";
 import { useVisitSeed } from "@/components/screens/useVisitSeed";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { retryAfterHealth } from "@/components/screens/retry-after-health";
 import { useHealth } from "@/components/shell/HealthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
 import { Button } from "@/components/ui/Button";
@@ -32,29 +31,26 @@ import { COULD_NOT_LOAD_DASHBOARD } from "@/components/screens/load-messages";
 import type { ProjectSummary } from "@/types/certwatch";
 
 export function DashboardScreen() {
-  const { isOnline, isChecking, refreshHealth } = useHealth();
+  const { isOnline, isChecking } = useHealth();
   const loader = useCallback(() => fetchProjectSummary(), []);
   const { data, error, isLoading, reload } = useLoadedData(loader);
-
-  async function retry() {
-    await retryAfterHealth(refreshHealth, reload);
-  }
+  const retry = useRetry(reload);
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isLoading ? (
-        <CenteredRadar>
-          <RadarLoadingState />
-        </CenteredRadar>
-      ) : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={COULD_NOT_LOAD_DASHBOARD}
-          error={error}
-          onRetry={() => void retry()}
-        />
-      ) : null}
+      <LoadStatus
+        isChecking={isChecking}
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        errorTitle={COULD_NOT_LOAD_DASHBOARD}
+        onRetry={() => void retry()}
+        loading={
+          <CenteredRadar>
+            <RadarLoadingState />
+          </CenteredRadar>
+        }
+      />
       {data ? <DashboardBody data={data} /> : null}
     </div>
   );

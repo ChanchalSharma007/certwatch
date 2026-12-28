@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ReassignHandoverConfirm } from "@/components/projects/reassign-handover-confirm";
 import { ReassignOwnerPicker } from "@/components/projects/reassign-owner-picker";
 import {
@@ -13,13 +13,14 @@ import { useToast } from "@/components/shell/ToastProvider";
 import { Dialog } from "@/components/ui/Dialog";
 import { LOADING_LABEL } from "@/components/ui/ui-messages";
 import { detailFromUnknown } from "@/lib/api-error";
-import { fetchOwners, reassignProject } from "@/lib/certwatch-api";
+import { reassignProject } from "@/lib/certwatch-api";
+import { useFetchedOwners } from "@/components/screens/useFetchedOwners";
 import {
   matchingOwners,
   ownersAvailableForHandover,
 } from "@/lib/owner-search";
 import { CHECK_CONNECTION } from "@/components/screens/load-messages";
-import type { Owner, ProjectView } from "@/types/certwatch";
+import type { ProjectView } from "@/types/certwatch";
 
 export function ReassignProjectDialog({
   project,
@@ -33,13 +34,13 @@ export function ReassignProjectDialog({
   const { account } = useAuth();
   const signedIn = signedInAccount(account);
   const { showToast } = useToast();
-  const [owners, setOwners] = useState<Owner[]>([]);
+  const { owners, listsReady, loadError } = useFetchedOwners();
   const [query, setQuery] = useState("");
   const [selectedOwnerId, setSelectedOwnerId] = useState<number | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
   const [submitError, setSubmitError] = useState("");
-  const [listsReady, setListsReady] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const pickerError = submitError || loadError;
   const availableOwners = useMemo(
     () => ownersAvailableForHandover(owners, signedIn.owner_id),
     [owners, signedIn.owner_id],
@@ -51,26 +52,6 @@ export function ReassignProjectDialog({
   const selectedOwner = availableOwners.find(
     (owner) => owner.id === selectedOwnerId,
   );
-
-  useEffect(() => {
-    let isActive = true;
-    fetchOwners()
-      .then((nextOwners) => {
-        if (isActive) {
-          setOwners(nextOwners);
-          setListsReady(true);
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-          setListsReady(true);
-        }
-      });
-    return () => {
-      isActive = false;
-    };
-  }, []);
 
   async function confirmHandover() {
     if (selectedOwner === undefined) {
@@ -111,7 +92,7 @@ export function ReassignProjectDialog({
             owners={availableOwners}
             visibleOwners={visibleOwners}
             selectedOwnerId={selectedOwnerId}
-            submitError={submitError}
+            submitError={pickerError}
             onQueryChange={setQuery}
             onSelect={setSelectedOwnerId}
             onClose={onClose}

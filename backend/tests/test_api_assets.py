@@ -14,12 +14,12 @@ from certwatch.domain.asset_values import (
     EXPIRY_STATUS_OK,
     LIFECYCLE_STATUS_ACTIVE,
 )
-from certwatch.domain.owner_errors import OwnerNotFoundError
 from certwatch.services.asset_messages import EMPTY_ASSET_NAME
-from tests.api_fakes import api_client, seed_owner_and_project
+from tests.api_fakes import api_client, login, seed_owner, seed_owner_and_project
 from tests.asset_builders import (
     DEFAULT_ASSET_NAME,
     DEFAULT_EXPIRY_DATE,
+    DEFAULT_OWNER_ID,
     valid_asset_update,
     valid_new_asset,
 )
@@ -28,10 +28,14 @@ from tests.asset_fakes import (
     DEFAULT_OWNER_NAME,
     TEST_TODAY,
 )
+from tests.auth_fakes import TEST_OWNER_PASSWORD
 
 FIRST_ASSET_ID = 1
 MISSING_ASSET_ID = 9
 MISSING_OWNER_ID = 7
+SECOND_OWNER_ID = 2
+SECOND_OWNER_NAME = "Bob Security"
+SECOND_OWNER_EMAIL = "bob@example.com"
 UPDATED_ASSET_NAME = "staging.internal TLS"
 
 
@@ -62,17 +66,30 @@ def test_add_asset_rejects_an_empty_name() -> None:
     assert response.json()["detail"] == EMPTY_ASSET_NAME
 
 
-def test_add_asset_returns_not_found_for_a_missing_owner() -> None:
+def test_add_asset_uses_the_project_owner_when_the_request_names_another_owner() -> None:
+    client = _client_with_owner()
+    seed_owner(client, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
+    login(client, DEFAULT_OWNER_EMAIL, TEST_OWNER_PASSWORD)
+
+    response = client.post(
+        ASSETS_PATH, json=asdict(valid_new_asset(owner_id=SECOND_OWNER_ID))
+    )
+
+    assert response.status_code == HTTPStatus.CREATED
+    assert response.json()["owner_id"] == DEFAULT_OWNER_ID
+    assert response.json()["owner_name"] == DEFAULT_OWNER_NAME
+
+
+def test_add_asset_ignores_a_missing_owner_id_and_uses_the_project_owner() -> None:
     client = _client_with_owner()
 
     response = client.post(
         ASSETS_PATH, json=asdict(valid_new_asset(owner_id=MISSING_OWNER_ID))
     )
 
-    assert response.status_code == HTTPStatus.NOT_FOUND
-    assert response.json()["detail"] == str(
-        OwnerNotFoundError(MISSING_OWNER_ID)
-    )
+    assert response.status_code == HTTPStatus.CREATED
+    assert response.json()["owner_id"] == DEFAULT_OWNER_ID
+    assert response.json()["owner_name"] == DEFAULT_OWNER_NAME
 
 
 def test_view_asset_returns_the_classified_asset_view() -> None:
@@ -119,6 +136,22 @@ def test_update_asset_returns_the_classified_asset_view() -> None:
     assert response.json()["environment"] == ENVIRONMENT_QA
     assert response.json()["owner_name"] == DEFAULT_OWNER_NAME
     assert response.json()["expiry_status"] == EXPIRY_STATUS_OK
+
+
+def test_update_asset_uses_the_project_owner_when_the_request_names_another_owner() -> None:
+    client = _client_with_owner()
+    client.post(ASSETS_PATH, json=asdict(valid_new_asset()))
+    seed_owner(client, SECOND_OWNER_NAME, SECOND_OWNER_EMAIL)
+    login(client, DEFAULT_OWNER_EMAIL, TEST_OWNER_PASSWORD)
+
+    response = client.put(
+        _asset_path(FIRST_ASSET_ID),
+        json=asdict(valid_asset_update(owner_id=SECOND_OWNER_ID)),
+    )
+
+    assert response.status_code == HTTPStatus.OK
+    assert response.json()["owner_id"] == DEFAULT_OWNER_ID
+    assert response.json()["owner_name"] == DEFAULT_OWNER_NAME
 
 
 def test_update_asset_returns_not_found_for_a_missing_asset() -> None:

@@ -10,10 +10,7 @@ export type ExpiryStatus = (typeof EXPIRY_STATUSES)[number];
 export const ACCOUNT_ROLES = ["owner", "admin", "employee"] as const;
 export type AccountRole = (typeof ACCOUNT_ROLES)[number];
 
-export const LIFECYCLE_ACTIVE = "active";
-export const TOKEN_TYPE_BEARER = "bearer";
 export const ROLE_ADMIN: AccountRole = "admin";
-export const ROLE_OWNER: AccountRole = "owner";
 
 export type Owner = {
   id: number;

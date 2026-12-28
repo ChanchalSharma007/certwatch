@@ -24,8 +24,9 @@ def add_owner(
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
     services.inventory.require_admin(account)
-    owner = services.owners.add_owner(payload.name, payload.email)
-    services.auth.add_owner_account(owner, payload.password)
+    owner = services.owner_logins.add_owner(
+        payload.name, payload.email, payload.password
+    )
     return _owner_payload(account, owner, services)
 
 

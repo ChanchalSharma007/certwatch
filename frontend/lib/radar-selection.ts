@@ -1,4 +1,5 @@
 import type { ProjectView } from "../types/certwatch.ts";
+import { byMostDueSoon, byMostOverdue } from "./project-sort.ts";
 
 const URGENT_LIST_LIMIT = 4;
 
@@ -56,10 +57,3 @@ function mostDueSoonProject(dueSoon: ProjectView[]): ProjectView | undefined {
   return [...dueSoon].sort(byMostDueSoon)[0];
 }
 
-function byMostOverdue(left: ProjectView, right: ProjectView): number {
-  return right.overdue_count - left.overdue_count;
-}
-
-function byMostDueSoon(left: ProjectView, right: ProjectView): number {
-  return right.due_soon_count - left.due_soon_count;
-}

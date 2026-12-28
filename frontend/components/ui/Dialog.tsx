@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CLOSE_LABEL, CLOSE_MARK } from "@/components/ui/ui-messages";
+import { CLOSE_LABEL } from "@/components/ui/ui-messages";
+import { ModalHeader } from "@/components/ui/ModalHeader";
 
 export function Dialog({
   title,
@@ -23,20 +24,12 @@ export function Dialog({
         onClick={onClose}
       />
       <div className="glass-card relative z-10 w-full max-w-md p-5">
-        <div className="mb-4 flex items-start justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">{title}</h2>
-            <p className="mt-1 text-sm text-muted">{subtitle}</p>
-          </div>
-          <button
-            type="button"
-            className="text-xl leading-none text-muted"
-            onClick={onClose}
-            aria-label={CLOSE_LABEL}
-          >
-            {CLOSE_MARK}
-          </button>
-        </div>
+        <ModalHeader
+          title={title}
+          subtitle={subtitle}
+          onClose={onClose}
+          className="mb-4"
+        />
         {children}
       </div>
     </div>

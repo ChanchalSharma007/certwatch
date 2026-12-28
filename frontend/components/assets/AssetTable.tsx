@@ -13,15 +13,22 @@ import {
   COLUMN_TIMING,
   COLUMN_TYPE,
 } from "@/components/assets/asset-messages";
+import { EXPIRY_TONE_TEXT, expiryTone } from "@/lib/expiry-tone";
 import { ASSET_TYPE_LABELS } from "@/lib/labels";
 import { expiryTimingText } from "@/lib/timing";
 import type { AssetView } from "@/types/certwatch";
 
-const TIMING_CLASS = {
-  OVERDUE: "text-danger",
-  DUE_SOON: "text-amber",
-  OK: "text-ok",
-} as const;
+const TABLE_COLUMNS = [
+  COLUMN_NAME,
+  COLUMN_PROJECT,
+  COLUMN_TYPE,
+  COLUMN_ENVIRONMENT,
+  COLUMN_SERVICE,
+  COLUMN_OWNER,
+  COLUMN_EXPIRY,
+  COLUMN_TIMING,
+  COLUMN_STATUS,
+] as const;
 
 export function AssetTable({ assets }: { assets: AssetView[] }) {
   return (
@@ -38,15 +45,11 @@ function DesktopAssetTable({ assets }: { assets: AssetView[] }) {
       <table className="min-w-full text-left text-sm">
         <thead className="sticky top-0 z-10 border-b border-line bg-canvas text-xs text-muted">
           <tr>
-            <th className="px-3 py-3 font-medium">{COLUMN_NAME}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_PROJECT}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_TYPE}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_ENVIRONMENT}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_SERVICE}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_OWNER}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_EXPIRY}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_TIMING}</th>
-            <th className="px-3 py-3 font-medium">{COLUMN_STATUS}</th>
+            {TABLE_COLUMNS.map((column) => (
+              <th key={column} className="px-3 py-3 font-medium">
+                {column}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -77,7 +80,7 @@ function DesktopAssetRow({ asset }: { asset: AssetView }) {
       <td className="px-3 py-3 text-muted">{asset.service_name}</td>
       <td className="px-3 py-3">{asset.owner_name}</td>
       <td className="px-3 py-3 text-muted">{asset.expiry_date}</td>
-      <td className={`px-3 py-3 ${TIMING_CLASS[asset.expiry_status]}`}>
+      <td className={`px-3 py-3 ${EXPIRY_TONE_TEXT[expiryTone(asset.expiry_status)]}`}>
         {expiryTimingText(asset.days_until_expiry)}
       </td>
       <td className="px-3 py-3">
@@ -112,7 +115,7 @@ function MobileAssetCard({ asset }: { asset: AssetView }) {
       </p>
       <div className="mt-2 flex items-center justify-between text-sm">
         <EnvironmentBadge environment={asset.environment} />
-        <span className={TIMING_CLASS[asset.expiry_status]}>
+        <span className={EXPIRY_TONE_TEXT[expiryTone(asset.expiry_status)]}>
           {expiryTimingText(asset.days_until_expiry)}
         </span>
       </div>

@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { useToast } from "@/components/shell/ToastProvider";
-import { Button } from "@/components/ui/Button";
 import { DateBox } from "@/components/ui/DateBox";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field, TextArea, TextInput } from "@/components/ui/Field";
-import { CANCEL_LABEL } from "@/components/ui/ui-messages";
+import { FormActions } from "@/components/ui/FormActions";
 import { detailFromUnknown } from "@/lib/api-error";
 import { createRenewal } from "@/lib/certwatch-api";
 import { CHECK_CONNECTION } from "@/components/screens/load-messages";
@@ -34,14 +33,18 @@ export function RenewDialog({
   const [newExpiry, setNewExpiry] = useState("");
   const [note, setNote] = useState("");
   const [submitError, setSubmitError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   async function recordRenewal() {
+    setIsSaving(true);
     try {
       await createRenewal(asset.id, { new_expiry_date: newExpiry, note });
       showToast(RENEWAL_RECORDED);
       await onSaved();
     } catch (error: unknown) {
       setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
+    } finally {
+      setIsSaving(false);
     }
   }
 
@@ -71,12 +74,12 @@ export function RenewDialog({
             onChange={(event) => setNote(event.target.value)}
           />
         </Field>
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {CANCEL_LABEL}
-          </Button>
-          <Button type="submit">{RECORD_RENEWAL}</Button>
-        </div>
+        <FormActions
+          isSaving={isSaving}
+          saveLabel={RECORD_RENEWAL}
+          onCancel={onClose}
+          className=""
+        />
       </form>
     </Dialog>
   );

@@ -3,12 +3,10 @@
 import { useCallback } from "react";
 import { BreakdownCard } from "@/components/dashboard/BreakdownCard";
 import { MetricCards } from "@/components/dashboard/MetricCards";
+import { LoadStatus } from "@/components/screens/load-status";
 import { useLoadedData } from "@/components/screens/useLoadedData";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { retryAfterHealth } from "@/components/screens/retry-after-health";
+import { useRetry } from "@/components/screens/useRetry";
 import { useHealth } from "@/components/shell/HealthProvider";
-import { LoadingState } from "@/components/ui/LoadingState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BY_ENVIRONMENT, BY_PROJECTS } from "@/components/dashboard/dashboard-messages";
 import { COULD_NOT_LOAD_REPORTS } from "@/components/screens/load-messages";
@@ -32,26 +30,22 @@ type ReportsOverview = {
 };
 
 export function ReportsScreen() {
-  const { isOnline, isChecking, refreshHealth } = useHealth();
+  const { isOnline, isChecking } = useHealth();
   const loader = useCallback(() => loadReportsOverview(), []);
   const { data, error, isLoading, reload } = useLoadedData(loader);
-
-  async function retry() {
-    await retryAfterHealth(refreshHealth, reload);
-  }
+  const retry = useRetry(reload);
 
   return (
     <div>
       <PageHeader title={NAV_REPORTS} subtitle={REPORTS_SUBTITLE} />
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isLoading ? <LoadingState /> : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={COULD_NOT_LOAD_REPORTS}
-          error={error}
-          onRetry={() => void retry()}
-        />
-      ) : null}
+      <LoadStatus
+        isChecking={isChecking}
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        errorTitle={COULD_NOT_LOAD_REPORTS}
+        onRetry={() => void retry()}
+      />
       {data ? <ReportsBody overview={data} /> : null}
     </div>
   );

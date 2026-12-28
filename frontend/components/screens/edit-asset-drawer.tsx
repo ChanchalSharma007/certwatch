@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AssetForm } from "@/components/forms/AssetForm";
 import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
 import { useToast } from "@/components/shell/ToastProvider";
 import { isAdmin } from "@/lib/account-role";
 import { Drawer } from "@/components/ui/Drawer";
-import { detailFromUnknown } from "@/lib/api-error";
-import { fetchOwners, fetchProjects, updateAsset } from "@/lib/certwatch-api";
+import { updateAsset } from "@/lib/certwatch-api";
+import { submitOrReport } from "@/lib/submit-or-report";
 import { ASSET_FORM_SUBTITLE, ASSET_SAVED, EDIT_ASSET_TITLE } from "@/components/forms/form-messages";
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
+import { useFormLists } from "@/components/screens/useFormLists";
 import { LOADING_LABEL } from "@/components/ui/ui-messages";
-import type { AssetView, Owner, ProjectView } from "@/types/certwatch";
+import type { AssetView } from "@/types/certwatch";
+
+const EDIT_ASSET_LISTS = "edit-asset";
 
 export function EditAssetDrawer({
   asset,
@@ -27,31 +29,9 @@ export function EditAssetDrawer({
   const signedIn = signedInAccount(account);
   const { openAddOwner, openAddProject } = useOverlay();
   const { showToast } = useToast();
+  const { owners, projects, listsReady, loadError } = useFormLists(EDIT_ASSET_LISTS);
   const [submitError, setSubmitError] = useState("");
-  const [owners, setOwners] = useState<Owner[]>([]);
-  const [projects, setProjects] = useState<ProjectView[]>([]);
-  const [listsReady, setListsReady] = useState(false);
-
-  useEffect(() => {
-    let isActive = true;
-    Promise.all([fetchOwners(), fetchProjects()])
-      .then(([nextOwners, nextProjects]) => {
-        if (isActive) {
-          setOwners(nextOwners);
-          setProjects(nextProjects);
-          setListsReady(true);
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-          setListsReady(true);
-        }
-      });
-    return () => {
-      isActive = false;
-    };
-  }, []);
+  const formError = submitError || loadError;
 
   return (
     <Drawer title={EDIT_ASSET_TITLE} subtitle={ASSET_FORM_SUBTITLE} onClose={onClose}>
@@ -61,22 +41,23 @@ export function EditAssetDrawer({
           projects={projects}
           lockedOwnerId={signedIn.owner_id}
           initialAsset={asset}
-          submitError={submitError}
+          submitError={formError}
           onCancel={onClose}
           onAddOwner={isAdmin(signedIn) ? openAddOwner : null}
           onAddProject={openAddProject}
-          onSubmit={async (payload) => {
-            try {
-              await updateAsset(asset.id, payload);
-              showToast(ASSET_SAVED);
-              await onSaved();
-            } catch (error: unknown) {
-              setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-            }
-          }}
+          onSubmit={(payload) =>
+            submitOrReport(
+              async () => {
+                await updateAsset(asset.id, payload);
+                showToast(ASSET_SAVED);
+              },
+              onSaved,
+              setSubmitError,
+            )
+          }
         />
       ) : (
-        <p className="text-sm text-muted">{submitError || LOADING_LABEL}</p>
+        <p className="text-sm text-muted">{formError || LOADING_LABEL}</p>
       )}
     </Drawer>
   );

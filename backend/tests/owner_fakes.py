@@ -57,6 +57,11 @@ class InMemoryOwnerRepository:
                 return owner
         raise OwnerNotFoundError(owner_id)
 
+    def remove(self, owner_id: int) -> None:
+        self._owners = [owner for owner in self._owners if owner.id != owner_id]
+        if owner_id == self._next_id - 1:
+            self._next_id -= 1
+
 
 def _owner_list_order(owner: Owner) -> tuple[str, int]:
     return (owner.name, owner.id)

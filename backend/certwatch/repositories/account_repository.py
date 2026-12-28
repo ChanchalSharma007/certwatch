@@ -3,7 +3,6 @@
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
 from certwatch.db.session import (
-    DatabaseQueryError,
     DatabaseRow,
     DatabaseSession,
     MissingDatabaseRowError,
@@ -31,6 +30,10 @@ from certwatch.repositories.account_sql import (
     SELECT_ACCOUNT_EMAIL_FOR_OTHER,
     UPDATE_ACCOUNT_LOGIN,
 )
+from certwatch.repositories.error_translation import (
+    replacing_failure,
+    translating_database_errors,
+)
 from certwatch.repositories.owner_repository import PostgresOwnerRepository
 
 
@@ -52,61 +55,53 @@ class PostgresAccountRepository:
         display_name: str,
         password_cipher: str,
     ) -> Account:
-        try:
-            return self._insert_account(
-                email,
-                password_hash,
-                role,
-                owner_id,
-                display_name,
-                password_cipher,
+        with (
+            translating_database_errors(
+                AccountRepositoryError, f"Could not add account for '{email}'."
             )
-        except UniqueConstraintError as error:
-            raise DuplicateAccountEmailError(email) from error
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not add account for '{email}'."
-            ) from error
+            .replacing(UniqueConstraintError, lambda: DuplicateAccountEmailError(email))
+            .replacing(
+                MissingDatabaseRowError,
+                lambda: AccountRepositoryError(
+                    f"Account write for '{email}' returned no row."
+                ),
+            )
+        ):
+            return self._insert_account(
+                email, password_hash, role, owner_id, display_name, password_cipher
+            )
 
     def get_stored_by_email(self, email: str) -> StoredAccount:
-        try:
+        with translating_database_errors(
+            AccountRepositoryError, f"Could not load account for '{email}'."
+        ):
             return self._fetch_stored_by_email(email)
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not load account for '{email}'."
-            ) from error
 
     def get_stored_by_owner_id(self, owner_id: int) -> StoredAccount:
-        try:
+        with translating_database_errors(
+            AccountRepositoryError, f"Could not load account for owner #{owner_id}."
+        ):
             return self._fetch_stored_by_owner_id(owner_id)
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not load account for owner #{owner_id}."
-            ) from error
 
     def get_by_id(self, account_id: int) -> Account:
-        try:
+        with translating_database_errors(
+            AccountRepositoryError, f"Could not load account #{account_id}."
+        ).replacing(
+            MissingDatabaseRowError, lambda: AccountNotFoundError(str(account_id))
+        ):
             return self._fetch_account(account_id)
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not load account #{account_id}."
-            ) from error
 
     def email_exists(self, email: str) -> bool:
-        try:
+        with translating_database_errors(
+            AccountRepositoryError, f"Could not check account email '{email}'."
+        ):
             return self._email_is_registered(email)
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not check account email '{email}'."
-            ) from error
 
     def email_belongs_to_other(self, email: str, account_id: int) -> bool:
-        try:
+        with translating_database_errors(
+            AccountRepositoryError, f"Could not check account email '{email}'."
+        ):
             return self._email_is_registered_elsewhere(email, account_id)
-        except DatabaseQueryError as error:
-            raise AccountRepositoryError(
-                f"Could not check account email '{email}'."
-            ) from error
 
     def insert_owner_account_row(
         self,
@@ -136,39 +131,16 @@ class PostgresAccountRepository:
         password_hash: str,
         password_cipher: str,
     ) -> Account:
-        try:
+        with replacing_failure(
+            MissingDatabaseRowError, lambda: AccountNotFoundError(str(owner_id))
+        ):
             row = session.require_one(
                 UPDATE_ACCOUNT_LOGIN,
                 (email, password_hash, password_cipher, owner_id),
             )
-        except MissingDatabaseRowError as error:
-            raise AccountNotFoundError(str(owner_id)) from error
         return stored_account_from_row(row, email).account
 
     def _insert_account(
-        self,
-        email: str,
-        password_hash: str,
-        role: str,
-        owner_id: int | None,
-        display_name: str,
-        password_cipher: str,
-    ) -> Account:
-        try:
-            return self._insert_account_row(
-                email,
-                password_hash,
-                role,
-                owner_id,
-                display_name,
-                password_cipher,
-            )
-        except MissingDatabaseRowError as error:
-            raise AccountRepositoryError(
-                f"Account write for '{email}' returned no row."
-            ) from error
-
-    def _insert_account_row(
         self,
         email: str,
         password_hash: str,
@@ -208,19 +180,9 @@ class PostgresAccountRepository:
         return self._stored_from_row(row, row.text(COLUMN_EMAIL))
 
     def _fetch_account(self, account_id: int) -> Account:
-        try:
-            return self._fetch_account_row(account_id)
-        except MissingDatabaseRowError as error:
-            raise AccountNotFoundError(str(account_id)) from error
-
-    def _fetch_account_row(self, account_id: int) -> Account:
         with open_connection(self._settings) as session:
             row = session.require_one(SELECT_ACCOUNT_BY_ID, (account_id,))
-        email = row.text(COLUMN_EMAIL)
-        return stored_account_from_row(
-            row,
-            self._display_name(row.optional_integer(COLUMN_OWNER_ID), email),
-        ).account
+        return self._stored_from_row(row, row.text(COLUMN_EMAIL)).account
 
     def _email_is_registered(self, email: str) -> bool:
         with open_connection(self._settings) as session:

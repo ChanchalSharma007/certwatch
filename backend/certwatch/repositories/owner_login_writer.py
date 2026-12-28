@@ -4,18 +4,15 @@ from typing import Protocol
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_transaction
-from certwatch.db.session import (
-    DatabaseQueryError,
-    DatabaseSession,
-    UniqueConstraintError,
-)
-from certwatch.domain.account_errors import (
-    AccountNotFoundError,
-    DuplicateAccountEmailError,
-)
+from certwatch.db.session import DatabaseSession, UniqueConstraintError
+from certwatch.domain.account_errors import DuplicateAccountEmailError
 from certwatch.domain.owner import Owner
-from certwatch.domain.owner_errors import DuplicateOwnerEmailError, OwnerNotFoundError
+from certwatch.domain.owner_errors import DuplicateOwnerEmailError
 from certwatch.repositories.account_repository import PostgresAccountRepository
+from certwatch.repositories.error_translation import (
+    replacing_failure,
+    translating_database_errors,
+)
 from certwatch.repositories.owner_repository import (
     OwnerRepositoryError,
     PostgresOwnerRepository,
@@ -59,16 +56,12 @@ class PostgresOwnerLoginWriter:
         password_hash: str,
         password_cipher: str,
     ) -> Owner:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, f"Could not add owner with email '{email}'."
+        ):
             return self._write_new_owner_login(
                 name, email, password_hash, password_cipher
             )
-        except (DuplicateOwnerEmailError, DuplicateAccountEmailError):
-            raise
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not add owner with email '{email}'."
-            ) from error
 
     def update_owner_login(
         self,
@@ -78,18 +71,12 @@ class PostgresOwnerLoginWriter:
         password_hash: str,
         password_cipher: str,
     ) -> Owner:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, f"Could not update owner #{owner_id}."
+        ).replacing(UniqueConstraintError, lambda: DuplicateOwnerEmailError(email)):
             return self._write_owner_login(
                 owner_id, name, email, password_hash, password_cipher
             )
-        except UniqueConstraintError as error:
-            raise DuplicateOwnerEmailError(email) from error
-        except (OwnerNotFoundError, AccountNotFoundError):
-            raise
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not update owner #{owner_id}."
-            ) from error
 
     def _write_new_owner_login(
         self,
@@ -132,10 +119,10 @@ def _insert_owner_or_duplicate(
     name: str,
     email: str,
 ) -> Owner:
-    try:
+    with replacing_failure(
+        UniqueConstraintError, lambda: DuplicateOwnerEmailError(email)
+    ):
         return owners.insert_row(session, name, email)
-    except UniqueConstraintError as error:
-        raise DuplicateOwnerEmailError(email) from error
 
 
 def _insert_account_or_duplicate(
@@ -146,9 +133,9 @@ def _insert_account_or_duplicate(
     password_cipher: str,
     owner_id: int,
 ) -> None:
-    try:
+    with replacing_failure(
+        UniqueConstraintError, lambda: DuplicateAccountEmailError(email)
+    ):
         accounts.insert_owner_account_row(
             session, email, password_hash, password_cipher, owner_id
         )
-    except UniqueConstraintError as error:
-        raise DuplicateAccountEmailError(email) from error

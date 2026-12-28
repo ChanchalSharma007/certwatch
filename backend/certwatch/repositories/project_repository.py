@@ -3,7 +3,6 @@
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
 from certwatch.db.session import (
-    DatabaseQueryError,
     DatabaseRow,
     DatabaseSession,
     MissingDatabaseRowError,
@@ -15,6 +14,10 @@ from certwatch.domain.project_errors import (
     ProjectNotFoundError,
 )
 from certwatch.errors import CertWatchError
+from certwatch.repositories.error_translation import (
+    replacing_failure,
+    translating_database_errors,
+)
 from certwatch.repositories.project_sql import (
     COLUMN_ID,
     COLUMN_NAME,
@@ -37,62 +40,56 @@ class PostgresProjectRepository:
         self._settings = settings
 
     def add(self, name: str, owner_id: int) -> Project:
-        try:
+        with (
+            translating_database_errors(
+                ProjectRepositoryError, f"Could not add project '{name}'."
+            )
+            .replacing(UniqueConstraintError, lambda: DuplicateProjectNameError(name))
+            .replacing(
+                MissingDatabaseRowError,
+                lambda: ProjectRepositoryError(
+                    f"Project write for '{name}' returned no row."
+                ),
+            )
+        ):
             return self._insert_project(name, owner_id)
-        except UniqueConstraintError as error:
-            raise DuplicateProjectNameError(name) from error
-        except DatabaseQueryError as error:
-            raise ProjectRepositoryError(f"Could not add project '{name}'.") from error
 
     def list_all(self) -> list[Project]:
-        try:
+        with translating_database_errors(
+            ProjectRepositoryError, "Could not list projects."
+        ):
             return self._fetch_projects(SELECT_PROJECTS, ())
-        except DatabaseQueryError as error:
-            raise ProjectRepositoryError("Could not list projects.") from error
 
     def list_for_owner(self, owner_id: int) -> list[Project]:
-        try:
+        with translating_database_errors(
+            ProjectRepositoryError, f"Could not list projects for owner #{owner_id}."
+        ):
             return self._fetch_projects(SELECT_PROJECTS_FOR_OWNER, (owner_id,))
-        except DatabaseQueryError as error:
-            raise ProjectRepositoryError(
-                f"Could not list projects for owner #{owner_id}."
-            ) from error
 
     def get_by_id(self, project_id: int) -> Project:
-        try:
+        with translating_database_errors(
+            ProjectRepositoryError, f"Could not load project #{project_id}."
+        ).replacing(MissingDatabaseRowError, lambda: ProjectNotFoundError(project_id)):
             return self._fetch_project(project_id)
-        except DatabaseQueryError as error:
-            raise ProjectRepositoryError(
-                f"Could not load project #{project_id}."
-            ) from error
 
     def update_owner(
         self, session: DatabaseSession, project_id: int, owner_id: int
     ) -> Project:
-        try:
+        with replacing_failure(
+            MissingDatabaseRowError, lambda: ProjectNotFoundError(project_id)
+        ).replacing(
+            UniqueConstraintError,
+            lambda: DuplicateProjectNameError(self.get_by_id(project_id).name),
+        ):
             return self._update_owner_row(session, project_id, owner_id)
-        except MissingDatabaseRowError as error:
-            raise ProjectNotFoundError(project_id) from error
-        except UniqueConstraintError as error:
-            raise DuplicateProjectNameError(self.get_by_id(project_id).name) from error
 
     def name_exists_for_owner(self, owner_id: int, name: str) -> bool:
-        try:
+        with translating_database_errors(
+            ProjectRepositoryError, f"Could not check project name '{name}'."
+        ):
             return self._name_is_registered(owner_id, name)
-        except DatabaseQueryError as error:
-            raise ProjectRepositoryError(
-                f"Could not check project name '{name}'."
-            ) from error
 
     def _insert_project(self, name: str, owner_id: int) -> Project:
-        try:
-            return self._insert_project_row(name, owner_id)
-        except MissingDatabaseRowError as error:
-            raise ProjectRepositoryError(
-                f"Project write for '{name}' returned no row."
-            ) from error
-
-    def _insert_project_row(self, name: str, owner_id: int) -> Project:
         with open_connection(self._settings) as session:
             row = session.require_one(INSERT_PROJECT, (name, owner_id))
             session.commit()
@@ -105,17 +102,11 @@ class PostgresProjectRepository:
             rows = session.fetch_all(statement, parameters)
         return [_project_from_row(row) for row in rows]
 
-    def _name_is_registered(self, owner_id: int, name: str) -> bool:
-        with open_connection(self._settings) as session:
-            return session.has_matching_row(
-                SELECT_PROJECT_NAME_FOR_OWNER, (owner_id, name)
-            )
-
     def _fetch_project(self, project_id: int) -> Project:
-        try:
-            return self._fetch_project_row(project_id)
-        except MissingDatabaseRowError as error:
-            raise ProjectNotFoundError(project_id) from error
+        with open_connection(self._settings) as session:
+            return _project_from_row(
+                session.require_one(SELECT_PROJECT_BY_ID, (project_id,))
+            )
 
     def _update_owner_row(
         self, session: DatabaseSession, project_id: int, owner_id: int
@@ -124,10 +115,10 @@ class PostgresProjectRepository:
             session.require_one(UPDATE_PROJECT_OWNER, (owner_id, project_id))
         )
 
-    def _fetch_project_row(self, project_id: int) -> Project:
+    def _name_is_registered(self, owner_id: int, name: str) -> bool:
         with open_connection(self._settings) as session:
-            return _project_from_row(
-                session.require_one(SELECT_PROJECT_BY_ID, (project_id,))
+            return session.has_matching_row(
+                SELECT_PROJECT_NAME_FOR_OWNER, (owner_id, name)
             )
 
 

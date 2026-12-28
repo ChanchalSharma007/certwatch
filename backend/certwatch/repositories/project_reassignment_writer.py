@@ -2,10 +2,10 @@
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_transaction
-from certwatch.db.session import DatabaseQueryError
 from certwatch.domain.project import Project
 from certwatch.errors import CertWatchError
 from certwatch.repositories.asset_repository import PostgresAssetRepository
+from certwatch.repositories.error_translation import translating_database_errors
 from certwatch.repositories.project_repository import PostgresProjectRepository
 
 
@@ -25,12 +25,10 @@ class PostgresProjectReassignmentWriter:
         self._assets = assets
 
     def reassign(self, project_id: int, owner_id: int) -> Project:
-        try:
+        with translating_database_errors(
+            ProjectReassignmentError, f"Could not reassign project #{project_id}."
+        ):
             return self._write_reassignment(project_id, owner_id)
-        except DatabaseQueryError as error:
-            raise ProjectReassignmentError(
-                f"Could not reassign project #{project_id}."
-            ) from error
 
     def _write_reassignment(self, project_id: int, owner_id: int) -> Project:
         with open_transaction(self._settings) as session:

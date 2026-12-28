@@ -2,15 +2,14 @@
 
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
-from certwatch.db.session import (
-    DatabaseQueryError,
-    DatabaseRow,
-    DatabaseSession,
-    MissingDatabaseRowError,
-)
+from certwatch.db.session import DatabaseRow, DatabaseSession, MissingDatabaseRowError
 from certwatch.domain.owner import Owner
 from certwatch.domain.owner_errors import OwnerNotFoundError
 from certwatch.errors import CertWatchError
+from certwatch.repositories.error_translation import (
+    replacing_failure,
+    translating_database_errors,
+)
 from certwatch.repositories.owner_sql import (
     COLUMN_EMAIL,
     COLUMN_ID,
@@ -33,26 +32,22 @@ class PostgresOwnerRepository:
         self._settings = settings
 
     def list_all(self) -> list[Owner]:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, "Could not list owners."
+        ):
             return self._fetch_owners()
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError("Could not list owners.") from error
 
     def email_exists(self, email: str) -> bool:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, f"Could not check owner email '{email}'."
+        ):
             return self._email_is_registered(email)
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not check owner email '{email}'."
-            ) from error
 
     def email_belongs_to_other(self, email: str, owner_id: int) -> bool:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, f"Could not check owner email '{email}'."
+        ):
             return self._email_is_registered_elsewhere(email, owner_id)
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(
-                f"Could not check owner email '{email}'."
-            ) from error
 
     def insert_row(self, session: DatabaseSession, name: str, email: str) -> Owner:
         row = session.require_one(INSERT_OWNER, (name, email))
@@ -65,17 +60,17 @@ class PostgresOwnerRepository:
         name: str,
         email: str,
     ) -> Owner:
-        try:
+        with replacing_failure(
+            MissingDatabaseRowError, lambda: OwnerNotFoundError(owner_id)
+        ):
             row = session.require_one(UPDATE_OWNER, (name, email, owner_id))
-        except MissingDatabaseRowError as error:
-            raise OwnerNotFoundError(owner_id) from error
         return _owner_from_row(row)
 
     def get_by_id(self, owner_id: int) -> Owner:
-        try:
+        with translating_database_errors(
+            OwnerRepositoryError, f"Could not load owner #{owner_id}."
+        ).replacing(MissingDatabaseRowError, lambda: OwnerNotFoundError(owner_id)):
             return self._fetch_owner(owner_id)
-        except DatabaseQueryError as error:
-            raise OwnerRepositoryError(f"Could not load owner #{owner_id}.") from error
 
     def _fetch_owners(self) -> list[Owner]:
         with open_connection(self._settings) as session:
@@ -93,12 +88,6 @@ class PostgresOwnerRepository:
             )
 
     def _fetch_owner(self, owner_id: int) -> Owner:
-        try:
-            return self._fetch_owner_row(owner_id)
-        except MissingDatabaseRowError as error:
-            raise OwnerNotFoundError(owner_id) from error
-
-    def _fetch_owner_row(self, owner_id: int) -> Owner:
         with open_connection(self._settings) as session:
             return _owner_from_row(session.require_one(SELECT_OWNER_BY_ID, (owner_id,)))
 

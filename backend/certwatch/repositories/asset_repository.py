@@ -3,7 +3,6 @@
 from certwatch.config.settings import Settings
 from certwatch.db.connection import open_connection
 from certwatch.db.session import (
-    DatabaseQueryError,
     DatabaseSession,
     ForeignKeyConstraintError,
     MissingDatabaseRowError,
@@ -26,6 +25,10 @@ from certwatch.repositories.asset_sql import (
     UPDATE_ASSET_EXPIRY,
     UPDATE_ASSET_OWNERS_FOR_PROJECT,
 )
+from certwatch.repositories.error_translation import (
+    replacing_failure,
+    translating_database_errors,
+)
 
 
 class AssetRepositoryError(CertWatchError):
@@ -37,44 +40,53 @@ class PostgresAssetRepository:
         self._settings = settings
 
     def add(self, new_asset: NewAsset) -> Asset:
-        try:
+        with (
+            translating_database_errors(
+                AssetRepositoryError, f"Could not add asset '{new_asset.name}'."
+            )
+            .replacing(
+                ForeignKeyConstraintError,
+                lambda: OwnerNotFoundError(new_asset.owner_id),
+            )
+            .replacing(
+                MissingDatabaseRowError,
+                lambda: AssetRepositoryError(
+                    f"Asset write for '{new_asset.name}' returned no row."
+                ),
+            )
+        ):
             return self._insert_asset(new_asset)
-        except ForeignKeyConstraintError as error:
-            raise OwnerNotFoundError(new_asset.owner_id) from error
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError(
-                f"Could not add asset '{new_asset.name}'."
-            ) from error
 
     def list_all(self) -> list[Asset]:
-        try:
+        with translating_database_errors(
+            AssetRepositoryError, "Could not list assets."
+        ):
             return self._fetch_assets()
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError("Could not list assets.") from error
 
     def list_for_project(self, project_id: int) -> list[Asset]:
-        try:
+        with translating_database_errors(
+            AssetRepositoryError, f"Could not list assets for project #{project_id}."
+        ):
             return self._fetch_assets_for_project(project_id)
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError(
-                f"Could not list assets for project #{project_id}."
-            ) from error
 
     def get_by_id(self, asset_id: int) -> Asset:
-        try:
+        with translating_database_errors(
+            AssetRepositoryError, f"Could not load asset #{asset_id}."
+        ).replacing(MissingDatabaseRowError, lambda: AssetNotFoundError(asset_id)):
             return self._fetch_asset(asset_id)
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError(f"Could not load asset #{asset_id}.") from error
 
     def update(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
-        try:
+        with (
+            translating_database_errors(
+                AssetRepositoryError, f"Could not update asset #{asset_id}."
+            )
+            .replacing(
+                ForeignKeyConstraintError,
+                lambda: OwnerNotFoundError(asset_update.owner_id),
+            )
+            .replacing(MissingDatabaseRowError, lambda: AssetNotFoundError(asset_id))
+        ):
             return self._update_asset(asset_id, asset_update)
-        except ForeignKeyConstraintError as error:
-            raise OwnerNotFoundError(asset_update.owner_id) from error
-        except DatabaseQueryError as error:
-            raise AssetRepositoryError(
-                f"Could not update asset #{asset_id}."
-            ) from error
 
     def update_owners_for_project(
         self, session: DatabaseSession, project_id: int, owner_id: int
@@ -84,20 +96,12 @@ class PostgresAssetRepository:
     def update_expiry(
         self, session: DatabaseSession, asset_id: int, expiry_date: str
     ) -> Asset:
-        try:
+        with replacing_failure(
+            MissingDatabaseRowError, lambda: AssetNotFoundError(asset_id)
+        ):
             return self._update_expiry_row(session, asset_id, expiry_date)
-        except MissingDatabaseRowError as error:
-            raise AssetNotFoundError(asset_id) from error
 
     def _insert_asset(self, new_asset: NewAsset) -> Asset:
-        try:
-            return self._insert_asset_row(new_asset)
-        except MissingDatabaseRowError as error:
-            raise AssetRepositoryError(
-                f"Asset write for '{new_asset.name}' returned no row."
-            ) from error
-
-    def _insert_asset_row(self, new_asset: NewAsset) -> Asset:
         with open_connection(self._settings) as session:
             row = session.require_one(INSERT_ASSET, insert_values(new_asset))
             session.commit()
@@ -114,22 +118,10 @@ class PostgresAssetRepository:
         return [asset_from_row(row) for row in rows]
 
     def _fetch_asset(self, asset_id: int) -> Asset:
-        try:
-            return self._fetch_asset_row(asset_id)
-        except MissingDatabaseRowError as error:
-            raise AssetNotFoundError(asset_id) from error
-
-    def _fetch_asset_row(self, asset_id: int) -> Asset:
         with open_connection(self._settings) as session:
             return asset_from_row(session.require_one(SELECT_ASSET_BY_ID, (asset_id,)))
 
     def _update_asset(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
-        try:
-            return self._update_asset_row(asset_id, asset_update)
-        except MissingDatabaseRowError as error:
-            raise AssetNotFoundError(asset_id) from error
-
-    def _update_asset_row(self, asset_id: int, asset_update: AssetUpdate) -> Asset:
         with open_connection(self._settings) as session:
             row = session.require_one(
                 UPDATE_ASSET, update_values(asset_id, asset_update)

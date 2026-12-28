@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { LoadErrorBanner } from "@/shared/loading/load-error-banner";
-import { OfflineBanner } from "@/shared/loading/offline-banner";
+import { LoadErrorBanner } from "@/shared/loading/LoadErrorBanner";
+import { OfflineBanner } from "@/shared/loading/OfflineBanner";
 import { LoadingState } from "@/shared/ui/LoadingState";
 
 export function LoadStatus({

@@ -8,7 +8,7 @@ import {
   SearchField,
   StatusFilter,
   TypeFilter,
-} from "@/features/assets/components/asset-filter-fields";
+} from "@/features/assets/components/AssetFilterFields";
 import {
   EMPTY_ASSET_FILTERS,
   hasAppliedAssetFilters,

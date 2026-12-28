@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { OwnerCard } from "@/features/owners/components/OwnerCard";
-import { LoadStatus } from "@/shared/loading/load-status";
+import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
 import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";

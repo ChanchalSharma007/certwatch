@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ReassignHandoverConfirm } from "@/features/projects/components/reassign-handover-confirm";
-import { ReassignOwnerPicker } from "@/features/projects/components/reassign-owner-picker";
+import { ReassignHandoverConfirm } from "@/features/projects/components/ReassignHandoverConfirm";
+import { ReassignOwnerPicker } from "@/features/projects/components/ReassignOwnerPicker";
 import {
   HANDOVER_TITLE,
   PROJECT_REASSIGNED,

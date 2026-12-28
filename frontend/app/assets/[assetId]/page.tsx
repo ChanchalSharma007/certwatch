@@ -1,5 +1,5 @@
 import { AssetDetailScreen } from "@/features/assets/screens/AssetDetailScreen";
-import { AssetNotFound } from "@/features/assets/components/asset-not-found";
+import { AssetNotFound } from "@/features/assets/components/AssetNotFound";
 import { ASSET_NOT_FOUND_PREFIX } from "@/shared/loading/load-messages";
 import { isMissingIdError } from "@/shared/domain/missing-id";
 import { parsePositiveId } from "@/shared/domain/parse-id";

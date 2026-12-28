@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { BreakdownCard } from "@/features/reports/components/BreakdownCard";
 import { MetricCards } from "@/features/reports/components/MetricCards";
-import { LoadStatus } from "@/shared/loading/load-status";
+import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
 import { useHealth } from "@/shared/providers/HealthProvider";

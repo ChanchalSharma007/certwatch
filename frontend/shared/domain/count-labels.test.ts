@@ -4,7 +4,7 @@ import {
   assetCountLabel,
   overdueBannerText,
   projectCountLabel,
-} from "./dashboard-copy.ts";
+} from "./count-labels.ts";
 
 describe("overdueBannerText", () => {
   it("uses the singular project wording", () => {

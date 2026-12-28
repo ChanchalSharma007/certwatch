@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { ProjectStatusFilters } from "@/features/projects/components/ProjectStatusFilters";
 import { ProjectTiles } from "@/features/projects/components/ProjectTiles";
-import { LoadStatus } from "@/shared/loading/load-status";
+import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
 import { useHealth } from "@/shared/providers/HealthProvider";
@@ -13,7 +13,7 @@ import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { fetchProjects } from "@/shared/api/certwatch-api";
-import { overdueBannerText, projectCountLabel } from "@/shared/domain/dashboard-copy";
+import { overdueBannerText, projectCountLabel } from "@/shared/domain/count-labels";
 import { filterProjectsByStatus } from "@/shared/domain/project-filters";
 import { ADD_PROJECT_PLAIN } from "@/shared/forms/form-messages";
 import { COULD_NOT_LOAD_PROJECTS } from "@/shared/loading/load-messages";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AssetTableCard } from "@/features/assets/components/AssetTableCard";
-import { LoadStatus } from "@/shared/loading/load-status";
+import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useRetry } from "@/shared/loading/useRetry";
 import { useHealth } from "@/shared/providers/HealthProvider";
 import { EmptyState } from "@/shared/ui/EmptyState";

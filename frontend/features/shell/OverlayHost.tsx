@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AssetForm } from "@/features/assets/components/AssetForm";
 import { ProjectForm } from "@/features/projects/components/ProjectForm";
-import { AddOwnerDrawer, EditOwnerDrawer } from "@/features/owners/components/owner-drawers";
+import { AddOwnerDrawer, EditOwnerDrawer } from "@/features/owners/components/OwnerDrawers";
 import { Drawer } from "@/shared/ui/Drawer";
 import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
 import { useOverlay } from "@/shared/providers/OverlayProvider";

@@ -5,7 +5,7 @@ import { NextToFixPanel } from "@/features/dashboard/components/NextToFixPanel";
 import { OrbitMap } from "@/features/dashboard/components/OrbitMap";
 import { RadarLoadingState } from "@/features/dashboard/components/RadarLoadingState";
 import { RadarSummary } from "@/features/dashboard/components/RadarSummary";
-import { LoadStatus } from "@/shared/loading/load-status";
+import { LoadStatus } from "@/shared/loading/LoadStatus";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
 import { useVisitSeed } from "@/features/dashboard/hooks/useVisitSeed";

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ExpiryBadge } from "@/shared/ui/Badge";
 import { projectAssetsHref } from "@/shared/domain/project-filters";
 import { projectActionText } from "@/shared/domain/radar-copy";
-import { assetCountLabel } from "@/shared/domain/dashboard-copy";
+import { assetCountLabel } from "@/shared/domain/count-labels";
 import type { ProjectView } from "@/shared/types/certwatch";
 
 export function ProjectTiles({ projects }: { projects: ProjectView[] }) {

@@ -9,7 +9,7 @@ import {
   AssetProjectField,
   AssetServiceNotesFields,
   AssetTypeEnvironmentFields,
-} from "@/features/assets/components/asset-form-fields";
+} from "@/features/assets/components/AssetFormFields";
 import {
   DEFAULT_ASSET_TYPE,
   DEFAULT_ENVIRONMENT,

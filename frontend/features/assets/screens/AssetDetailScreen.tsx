@@ -1,20 +1,20 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { AssetHeading, AssetMetadataCard } from "@/features/assets/components/asset-metadata-card";
-import { EditAssetDrawer } from "@/features/assets/components/edit-asset-drawer";
-import { RenewDialog } from "@/features/assets/components/renew-dialog";
-import { RenewalHistory } from "@/features/assets/components/renewal-history";
+import { AssetHeading, AssetMetadataCard } from "@/features/assets/components/AssetMetadataCard";
+import { EditAssetDrawer } from "@/features/assets/components/EditAssetDrawer";
+import { RenewDialog } from "@/features/assets/components/RenewDialog";
+import { RenewalHistory } from "@/features/assets/components/RenewalHistory";
 import {
   isAssetNotFound,
   loadDetail,
   type DetailData,
 } from "@/features/assets/lib/asset-detail-data";
-import { AssetNotFound } from "@/features/assets/components/asset-not-found";
+import { AssetNotFound } from "@/features/assets/components/AssetNotFound";
 import { useLoadedData } from "@/shared/loading/useLoadedData";
 import { useRetry } from "@/shared/loading/useRetry";
-import { LoadErrorBanner } from "@/shared/loading/load-error-banner";
-import { OfflineBanner } from "@/shared/loading/offline-banner";
+import { LoadErrorBanner } from "@/shared/loading/LoadErrorBanner";
+import { OfflineBanner } from "@/shared/loading/OfflineBanner";
 import { useHealth } from "@/shared/providers/HealthProvider";
 import { RenewIcon } from "@/shared/ui/icons/NavIcons";
 import { Banner } from "@/shared/ui/Banner";

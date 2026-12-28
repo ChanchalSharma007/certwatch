@@ -37,14 +37,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let isActive = true;
 
+    function finishAsSignedOut() {
+      if (isActive) {
+        setAccount(null);
+        setIsReady(true);
+      }
+    }
+
     async function restoreSession() {
       dropExpiredLogin();
       const token = readLiveToken();
       if (token === "") {
-        if (isActive) {
-          setAccount(null);
-          setIsReady(true);
-        }
+        finishAsSignedOut();
         return;
       }
       try {
@@ -58,10 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (isUnauthorized(caught) || readLiveToken() === "") {
           clearStoredLogin();
         }
-        if (isActive) {
-          setAccount(null);
-          setIsReady(true);
-        }
+        finishAsSignedOut();
       }
     }
 

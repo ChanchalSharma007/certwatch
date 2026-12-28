@@ -16,10 +16,10 @@ import { TextInput } from "@/shared/ui/Field";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { fetchOwners } from "@/shared/api/certwatch-api";
 import { matchingOwners } from "@/shared/domain/owner-search";
-import { ADD_OWNER_PLAIN } from "@/shared/forms/form-messages";
+import { ADD_OWNER_BUTTON } from "@/shared/forms/form-messages";
 import { COULD_NOT_LOAD_OWNERS } from "@/shared/loading/load-messages";
 import {
-  ADD_OWNER,
+  ADD_OWNER_HEADER_BUTTON,
   NO_OWNERS_BODY,
   NO_OWNERS_TITLE,
   OWNER_COUNT_LABEL,
@@ -58,7 +58,7 @@ export function OwnersScreen() {
         subtitle={OWNERS_SUBTITLE}
         actions={
           <Button onClick={openAddOwner} disabled={!isOnline}>
-            {ADD_OWNER}
+            {ADD_OWNER_HEADER_BUTTON}
           </Button>
         }
       />
@@ -74,7 +74,7 @@ export function OwnersScreen() {
         <EmptyState
           title={NO_OWNERS_TITLE}
           body={NO_OWNERS_BODY}
-          action={<Button onClick={openAddOwner}>{ADD_OWNER_PLAIN}</Button>}
+          action={<Button onClick={openAddOwner}>{ADD_OWNER_BUTTON}</Button>}
         />
       ) : null}
       {data && data.length > 0 ? (

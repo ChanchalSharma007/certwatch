@@ -1,7 +1,7 @@
 import { StatusCountRow } from "@/shared/ui/StatusCountRow";
 import { radarHeadline } from "@/shared/domain/radar-copy";
 import {
-  DUE_WITHIN_FOURTEEN_DAYS,
+  DUE_SOON_COUNT_LABEL,
   EXPIRED_COUNT_LABEL,
   SAFE_COUNT_LABEL,
 } from "@/features/dashboard/dashboard-messages";
@@ -21,7 +21,7 @@ export function RadarSummary({ summary }: { summary: ProjectSummary }) {
         />
         <StatusCountRow
           count={summary.due_soon_project_count}
-          label={DUE_WITHIN_FOURTEEN_DAYS}
+          label={DUE_SOON_COUNT_LABEL}
           tone="dueSoon"
         />
         <StatusCountRow

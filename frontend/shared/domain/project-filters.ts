@@ -1,3 +1,5 @@
+import { ROUTES } from "../config/routes.ts";
+import { isOneOf } from "./is-one-of.ts";
 import { isMissingIdError } from "./missing-id.ts";
 import { parsePositiveId } from "./parse-id.ts";
 import {
@@ -5,8 +7,6 @@ import {
   type ExpiryStatus,
   type ProjectView,
 } from "../types/certwatch.ts";
-
-export const PROJECTS_HREF = "/projects";
 
 export type ProjectFilter =
   | { kind: "all" }
@@ -29,8 +29,8 @@ export function readProjectFilter(value: string | undefined): ProjectFilter {
 export function parseExpiryStatus(
   value: string | undefined,
 ): ExpiryStatus | "all" {
-  if ((EXPIRY_STATUSES as readonly string[]).includes(value ?? "")) {
-    return value as ExpiryStatus;
+  if (isOneOf(EXPIRY_STATUSES, value)) {
+    return value;
   }
   return "all";
 }
@@ -46,12 +46,12 @@ export function filterProjectsByStatus(
 }
 
 export function projectAssetsHref(projectId: number): string {
-  return `/assets?project=${projectId}`;
+  return `${ROUTES.assets}?project=${projectId}`;
 }
 
 export function projectsHref(status: ExpiryStatus | "all" = "all"): string {
   if (status === "all") {
-    return PROJECTS_HREF;
+    return ROUTES.projects;
   }
-  return `${PROJECTS_HREF}?status=${status}`;
+  return `${ROUTES.projects}?status=${status}`;
 }

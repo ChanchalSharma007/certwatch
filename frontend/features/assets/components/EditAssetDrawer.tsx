@@ -9,7 +9,11 @@ import { isAdmin } from "@/shared/domain/account-role";
 import { Drawer } from "@/shared/ui/Drawer";
 import { updateAsset } from "@/shared/api/certwatch-api";
 import { submitOrReport } from "@/shared/forms/submit-or-report";
-import { ASSET_FORM_SUBTITLE, ASSET_SAVED, EDIT_ASSET_TITLE } from "@/shared/forms/form-messages";
+import {
+  ASSET_FORM_SUBTITLE,
+  ASSET_SAVED,
+  EDIT_ASSET_TITLE,
+} from "@/features/assets/asset-form-messages";
 import { useFormLists } from "@/features/assets/hooks/useFormLists";
 import { LOADING_LABEL } from "@/shared/ui/ui-messages";
 import type { AssetView } from "@/shared/types/certwatch";

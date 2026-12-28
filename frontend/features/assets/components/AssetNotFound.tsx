@@ -5,17 +5,17 @@ import { NAV_PROJECTS } from "@/shared/config/shell-messages";
 import { Banner } from "@/shared/ui/Banner";
 import { Button } from "@/shared/ui/Button";
 import { PageTrail } from "@/shared/ui/PageTrail";
-import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
-import { PROJECTS_HREF } from "@/shared/domain/project-filters";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/styles";
+import { ROUTES } from "@/shared/config/routes";
 
 export function AssetNotFound({ body }: { body: string }) {
   return (
     <div>
       <PageTrail
-        backHref={PROJECTS_HREF}
+        backHref={ROUTES.projects}
         backLabel={BACK_TO_PROJECTS}
         crumbs={[
-          { href: PROJECTS_HREF, label: NAV_PROJECTS },
+          { href: ROUTES.projects, label: NAV_PROJECTS },
           { label: ASSET_DETAIL },
         ]}
       />
@@ -25,7 +25,7 @@ export function AssetNotFound({ body }: { body: string }) {
         title={ASSET_NOT_FOUND}
         body={body}
         action={
-          <Link href={PROJECTS_HREF}>
+          <Link href={ROUTES.projects}>
             <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
           </Link>
         }

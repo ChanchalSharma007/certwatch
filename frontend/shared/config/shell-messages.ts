@@ -7,4 +7,3 @@ export const SIGN_OUT = "Sign out";
 export const ACCOUNT_MENU = "Account menu";
 export const CHECKING_SESSION = "Checking your session...";
 export const PRIMARY_NAV_LABEL = "Primary";
-export const SHELL_MAX_WIDTH_CLASS = "max-w-[1280px]";

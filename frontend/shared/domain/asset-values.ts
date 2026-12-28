@@ -1,3 +1,4 @@
+import { isOneOf } from "./is-one-of.ts";
 import {
   ASSET_TYPES,
   ENVIRONMENTS,
@@ -20,9 +21,9 @@ export function parseEnvironment(value: string, fallback: Environment): Environm
 }
 
 export function isAssetType(value: string): value is AssetType {
-  return (ASSET_TYPES as readonly string[]).includes(value);
+  return isOneOf(ASSET_TYPES, value);
 }
 
 export function isEnvironment(value: string): value is Environment {
-  return (ENVIRONMENTS as readonly string[]).includes(value);
+  return isOneOf(ENVIRONMENTS, value);
 }

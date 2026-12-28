@@ -1,25 +1,28 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import { FormActions } from "@/shared/ui/FormActions";
 import {
   AssetExpiryField,
   AssetNameField,
-  AssetOwnerField,
   AssetProjectField,
   AssetServiceNotesFields,
   AssetTypeEnvironmentFields,
 } from "@/features/assets/components/AssetFormFields";
+import { useAssetFormValues } from "@/features/assets/hooks/useAssetFormValues";
+import { assetWriteFrom } from "@/features/assets/lib/asset-form-values";
+import { FormError } from "@/shared/forms/FormError";
+import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
+import { useSaving } from "@/shared/forms/useSaving";
 import {
-  DEFAULT_ASSET_TYPE,
-  DEFAULT_ENVIRONMENT,
-  SAVE_ASSET,
-} from "@/shared/forms/form-messages";
+  ASSET_ERROR_FIELDS,
+  EXPIRY_ERROR_FIELD,
+  errorFieldFor,
+} from "@/shared/forms/error-field";
+import { SAVE_ASSET } from "@/features/assets/asset-form-messages";
 import type {
-  AssetType,
   AssetView,
   AssetWrite,
-  Environment,
   Owner,
   ProjectView,
 } from "@/shared/types/certwatch";
@@ -45,134 +48,72 @@ export function AssetForm({
   onAddProject: () => void;
   onSubmit: (payload: AssetWrite) => Promise<void>;
 }) {
-  const visibleProjects = projectsForOwner(projects, lockedOwnerId);
-  const [name, setName] = useState(initialAsset?.name ?? "");
-  const [assetType, setAssetType] = useState<AssetType>(
-    initialAsset?.asset_type ?? DEFAULT_ASSET_TYPE,
-  );
-  const [environment, setEnvironment] = useState<Environment>(
-    initialAsset?.environment ?? DEFAULT_ENVIRONMENT,
-  );
-  const [expiryDate, setExpiryDate] = useState(initialAsset?.expiry_date ?? "");
-  const [projectId, setProjectId] = useState(
-    String(initialAsset?.project_id ?? visibleProjects[0]?.id ?? ""),
-  );
-  const [ownerId, setOwnerId] = useState(
-    String(initialAsset?.owner_id ?? lockedOwnerId ?? owners[0]?.id ?? ""),
-  );
-  const [serviceName, setServiceName] = useState(initialAsset?.service_name ?? "");
-  const [notes, setNotes] = useState(initialAsset?.notes ?? "");
-  const [isSaving, setIsSaving] = useState(false);
-  const hasOwners = lockedOwnerId !== null || owners.length > 0;
-  const hasProjects = visibleProjects.length > 0;
-  const selectedProjectId = projectId || String(visibleProjects[0]?.id ?? "");
-  const selectedOwnerId = ownerForProject({
-    projects: visibleProjects,
-    projectId: selectedProjectId,
-    selectedOwnerId: ownerId,
+  const { values, selection, setters } = useAssetFormValues({
+    initialAsset,
+    owners,
+    projects,
     lockedOwnerId,
   });
-  const expiryHasError = submitError.toLowerCase().includes("expiry");
+  const { isSaving, runSaving } = useSaving();
+  const canSave = selection.hasOwners && selection.hasProjects;
+  const expiryHasError = errorFieldFor(submitError, ASSET_ERROR_FIELDS).includes(
+    EXPIRY_ERROR_FIELD,
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!hasOwners || !hasProjects) {
+    if (!canSave) {
       return;
     }
-    setIsSaving(true);
-    try {
-      await onSubmit({
-        name,
-        asset_type: assetType,
-        environment,
-        expiry_date: expiryDate,
-        owner_id: Number(selectedOwnerId),
-        project_id: Number(selectedProjectId),
-        service_name: serviceName,
-        notes,
-      });
-    } finally {
-      setIsSaving(false);
-    }
+    await runSaving(() => onSubmit(assetWriteFrom(values, selection)));
   }
 
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
-      <AssetNameField name={name} onNameChange={setName} />
+      <AssetNameField name={values.name} onNameChange={setters.setName} />
       <AssetTypeEnvironmentFields
-        assetType={assetType}
-        environment={environment}
-        onAssetTypeChange={setAssetType}
-        onEnvironmentChange={setEnvironment}
+        assetType={values.assetType}
+        environment={values.environment}
+        onAssetTypeChange={setters.setAssetType}
+        onEnvironmentChange={setters.setEnvironment}
       />
       <AssetExpiryField
-        expiryDate={expiryDate}
+        expiryDate={values.expiryDate}
         submitError={submitError}
         expiryHasError={expiryHasError}
-        onExpiryChange={setExpiryDate}
+        onExpiryChange={setters.setExpiryDate}
       />
       <AssetProjectField
-        visibleProjects={visibleProjects}
-        selectedProjectId={selectedProjectId}
+        visibleProjects={selection.visibleProjects}
+        selectedProjectId={selection.selectedProjectId}
         lockedOwnerId={lockedOwnerId}
-        hasProjects={hasProjects}
-        onProjectChange={setProjectId}
+        hasProjects={selection.hasProjects}
+        onProjectChange={setters.setProjectId}
         onAddProject={onAddProject}
       />
-      <AssetOwnerField
+      <OwnerSelectField
         owners={owners}
-        selectedOwnerId={selectedOwnerId}
+        selectedOwnerId={selection.selectedOwnerId}
         lockedOwnerId={lockedOwnerId}
-        hasOwners={hasOwners}
-        onOwnerChange={setOwnerId}
+        hasOwners={selection.hasOwners}
+        onOwnerChange={setters.setOwnerId}
         onAddOwner={onAddOwner}
       />
       <AssetServiceNotesFields
-        serviceName={serviceName}
-        notes={notes}
-        onServiceChange={setServiceName}
-        onNotesChange={setNotes}
+        serviceName={values.serviceName}
+        notes={values.notes}
+        onServiceChange={setters.setServiceName}
+        onNotesChange={setters.setNotes}
       />
       {submitError && !expiryHasError ? (
-        <p className="text-sm text-danger">{submitError}</p>
+        <FormError message={submitError} />
       ) : null}
       <FormActions
         isSaving={isSaving}
         saveLabel={SAVE_ASSET}
         onCancel={onCancel}
-        saveDisabled={!hasOwners || !hasProjects}
+        saveDisabled={!canSave}
       />
     </form>
   );
-}
-
-function projectsForOwner(
-  projects: ProjectView[],
-  lockedOwnerId: number | null,
-): ProjectView[] {
-  if (lockedOwnerId === null) {
-    return projects;
-  }
-  return projects.filter((project) => project.owner_id === lockedOwnerId);
-}
-
-function ownerForProject({
-  projects,
-  projectId,
-  selectedOwnerId,
-  lockedOwnerId,
-}: {
-  projects: ProjectView[];
-  projectId: string;
-  selectedOwnerId: string;
-  lockedOwnerId: number | null;
-}): string {
-  if (lockedOwnerId !== null) {
-    return String(lockedOwnerId);
-  }
-  const project = projects.find((item) => String(item.id) === projectId);
-  if (project !== undefined) {
-    return String(project.owner_id);
-  }
-  return selectedOwnerId;
 }

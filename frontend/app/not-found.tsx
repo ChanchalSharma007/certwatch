@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/shared/ui/Button";
 import { Banner } from "@/shared/ui/Banner";
-import { PAGE_TITLE_CLASS } from "@/shared/ui/ui-messages";
+import { ROUTES } from "@/shared/config/routes";
+import { PAGE_TITLE_CLASS } from "@/shared/ui/styles";
 import {
   BACK_TO_DASHBOARD,
   PAGE_NOT_FOUND,
@@ -17,7 +18,7 @@ export default function NotFound() {
         title={PAGE_NOT_FOUND}
         body={PAGE_NOT_FOUND_BODY}
         action={
-          <Link href="/">
+          <Link href={ROUTES.radar}>
             <Button variant="secondary">{BACK_TO_DASHBOARD}</Button>
           </Link>
         }

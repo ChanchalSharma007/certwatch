@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { DiamondIcon } from "@/shared/ui/icons/NavIcons";
+import { DiamondIcon } from "@/shared/ui/icons/Icons";
 import { GlassCard } from "@/shared/ui/GlassCard";
 
 export function EmptyState({

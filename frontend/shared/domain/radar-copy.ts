@@ -1,3 +1,5 @@
+import type { ExpiryStatus } from "../types/certwatch.ts";
+
 const PROJECT_NEEDS_ACTION = "project needs action";
 const PROJECTS_NEED_ACTION = "projects need action";
 export const START_THERE = "Start there.";
@@ -29,7 +31,7 @@ export function viewAllProjectsLabel(totalProjects: number): string {
 }
 
 export function projectActionText(project: {
-  action_status: "OK" | "DUE_SOON" | "OVERDUE";
+  action_status: ExpiryStatus;
   overdue_count: number;
   due_soon_count: number;
 }): string {

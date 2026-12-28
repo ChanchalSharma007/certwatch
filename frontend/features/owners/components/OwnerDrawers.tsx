@@ -9,8 +9,8 @@ import {
   ADD_OWNER_TITLE,
   EDIT_OWNER_SUBTITLE,
   EDIT_OWNER_TITLE,
-} from "@/shared/forms/form-messages";
-import type { Owner } from "@/shared/types/certwatch";
+} from "@/features/owners/owner-form-messages";
+import type { Owner, OwnerWrite } from "@/shared/types/certwatch";
 
 export function AddOwnerDrawer({
   submitError,
@@ -30,11 +30,7 @@ export function AddOwnerDrawer({
       submitError={submitError}
       onClose={onClose}
       onSubmit={(payload) =>
-        submitOrReport(
-          () => createOwner(payload).then(() => undefined),
-          onSaved,
-          onSubmitError,
-        )
+        submitOrReport(() => createOwner(payload), onSaved, onSubmitError)
       }
     />
   );
@@ -62,7 +58,7 @@ export function EditOwnerDrawer({
       onClose={onClose}
       onSubmit={(payload) =>
         submitOrReport(
-          () => updateOwner(owner.id, payload).then(() => undefined),
+          () => updateOwner(owner.id, payload),
           onSaved,
           onSubmitError,
         )
@@ -84,11 +80,7 @@ function OwnerDrawer({
   owner?: Owner;
   submitError: string;
   onClose: () => void;
-  onSubmit: (payload: {
-    name: string;
-    email: string;
-    password: string;
-  }) => Promise<void>;
+  onSubmit: (payload: OwnerWrite) => Promise<void>;
 }) {
   return (
     <Drawer title={title} subtitle={subtitle} onClose={onClose}>

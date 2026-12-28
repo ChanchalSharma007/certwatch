@@ -18,7 +18,7 @@ import {
 } from "@/features/reports/report-messages";
 import { NAV_REPORTS } from "@/shared/config/shell-messages";
 import { fetchProjectSummary, fetchSummary } from "@/shared/api/certwatch-api";
-import { PROJECTS_HREF } from "@/shared/domain/project-filters";
+import { ROUTES } from "@/shared/config/routes";
 import {
   environmentBreakdownRows,
   projectBreakdownRows,
@@ -59,7 +59,7 @@ function ReportsBody({ overview }: { overview: ReportsOverview }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <BreakdownCard
           title={BY_ENVIRONMENT}
-          actionHref="/reports/environments"
+          actionHref={ROUTES.environmentReport}
           actionLabel={ENVIRONMENT_REPORT}
           rows={environmentBreakdownRows(
             overview.assetSummary.counts_by_environment,
@@ -67,7 +67,7 @@ function ReportsBody({ overview }: { overview: ReportsOverview }) {
         />
         <BreakdownCard
           title={BY_PROJECTS}
-          actionHref={PROJECTS_HREF}
+          actionHref={ROUTES.projects}
           actionLabel={PROJECT_REPORT}
           rows={projectBreakdownRows(overview.projectSummary.projects)}
         />

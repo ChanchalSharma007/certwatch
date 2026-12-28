@@ -6,6 +6,7 @@ import { submitOrReport } from "./submit-or-report.ts";
 
 const SAVE_FAILURE = "Could not save the asset.";
 const CONFLICT_STATUS = 409;
+const SAVED_RECORD_ID = 1;
 
 describe("submitOrReport", () => {
   it("runs the saved callback after a successful save", async () => {
@@ -22,6 +23,20 @@ describe("submitOrReport", () => {
     );
 
     assert.deepEqual(steps, ["save", "saved"]);
+  });
+
+  it("accepts a save that resolves with the saved record", async () => {
+    const steps: string[] = [];
+
+    await submitOrReport(
+      async () => SAVED_RECORD_ID,
+      () => {
+        steps.push("saved");
+      },
+      (message) => steps.push(message),
+    );
+
+    assert.deepEqual(steps, ["saved"]);
   });
 
   it("reports the API error detail when the save fails", async () => {

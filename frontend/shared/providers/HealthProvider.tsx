@@ -27,27 +27,16 @@ export function HealthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<HealthStatus>("checking");
 
   const refreshHealth = useCallback(async () => {
-    try {
-      const health = await fetchHealth();
-      setStatus(health.status === HEALTH_STATUS_OK ? "online" : "offline");
-    } catch {
-      setStatus("offline");
-    }
+    setStatus(await readHealthStatus());
   }, []);
 
   useEffect(() => {
     let isActive = true;
 
     async function readHealth() {
-      try {
-        const health = await fetchHealth();
-        if (isActive) {
-          setStatus(health.status === HEALTH_STATUS_OK ? "online" : "offline");
-        }
-      } catch {
-        if (isActive) {
-          setStatus("offline");
-        }
+      const nextStatus = await readHealthStatus();
+      if (isActive) {
+        setStatus(nextStatus);
       }
     }
 
@@ -71,6 +60,15 @@ export function HealthProvider({ children }: { children: ReactNode }) {
   );
 
   return <HealthContext.Provider value={value}>{children}</HealthContext.Provider>;
+}
+
+async function readHealthStatus(): Promise<"online" | "offline"> {
+  try {
+    const health = await fetchHealth();
+    return health.status === HEALTH_STATUS_OK ? "online" : "offline";
+  } catch {
+    return "offline";
+  }
 }
 
 export function useHealth(): HealthState {

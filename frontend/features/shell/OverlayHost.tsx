@@ -1,29 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { AssetForm } from "@/features/assets/components/AssetForm";
-import { ProjectForm } from "@/features/projects/components/ProjectForm";
+import { AddAssetDrawer } from "@/features/assets/components/AddAssetDrawer";
+import { AddProjectDrawer } from "@/features/projects/components/AddProjectDrawer";
 import { AddOwnerDrawer, EditOwnerDrawer } from "@/features/owners/components/OwnerDrawers";
-import { Drawer } from "@/shared/ui/Drawer";
 import { signedInAccount, useAuth } from "@/shared/providers/AuthProvider";
 import { useOverlay } from "@/shared/providers/OverlayProvider";
 import { useToast } from "@/shared/providers/ToastProvider";
 import { isAdmin } from "@/shared/domain/account-role";
-import { createAsset, createProject } from "@/shared/api/certwatch-api";
-import { submitOrReport } from "@/shared/forms/submit-or-report";
-import {
-  ADD_ASSET_TITLE,
-  ADD_PROJECT_SUBTITLE,
-  ADD_PROJECT_TITLE,
-  ASSET_FORM_SUBTITLE,
-  ASSET_SAVED,
-  OWNER_SAVED,
-  PROJECT_SAVED,
-} from "@/shared/forms/form-messages";
+import { ASSET_SAVED } from "@/features/assets/asset-form-messages";
+import { OWNER_SAVED } from "@/features/owners/owner-form-messages";
+import { PROJECT_SAVED } from "@/features/projects/project-form-messages";
 import { useFormLists } from "@/features/assets/hooks/useFormLists";
 import { OWNER_UPDATED } from "@/features/owners/owners-messages";
-import { LOADING_LABEL } from "@/shared/ui/ui-messages";
-import type { Owner, ProjectView } from "@/shared/types/certwatch";
 
 export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   const { account } = useAuth();
@@ -42,6 +31,12 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
     setSubmitError("");
   }
 
+  function finishSaving(toastMessage: string) {
+    showToast(toastMessage);
+    closeOverlay();
+    onChanged();
+  }
+
   if (overlay === "addAsset") {
     return (
       <AddAssetDrawer
@@ -55,11 +50,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         onAddOwner={openAddOwner}
         onAddProject={openAddProject}
         onSubmitError={setSubmitError}
-        onSaved={() => {
-          showToast(ASSET_SAVED);
-          closeOverlay();
-          onChanged();
-        }}
+        onSaved={() => finishSaving(ASSET_SAVED)}
       />
     );
   }
@@ -75,11 +66,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         onClose={closeOverlay}
         onAddOwner={openAddOwner}
         onSubmitError={setSubmitError}
-        onSaved={() => {
-          showToast(PROJECT_SAVED);
-          closeOverlay();
-          onChanged();
-        }}
+        onSaved={() => finishSaving(PROJECT_SAVED)}
       />
     );
   }
@@ -90,11 +77,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         submitError={formError}
         onClose={closeOverlay}
         onSubmitError={setSubmitError}
-        onSaved={() => {
-          showToast(OWNER_SAVED);
-          closeOverlay();
-          onChanged();
-        }}
+        onSaved={() => finishSaving(OWNER_SAVED)}
       />
     );
   }
@@ -106,118 +89,10 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         submitError={formError}
         onClose={closeOverlay}
         onSubmitError={setSubmitError}
-        onSaved={() => {
-          showToast(OWNER_UPDATED);
-          closeOverlay();
-          onChanged();
-        }}
+        onSaved={() => finishSaving(OWNER_UPDATED)}
       />
     );
   }
 
   return null;
-}
-
-function AddAssetDrawer({
-  listsReady,
-  owners,
-  projects,
-  lockedOwnerId,
-  canManageOwners,
-  submitError,
-  onClose,
-  onAddOwner,
-  onAddProject,
-  onSubmitError,
-  onSaved,
-}: {
-  listsReady: boolean;
-  owners: Owner[];
-  projects: ProjectView[];
-  lockedOwnerId: number | null;
-  canManageOwners: boolean;
-  submitError: string;
-  onClose: () => void;
-  onAddOwner: () => void;
-  onAddProject: () => void;
-  onSubmitError: (message: string) => void;
-  onSaved: () => void;
-}) {
-  return (
-    <Drawer
-      title={ADD_ASSET_TITLE}
-      subtitle={ASSET_FORM_SUBTITLE}
-      onClose={onClose}
-    >
-      {listsReady ? (
-        <AssetForm
-          owners={owners}
-          projects={projects}
-          lockedOwnerId={lockedOwnerId}
-          submitError={submitError}
-          onCancel={onClose}
-          onAddOwner={canManageOwners ? onAddOwner : null}
-          onAddProject={onAddProject}
-          onSubmit={(payload) =>
-            submitOrReport(
-              () => createAsset(payload).then(() => undefined),
-              onSaved,
-              onSubmitError,
-            )
-          }
-        />
-      ) : (
-        <p className="text-sm text-muted">{LOADING_LABEL}</p>
-      )}
-    </Drawer>
-  );
-}
-
-function AddProjectDrawer({
-  listsReady,
-  owners,
-  lockedOwnerId,
-  canManageOwners,
-  submitError,
-  onClose,
-  onAddOwner,
-  onSubmitError,
-  onSaved,
-}: {
-  listsReady: boolean;
-  owners: Owner[];
-  lockedOwnerId: number | null;
-  canManageOwners: boolean;
-  submitError: string;
-  onClose: () => void;
-  onAddOwner: () => void;
-  onSubmitError: (message: string) => void;
-  onSaved: () => void;
-}) {
-  return (
-    <Drawer
-      title={ADD_PROJECT_TITLE}
-      subtitle={ADD_PROJECT_SUBTITLE}
-      onClose={onClose}
-    >
-      {listsReady ? (
-        <ProjectForm
-          owners={owners}
-          lockedOwnerId={lockedOwnerId}
-          submitError={submitError}
-          onCancel={onClose}
-          onAddOwner={canManageOwners ? onAddOwner : null}
-          onSubmit={(payload) =>
-            submitOrReport(
-              () => createProject(payload).then(() => undefined),
-              onSaved,
-              onSubmitError,
-            )
-          }
-        />
-      ) : (
-        <p className="text-sm text-muted">{LOADING_LABEL}</p>
-      )}
-    </Drawer>
-  );
 }

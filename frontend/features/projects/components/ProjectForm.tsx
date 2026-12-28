@@ -1,18 +1,15 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Button } from "@/shared/ui/Button";
 import { FormActions } from "@/shared/ui/FormActions";
-import { Field, SelectInput, TextInput } from "@/shared/ui/Field";
+import { Field, TextInput } from "@/shared/ui/Field";
+import { OwnerSelectField } from "@/shared/forms/OwnerSelectField";
+import { useSaving } from "@/shared/forms/useSaving";
+import { FIELD_PROJECT } from "@/shared/forms/form-messages";
 import {
-  ADD_OWNER_PLAIN,
-  FIELD_OWNER,
-  FIELD_PROJECT,
-  NEED_OWNER_FIRST,
-  NO_OWNERS_AVAILABLE,
   PLACEHOLDER_PROJECT_NAME,
   SAVE_PROJECT,
-} from "@/shared/forms/form-messages";
+} from "@/features/projects/project-form-messages";
 import type { Owner, ProjectCreate } from "@/shared/types/certwatch";
 
 export function ProjectForm({
@@ -32,8 +29,7 @@ export function ProjectForm({
 }) {
   const [name, setName] = useState("");
   const [ownerId, setOwnerId] = useState(String(lockedOwnerId ?? owners[0]?.id ?? ""));
-  const [isSaving, setIsSaving] = useState(false);
-  const needsOwnerPicker = lockedOwnerId === null;
+  const { isSaving, runSaving } = useSaving();
   const hasOwners = lockedOwnerId !== null || owners.length > 0;
   const selectedOwnerId = ownerId || String(owners[0]?.id ?? "");
 
@@ -42,12 +38,9 @@ export function ProjectForm({
     if (!hasOwners) {
       return;
     }
-    setIsSaving(true);
-    try {
-      await onSubmit(projectPayload(name, lockedOwnerId, selectedOwnerId));
-    } finally {
-      setIsSaving(false);
-    }
+    await runSaving(() =>
+      onSubmit(projectPayload(name, lockedOwnerId, selectedOwnerId)),
+    );
   }
 
   return (
@@ -60,30 +53,14 @@ export function ProjectForm({
           onChange={(event) => setName(event.target.value)}
         />
       </Field>
-      {needsOwnerPicker ? (
-        <Field label={FIELD_OWNER} hint={hasOwners ? undefined : NEED_OWNER_FIRST}>
-          <SelectInput
-            value={selectedOwnerId}
-            disabled={!hasOwners}
-            onChange={(event) => setOwnerId(event.target.value)}
-          >
-            {hasOwners ? (
-              owners.map((owner) => (
-                <option key={owner.id} value={owner.id}>
-                  {owner.name} · {owner.email}
-                </option>
-              ))
-            ) : (
-              <option value="">{NO_OWNERS_AVAILABLE}</option>
-            )}
-          </SelectInput>
-        </Field>
-      ) : null}
-      {needsOwnerPicker && !hasOwners && onAddOwner ? (
-        <Button variant="secondary" onClick={onAddOwner}>
-          {ADD_OWNER_PLAIN}
-        </Button>
-      ) : null}
+      <OwnerSelectField
+        owners={owners}
+        selectedOwnerId={selectedOwnerId}
+        lockedOwnerId={lockedOwnerId}
+        hasOwners={hasOwners}
+        onOwnerChange={setOwnerId}
+        onAddOwner={onAddOwner}
+      />
       <FormActions
         isSaving={isSaving}
         saveLabel={SAVE_PROJECT}

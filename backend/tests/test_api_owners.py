@@ -5,12 +5,13 @@ from http import HTTPStatus
 from fastapi.testclient import TestClient
 
 from certwatch.api.api_messages import OWNERS_PATH
+from certwatch.domain.account_errors import DuplicateAccountEmailError
 from certwatch.domain.auth_errors import ACCESS_DENIED
 from certwatch.domain.owner_errors import DuplicateOwnerEmailError
 from certwatch.services.auth_messages import SHORT_PASSWORD
 from certwatch.services.owner_service import EMPTY_OWNER_NAME
 from tests.api_fakes import api_client, login, seed_owner
-from tests.auth_fakes import TEST_OWNER_PASSWORD
+from tests.auth_fakes import TEST_ADMIN_EMAIL, TEST_OWNER_PASSWORD
 
 OWNER_NAME = "Alice Platform"
 OWNER_EMAIL = "alice@example.com"
@@ -68,6 +69,52 @@ def test_add_owner_rejects_an_empty_name() -> None:
 
     assert response.status_code == HTTPStatus.BAD_REQUEST
     assert response.json()["detail"] == EMPTY_OWNER_NAME
+
+
+def test_add_owner_leaves_the_list_empty_when_the_password_is_too_short() -> None:
+    client = api_client()
+
+    response = client.post(
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": OWNER_EMAIL,
+            "password": SHORT_OWNER_PASSWORD,
+        },
+    )
+
+    assert response.status_code == HTTPStatus.BAD_REQUEST
+    assert response.json()["detail"] == SHORT_PASSWORD
+    assert client.get(OWNERS_PATH).json() == []
+    retry = client.post(
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": OWNER_EMAIL,
+            "password": TEST_OWNER_PASSWORD,
+        },
+    )
+    assert retry.status_code == HTTPStatus.CREATED
+    assert retry.json()["id"] == FIRST_OWNER_ID
+
+
+def test_add_owner_leaves_the_list_empty_when_the_email_belongs_to_an_account() -> None:
+    client = api_client()
+
+    response = client.post(
+        OWNERS_PATH,
+        json={
+            "name": OWNER_NAME,
+            "email": TEST_ADMIN_EMAIL,
+            "password": TEST_OWNER_PASSWORD,
+        },
+    )
+
+    assert response.status_code == HTTPStatus.CONFLICT
+    assert response.json()["detail"] == str(
+        DuplicateAccountEmailError(TEST_ADMIN_EMAIL)
+    )
+    assert client.get(OWNERS_PATH).json() == []
 
 
 def test_add_owner_rejects_a_duplicate_email() -> None:

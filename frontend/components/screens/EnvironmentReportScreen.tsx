@@ -2,17 +2,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { AssetTable } from "@/components/assets/AssetTable";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { retryAfterHealth } from "@/components/screens/retry-after-health";
+import { AssetTableCard } from "@/components/assets/AssetTableCard";
+import { LoadStatus } from "@/components/screens/load-status";
+import { useRetry } from "@/components/screens/useRetry";
 import { useHealth } from "@/components/shell/HealthProvider";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { LoadingState } from "@/components/ui/LoadingState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { detailFromUnknown } from "@/lib/api-error";
 import { fetchEnvironmentReport } from "@/lib/certwatch-api";
-import { assetCountLabel } from "@/lib/dashboard-copy";
 import { ENVIRONMENT_LABELS } from "@/lib/labels";
 import { NO_ASSETS_LIST, NO_ASSETS_TITLE } from "@/components/assets/asset-messages";
 import {
@@ -31,7 +28,7 @@ export function EnvironmentReportScreen({
 }: {
   initialEnvironment?: Environment;
 }) {
-  const { isOnline, isChecking, refreshHealth } = useHealth();
+  const { isOnline, isChecking } = useHealth();
   const [environment, setEnvironment] = useState<Environment>(initialEnvironment);
   const [assets, setAssets] = useState<AssetView[]>([]);
   const [error, setError] = useState("");
@@ -70,9 +67,7 @@ export function EnvironmentReportScreen({
     };
   }, [environment]);
 
-  async function retry() {
-    await retryAfterHealth(refreshHealth, reload);
-  }
+  const retry = useRetry(reload);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -100,25 +95,21 @@ export function EnvironmentReportScreen({
             </button>
           ))}
         </div>
-        {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-        {isLoading ? <LoadingState /> : null}
-        {error && (isOnline || isChecking) ? (
-          <LoadErrorBanner
-            title={COULD_NOT_LOAD_REPORTS}
-            error={error}
-            onRetry={() => void retry()}
-          />
-        ) : null}
+        <LoadStatus
+          isChecking={isChecking}
+          isOnline={isOnline}
+          isLoading={isLoading}
+          error={error}
+          errorTitle={COULD_NOT_LOAD_REPORTS}
+          onRetry={() => void retry()}
+        />
         {!isLoading && !error && assets.length === 0 ? (
           <EmptyState title={NO_ASSETS_TITLE} body={NO_ASSETS_LIST} />
         ) : null}
       </div>
       {!error && assets.length > 0 ? (
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="glass-card flex max-h-full min-h-0 flex-col p-4">
-            <AssetTable assets={assets} />
-            <p className="mt-3 shrink-0 text-sm text-muted">{assetCountLabel(assets.length)}</p>
-          </div>
+          <AssetTableCard assets={assets} count={assets.length} />
         </div>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { EnumSelect } from "@/components/ui/EnumSelect";
 import { SelectInput, TextInput } from "@/components/ui/Field";
 import {
   parseAssetTypeFilter,
@@ -55,24 +56,20 @@ export function TypeFilter({
   onChange: (filters: AssetFilterState) => void;
 }) {
   return (
-    <SelectInput
-      aria-label={ALL_TYPES}
+    <EnumSelect
+      ariaLabel={ALL_TYPES}
+      values={ASSET_TYPES}
+      labels={ASSET_TYPE_LABELS}
       value={filters.assetType}
+      allLabel={ALL_TYPES}
       className={filters.assetType === "all" ? "" : APPLIED_FILTER_CLASS}
-      onChange={(event) =>
+      onChange={(value) =>
         onChange({
           ...filters,
-          assetType: parseAssetTypeFilter(event.target.value),
+          assetType: parseAssetTypeFilter(value),
         })
       }
-    >
-      <option value="all">{ALL_TYPES}</option>
-      {ASSET_TYPES.map((type) => (
-        <option key={type} value={type}>
-          {ASSET_TYPE_LABELS[type]}
-        </option>
-      ))}
-    </SelectInput>
+    />
   );
 }
 
@@ -84,24 +81,20 @@ export function EnvironmentFilter({
   onChange: (filters: AssetFilterState) => void;
 }) {
   return (
-    <SelectInput
-      aria-label={ALL_ENVIRONMENTS}
+    <EnumSelect
+      ariaLabel={ALL_ENVIRONMENTS}
+      values={ENVIRONMENTS}
+      labels={ENVIRONMENT_LABELS}
       value={filters.environment}
+      allLabel={ALL_ENVIRONMENTS}
       className={filters.environment === "all" ? "" : APPLIED_FILTER_CLASS}
-      onChange={(event) =>
+      onChange={(value) =>
         onChange({
           ...filters,
-          environment: parseEnvironmentFilter(event.target.value),
+          environment: parseEnvironmentFilter(value),
         })
       }
-    >
-      <option value="all">{ALL_ENVIRONMENTS}</option>
-      {ENVIRONMENTS.map((environment) => (
-        <option key={environment} value={environment}>
-          {ENVIRONMENT_LABELS[environment]}
-        </option>
-      ))}
-    </SelectInput>
+    />
   );
 }
 
@@ -145,24 +138,20 @@ export function StatusFilter({
   onChange: (filters: AssetFilterState) => void;
 }) {
   return (
-    <SelectInput
-      aria-label={ALL_STATUSES}
+    <EnumSelect
+      ariaLabel={ALL_STATUSES}
+      values={EXPIRY_STATUSES}
+      labels={EXPIRY_STATUS_LABELS}
       value={filters.expiryStatus}
+      allLabel={ALL_STATUSES}
       className={filters.expiryStatus === "all" ? "" : APPLIED_FILTER_CLASS}
-      onChange={(event) =>
+      onChange={(value) =>
         onChange({
           ...filters,
-          expiryStatus: parseExpiryStatus(event.target.value),
+          expiryStatus: parseExpiryStatus(value),
         })
       }
-    >
-      <option value="all">{ALL_STATUSES}</option>
-      {EXPIRY_STATUSES.map((status) => (
-        <option key={status} value={status}>
-          {EXPIRY_STATUS_LABELS[status]}
-        </option>
-      ))}
-    </SelectInput>
+    />
   );
 }
 

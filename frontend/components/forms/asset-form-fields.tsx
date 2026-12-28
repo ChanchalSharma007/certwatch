@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { DateBox } from "@/components/ui/DateBox";
+import { EnumSelect } from "@/components/ui/EnumSelect";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/Field";
 import { ASSET_TYPE_LABELS, ENVIRONMENT_LABELS } from "@/lib/labels";
 import { parseAssetType, parseEnvironment } from "@/lib/asset-values";
@@ -66,32 +67,24 @@ export function AssetTypeEnvironmentFields({
   return (
     <div className="grid grid-cols-2 gap-3">
       <Field label={FIELD_TYPE}>
-        <SelectInput
+        <EnumSelect
+          values={ASSET_TYPES}
+          labels={ASSET_TYPE_LABELS}
           value={assetType}
-          onChange={(event) =>
-            onAssetTypeChange(parseAssetType(event.target.value, assetType))
+          onChange={(value) =>
+            onAssetTypeChange(parseAssetType(value, assetType))
           }
-        >
-          {ASSET_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {ASSET_TYPE_LABELS[type]}
-            </option>
-          ))}
-        </SelectInput>
+        />
       </Field>
       <Field label={FIELD_ENVIRONMENT}>
-        <SelectInput
+        <EnumSelect
+          values={ENVIRONMENTS}
+          labels={ENVIRONMENT_LABELS}
           value={environment}
-          onChange={(event) =>
-            onEnvironmentChange(parseEnvironment(event.target.value, environment))
+          onChange={(value) =>
+            onEnvironmentChange(parseEnvironment(value, environment))
           }
-        >
-          {ENVIRONMENTS.map((value) => (
-            <option key={value} value={value}>
-              {ENVIRONMENT_LABELS[value]}
-            </option>
-          ))}
-        </SelectInput>
+        />
       </Field>
     </div>
   );

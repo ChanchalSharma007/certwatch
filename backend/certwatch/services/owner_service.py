@@ -30,11 +30,15 @@ class OwnerService:
         self._owners = owners
 
     def add_owner(self, name: str, email: str) -> Owner:
+        cleaned_name, cleaned_email = self.require_new_owner(name, email)
+        return self._owners.add(cleaned_name, cleaned_email)
+
+    def require_new_owner(self, name: str, email: str) -> tuple[str, str]:
         cleaned_name = _require_name(name)
         cleaned_email = _require_email(email)
         if self._owners.email_exists(cleaned_email):
             raise DuplicateOwnerEmailError(cleaned_email)
-        return self._owners.add(cleaned_name, cleaned_email)
+        return cleaned_name, cleaned_email
 
     def list_owners(self) -> list[Owner]:
         return self._owners.list_all()

@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -19,10 +20,17 @@ const TOAST_MS = 2800;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState("");
+  const hideTimerId = useRef<number | null>(null);
 
   const showToast = useCallback((nextMessage: string) => {
+    if (hideTimerId.current !== null) {
+      window.clearTimeout(hideTimerId.current);
+    }
     setMessage(nextMessage);
-    window.setTimeout(() => setMessage(""), TOAST_MS);
+    hideTimerId.current = window.setTimeout(() => {
+      setMessage("");
+      hideTimerId.current = null;
+    }, TOAST_MS);
   }, []);
 
   const value = useMemo(() => ({ showToast }), [showToast]);

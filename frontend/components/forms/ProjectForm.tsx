@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { FormActions } from "@/components/ui/FormActions";
 import { Field, SelectInput, TextInput } from "@/components/ui/Field";
 import {
   ADD_OWNER_PLAIN,
@@ -12,7 +13,6 @@ import {
   PLACEHOLDER_PROJECT_NAME,
   SAVE_PROJECT,
 } from "@/components/forms/form-messages";
-import { CANCEL_LABEL } from "@/components/ui/ui-messages";
 import type { Owner, ProjectCreate } from "@/types/certwatch";
 
 export function ProjectForm({
@@ -84,14 +84,12 @@ export function ProjectForm({
           {ADD_OWNER_PLAIN}
         </Button>
       ) : null}
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {CANCEL_LABEL}
-        </Button>
-        <Button type="submit" disabled={!hasOwners || isSaving}>
-          {SAVE_PROJECT}
-        </Button>
-      </div>
+      <FormActions
+        isSaving={isSaving}
+        saveLabel={SAVE_PROJECT}
+        onCancel={onCancel}
+        saveDisabled={!hasOwners}
+      />
     </form>
   );
 }

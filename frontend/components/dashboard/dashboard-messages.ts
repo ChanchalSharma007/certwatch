@@ -1,4 +1,3 @@
-export const ADD_PROJECT = "+ Add project";
 export const OPEN_PROJECT = "Open project";
 export const TOTAL_PROJECTS = "Total Projects";
 export const OVERDUE_LABEL = "Overdue";

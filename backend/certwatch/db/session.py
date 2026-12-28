@@ -98,9 +98,6 @@ class DatabaseSession:
     def rollback(self) -> None:
         self._connection.rollback()
 
-    def close(self) -> None:
-        self._connection.close()
-
     def _run(self, statement: str, parameters: tuple[object, ...]) -> QueryCursor:
         try:
             return self._connection.execute(statement, parameters)

@@ -1,6 +1,8 @@
 """HTTP routes for asset add, view, and update."""
 
+from dataclasses import replace
 from http import HTTPStatus
+from typing import TypeVar
 
 from fastapi import APIRouter, Depends
 
@@ -14,9 +16,11 @@ from certwatch.api.request_models import (
 )
 from certwatch.api.service_access import current_services
 from certwatch.domain.account import Account
+from certwatch.domain.asset import AssetUpdate, NewAsset
 from certwatch.service_wiring import AppServices
 
 asset_router = APIRouter()
+AssetWrite = TypeVar("AssetWrite", NewAsset, AssetUpdate)
 
 
 @asset_router.post(ASSETS_PATH, status_code=HTTPStatus.CREATED)
@@ -25,8 +29,9 @@ def add_asset(
     account: Account = Depends(current_account),
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
-    new_asset = new_asset_from_request(payload)
-    services.projects.require_visible_project(account, new_asset.project_id)
+    new_asset = _asset_for_visible_project(
+        account, services, new_asset_from_request(payload)
+    )
     saved_asset = services.assets.add_asset(new_asset)
     return asset_view_json(services.inventory.get_asset(account, saved_asset.id))
 
@@ -48,7 +53,19 @@ def update_asset(
     services: AppServices = Depends(current_services),
 ) -> dict[str, object]:
     services.inventory.get_asset(account, asset_id)
-    asset_update = asset_update_from_request(payload)
-    services.projects.require_visible_project(account, asset_update.project_id)
+    asset_update = _asset_for_visible_project(
+        account, services, asset_update_from_request(payload)
+    )
     services.assets.update_asset(asset_id, asset_update)
     return asset_view_json(services.inventory.get_asset(account, asset_id))
+
+
+def _asset_for_visible_project(
+    account: Account,
+    services: AppServices,
+    asset_write: AssetWrite,
+) -> AssetWrite:
+    project = services.projects.require_visible_project(
+        account, asset_write.project_id
+    )
+    return replace(asset_write, owner_id=project.owner_id)

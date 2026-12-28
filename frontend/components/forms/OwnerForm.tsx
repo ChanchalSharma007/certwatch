@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { PasswordField } from "@/components/forms/PasswordField";
-import { Button } from "@/components/ui/Button";
+import { FormActions } from "@/components/ui/FormActions";
 import { Field, TextInput } from "@/components/ui/Field";
 import {
   EDIT_PASSWORD_HELPER,
@@ -14,7 +14,6 @@ import {
   SAVE_OWNER,
   SAVE_OWNER_CHANGES,
 } from "@/components/forms/form-messages";
-import { CANCEL_LABEL } from "@/components/ui/ui-messages";
 import type { Owner } from "@/types/certwatch";
 
 export type OwnerWrite = {
@@ -81,14 +80,11 @@ export function OwnerForm({
         error={passwordHasError ? submitError : undefined}
         onChange={setPassword}
       />
-      <div className="flex justify-end gap-2 pt-2">
-        <Button variant="ghost" onClick={onCancel}>
-          {CANCEL_LABEL}
-        </Button>
-        <Button type="submit" disabled={isSaving}>
-          {saveLabel}
-        </Button>
-      </div>
+      <FormActions
+        isSaving={isSaving}
+        saveLabel={saveLabel}
+        onCancel={onCancel}
+      />
     </form>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CLOSE_LABEL, CLOSE_MARK } from "@/components/ui/ui-messages";
+import { CLOSE_LABEL } from "@/components/ui/ui-messages";
+import { ModalHeader } from "@/components/ui/ModalHeader";
 
 export function Drawer({
   title,
@@ -23,20 +24,13 @@ export function Drawer({
         onClick={onClose}
       />
       <aside className="glass-card m-3 flex h-[calc(100%-1.5rem)] w-full flex-col md:max-w-[420px]">
-        <header className="flex items-start justify-between border-b border-white px-5 py-4">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">{title}</h2>
-            <p className="mt-1 text-sm text-muted">{subtitle}</p>
-          </div>
-          <button
-            type="button"
-            className="text-xl leading-none text-muted"
-            onClick={onClose}
-            aria-label={CLOSE_LABEL}
-          >
-            {CLOSE_MARK}
-          </button>
-        </header>
+        <ModalHeader
+          as="header"
+          title={title}
+          subtitle={subtitle}
+          onClose={onClose}
+          className="border-b border-white px-5 py-4"
+        />
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
       </aside>
     </div>

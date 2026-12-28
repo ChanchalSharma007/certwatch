@@ -18,8 +18,7 @@ from certwatch.domain.auth_errors import (
     LoginRequiredError,
     TokenExpiredError,
 )
-from certwatch.domain.owner import Owner
-from certwatch.domain.roles import ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_OWNER
+from certwatch.domain.roles import ROLE_ADMIN, ROLE_EMPLOYEE
 from certwatch.repositories.access_token_repository import StoredAccessToken
 from certwatch.repositories.account_mapping import StoredAccount
 from certwatch.services.auth_messages import (
@@ -101,14 +100,14 @@ class AuthService:
             raise LoginRequiredError()
         self._tokens.delete_by_hash(hash_access_token(token))
 
-    def add_owner_account(self, owner: Owner, password: str) -> Account:
+    def prepared_new_owner_login(
+        self, email: str, password: str
+    ) -> tuple[str, str]:
         cleaned_password = _require_password_text(password)
-        return self._accounts.add(
-            owner.email,
+        if self._accounts.email_exists(email):
+            raise DuplicateAccountEmailError(email)
+        return (
             hash_password(cleaned_password),
-            ROLE_OWNER,
-            owner.id,
-            owner.name,
             self._password_cipher.encrypt(cleaned_password),
         )
 

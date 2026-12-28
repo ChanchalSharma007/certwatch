@@ -2,10 +2,9 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { OwnerCard } from "@/components/owners/OwnerCard";
+import { LoadStatus } from "@/components/screens/load-status";
 import { useLoadedData } from "@/components/screens/useLoadedData";
-import { LoadErrorBanner } from "@/components/screens/load-error-banner";
-import { OfflineBanner } from "@/components/screens/offline-banner";
-import { retryAfterHealth } from "@/components/screens/retry-after-health";
+import { useRetry } from "@/components/screens/useRetry";
 import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
 import { useHealth } from "@/components/shell/HealthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
@@ -14,9 +13,9 @@ import { isAdmin } from "@/lib/account-role";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { TextInput } from "@/components/ui/Field";
-import { LoadingState } from "@/components/ui/LoadingState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { fetchOwners } from "@/lib/certwatch-api";
+import { matchingOwners } from "@/lib/owner-search";
 import { ADD_OWNER_PLAIN } from "@/components/forms/form-messages";
 import { COULD_NOT_LOAD_OWNERS } from "@/components/screens/load-messages";
 import {
@@ -32,7 +31,7 @@ import { NAV_OWNERS } from "@/components/shell/shell-messages";
 import type { Owner } from "@/types/certwatch";
 
 export function OwnersScreen() {
-  const { isOnline, isChecking, refreshHealth } = useHealth();
+  const { isOnline, isChecking } = useHealth();
   const { account } = useAuth();
   const signedIn = signedInAccount(account);
   const canManageOwners = isAdmin(signedIn);
@@ -46,9 +45,7 @@ export function OwnersScreen() {
     [data, query],
   );
 
-  async function retry() {
-    await retryAfterHealth(refreshHealth, reload);
-  }
+  const retry = useRetry(reload);
 
   if (!canManageOwners) {
     return null;
@@ -65,15 +62,14 @@ export function OwnersScreen() {
           </Button>
         }
       />
-      {!isChecking && !isOnline ? <OfflineBanner onRetry={() => void retry()} /> : null}
-      {isLoading ? <LoadingState /> : null}
-      {error && (isOnline || isChecking) ? (
-        <LoadErrorBanner
-          title={COULD_NOT_LOAD_OWNERS}
-          error={error}
-          onRetry={() => void retry()}
-        />
-      ) : null}
+      <LoadStatus
+        isChecking={isChecking}
+        isOnline={isOnline}
+        isLoading={isLoading}
+        error={error}
+        errorTitle={COULD_NOT_LOAD_OWNERS}
+        onRetry={() => void retry()}
+      />
       {data && data.length === 0 ? (
         <EmptyState
           title={NO_OWNERS_TITLE}
@@ -134,20 +130,5 @@ function OwnersBoard({
         ))}
       </div>
     </div>
-  );
-}
-
-function matchingOwners(owners: Owner[], query: string): Owner[] {
-  const needle = query.trim().toLowerCase();
-  if (needle === "") {
-    return owners;
-  }
-  return owners.filter((owner) => ownerMatches(owner, needle));
-}
-
-function ownerMatches(owner: Owner, needle: string): boolean {
-  return (
-    owner.name.toLowerCase().includes(needle) ||
-    owner.email.toLowerCase().includes(needle)
   );
 }

@@ -1,9 +1,12 @@
-import type {
-  AssetType,
-  AssetView,
-  Environment,
-  ExpiryStatus,
-} from "@/types/certwatch";
+import {
+  ASSET_TYPES,
+  ENVIRONMENTS,
+  EXPIRY_STATUSES,
+  type AssetType,
+  type AssetView,
+  type Environment,
+  type ExpiryStatus,
+} from "../types/certwatch.ts";
 
 export type AssetFilterState = {
   query: string;
@@ -24,8 +27,8 @@ export const EMPTY_ASSET_FILTERS: AssetFilterState = {
 export function parseExpiryStatus(
   value: string | undefined,
 ): ExpiryStatus | "all" {
-  if (value === "OK" || value === "DUE_SOON" || value === "OVERDUE") {
-    return value;
+  if ((EXPIRY_STATUSES as readonly string[]).includes(value ?? "")) {
+    return value as ExpiryStatus;
   }
   return "all";
 }
@@ -33,8 +36,8 @@ export function parseExpiryStatus(
 export function parseAssetTypeFilter(
   value: string,
 ): AssetFilterState["assetType"] {
-  if (value === "certificate" || value === "api_token" || value === "client_secret") {
-    return value;
+  if ((ASSET_TYPES as readonly string[]).includes(value)) {
+    return value as AssetType;
   }
   return "all";
 }
@@ -42,8 +45,8 @@ export function parseAssetTypeFilter(
 export function parseEnvironmentFilter(
   value: string,
 ): AssetFilterState["environment"] {
-  if (value === "dev" || value === "qa" || value === "prod") {
-    return value;
+  if ((ENVIRONMENTS as readonly string[]).includes(value)) {
+    return value as Environment;
   }
   return "all";
 }

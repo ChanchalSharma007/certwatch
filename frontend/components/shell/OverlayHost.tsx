@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AssetForm } from "@/components/forms/AssetForm";
 import { ProjectForm } from "@/components/forms/ProjectForm";
 import { AddOwnerDrawer, EditOwnerDrawer } from "@/components/shell/owner-drawers";
@@ -9,13 +9,8 @@ import { signedInAccount, useAuth } from "@/components/shell/AuthProvider";
 import { useOverlay } from "@/components/shell/OverlayProvider";
 import { useToast } from "@/components/shell/ToastProvider";
 import { isAdmin } from "@/lib/account-role";
-import { detailFromUnknown } from "@/lib/api-error";
-import {
-  createAsset,
-  createProject,
-  fetchOwners,
-  fetchProjects,
-} from "@/lib/certwatch-api";
+import { createAsset, createProject } from "@/lib/certwatch-api";
+import { submitOrReport } from "@/lib/submit-or-report";
 import {
   ADD_ASSET_TITLE,
   ADD_PROJECT_SUBTITLE,
@@ -25,8 +20,8 @@ import {
   OWNER_SAVED,
   PROJECT_SAVED,
 } from "@/components/forms/form-messages";
+import { useFormLists } from "@/components/screens/useFormLists";
 import { OWNER_UPDATED } from "@/components/screens/owners-messages";
-import { CHECK_CONNECTION } from "@/components/screens/load-messages";
 import { LOADING_LABEL } from "@/components/ui/ui-messages";
 import type { Owner, ProjectView } from "@/types/certwatch";
 
@@ -36,45 +31,16 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   const { overlay, editingOwner, openAddOwner, openAddProject, closeOverlay } =
     useOverlay();
   const { showToast } = useToast();
-  const [owners, setOwners] = useState<Owner[]>([]);
-  const [projects, setProjects] = useState<ProjectView[]>([]);
-  const [loadedOverlay, setLoadedOverlay] = useState<string | null>(null);
+  const { owners, projects, listsReady, loadError } = useFormLists(overlay);
   const [submitError, setSubmitError] = useState("");
   const [errorOverlay, setErrorOverlay] = useState(overlay);
-  const listsReady = overlay !== null && loadedOverlay === overlay;
   const canManageOwners = isAdmin(signedIn);
+  const formError = submitError || loadError;
 
   if (overlay !== errorOverlay) {
     setErrorOverlay(overlay);
     setSubmitError("");
-    if (overlay === null) {
-      setLoadedOverlay(null);
-    }
   }
-
-  useEffect(() => {
-    if (overlay === null) {
-      return;
-    }
-    let isActive = true;
-    Promise.all([fetchOwners(), fetchProjects()])
-      .then(([nextOwners, nextProjects]) => {
-        if (isActive) {
-          setOwners(nextOwners);
-          setProjects(nextProjects);
-          setLoadedOverlay(overlay);
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          setSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-          setLoadedOverlay(overlay);
-        }
-      });
-    return () => {
-      isActive = false;
-    };
-  }, [overlay]);
 
   if (overlay === "addAsset") {
     return (
@@ -84,7 +50,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         projects={projects}
         lockedOwnerId={signedIn.owner_id}
         canManageOwners={canManageOwners}
-        submitError={submitError}
+        submitError={formError}
         onClose={closeOverlay}
         onAddOwner={openAddOwner}
         onAddProject={openAddProject}
@@ -105,7 +71,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
         owners={owners}
         lockedOwnerId={signedIn.owner_id}
         canManageOwners={canManageOwners}
-        submitError={submitError}
+        submitError={formError}
         onClose={closeOverlay}
         onAddOwner={openAddOwner}
         onSubmitError={setSubmitError}
@@ -121,7 +87,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
   if (overlay === "addOwner" && canManageOwners) {
     return (
       <AddOwnerDrawer
-        submitError={submitError}
+        submitError={formError}
         onClose={closeOverlay}
         onSubmitError={setSubmitError}
         onSaved={() => {
@@ -137,7 +103,7 @@ export function OverlayHost({ onChanged }: { onChanged: () => void }) {
     return (
       <EditOwnerDrawer
         owner={editingOwner}
-        submitError={submitError}
+        submitError={formError}
         onClose={closeOverlay}
         onSubmitError={setSubmitError}
         onSaved={() => {
@@ -192,14 +158,13 @@ function AddAssetDrawer({
           onCancel={onClose}
           onAddOwner={canManageOwners ? onAddOwner : null}
           onAddProject={onAddProject}
-          onSubmit={async (payload) => {
-            try {
-              await createAsset(payload);
-              onSaved();
-            } catch (error: unknown) {
-              onSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-            }
-          }}
+          onSubmit={(payload) =>
+            submitOrReport(
+              () => createAsset(payload).then(() => undefined),
+              onSaved,
+              onSubmitError,
+            )
+          }
         />
       ) : (
         <p className="text-sm text-muted">{LOADING_LABEL}</p>
@@ -242,14 +207,13 @@ function AddProjectDrawer({
           submitError={submitError}
           onCancel={onClose}
           onAddOwner={canManageOwners ? onAddOwner : null}
-          onSubmit={async (payload) => {
-            try {
-              await createProject(payload);
-              onSaved();
-            } catch (error: unknown) {
-              onSubmitError(detailFromUnknown(error, CHECK_CONNECTION));
-            }
-          }}
+          onSubmit={(payload) =>
+            submitOrReport(
+              () => createProject(payload).then(() => undefined),
+              onSaved,
+              onSubmitError,
+            )
+          }
         />
       ) : (
         <p className="text-sm text-muted">{LOADING_LABEL}</p>
@@ -257,4 +221,3 @@ function AddProjectDrawer({
     </Drawer>
   );
 }
-

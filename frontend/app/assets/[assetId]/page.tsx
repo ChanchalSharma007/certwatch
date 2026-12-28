@@ -1,16 +1,5 @@
-import Link from "next/link";
 import { AssetDetailScreen } from "@/components/screens/AssetDetailScreen";
-import { Banner } from "@/components/ui/Banner";
-import { Button } from "@/components/ui/Button";
-import { PageTrail } from "@/components/ui/PageTrail";
-import { PAGE_TITLE_CLASS } from "@/components/ui/ui-messages";
-import {
-  ASSET_DETAIL,
-  ASSET_NOT_FOUND,
-} from "@/components/screens/asset-detail-messages";
-import { BACK_TO_PROJECTS } from "@/components/assets/asset-messages";
-import { NAV_PROJECTS } from "@/components/shell/shell-messages";
-import { PROJECTS_HREF } from "@/lib/project-filters";
+import { AssetNotFound } from "@/components/screens/asset-not-found";
 import { ASSET_NOT_FOUND_PREFIX } from "@/components/screens/load-messages";
 import { isMissingIdError } from "@/lib/missing-id";
 import { parsePositiveId } from "@/lib/parse-id";
@@ -27,7 +16,7 @@ export default async function AssetDetailPage({
   const { assetId } = await params;
   const parsedId = readAssetId(assetId);
   if (parsedId.kind === "missing") {
-    return <MissingAssetPage assetId={assetId} />;
+    return <AssetNotFound body={`${ASSET_NOT_FOUND_PREFIX} ${assetId}`} />;
   }
   return <AssetDetailScreen assetId={parsedId.assetId} />;
 }
@@ -41,30 +30,4 @@ function readAssetId(assetId: string): AssetIdRead {
     }
     throw error;
   }
-}
-
-function MissingAssetPage({ assetId }: { assetId: string }) {
-  return (
-    <div>
-      <PageTrail
-        backHref={PROJECTS_HREF}
-        backLabel={BACK_TO_PROJECTS}
-        crumbs={[
-          { href: PROJECTS_HREF, label: NAV_PROJECTS },
-          { label: ASSET_DETAIL },
-        ]}
-      />
-      <h1 className={`mb-4 ${PAGE_TITLE_CLASS}`}>{ASSET_DETAIL}</h1>
-      <Banner
-        tone="danger"
-        title={ASSET_NOT_FOUND}
-        body={`${ASSET_NOT_FOUND_PREFIX} ${assetId}`}
-        action={
-          <Link href={PROJECTS_HREF}>
-            <Button variant="secondary">{BACK_TO_PROJECTS}</Button>
-          </Link>
-        }
-      />
-    </div>
-  );
 }

@@ -75,6 +75,12 @@ class PostgresOwnerRepository:
                 f"Could not update owner #{owner_id}."
             ) from error
 
+    def insert_row(
+        self, session: DatabaseSession, name: str, email: str
+    ) -> Owner:
+        row = session.require_one(INSERT_OWNER, (name, email))
+        return _owner_from_row(row)
+
     def update_row(
         self,
         session: DatabaseSession,

@@ -9,6 +9,8 @@ type LoadState<T> = {
   error: string;
   isLoading: boolean;
   reload: () => Promise<void>;
+  markLoading: () => void;
+  clearError: () => void;
 };
 
 export function useLoadedData<T>(loader: () => Promise<T>): LoadState<T> {
@@ -27,14 +29,22 @@ export function useLoadedData<T>(loader: () => Promise<T>): LoadState<T> {
     setIsLoading(false);
   }, []);
 
-  const reload = useCallback(async () => {
+  const markLoading = useCallback(() => {
     setIsLoading(true);
+  }, []);
+
+  const clearError = useCallback(() => {
+    setError("");
+  }, []);
+
+  const reload = useCallback(async () => {
+    markLoading();
     try {
       applyResult(await loader());
     } catch (caught: unknown) {
       applyError(caught);
     }
-  }, [applyError, applyResult, loader]);
+  }, [applyError, applyResult, loader, markLoading]);
 
   useEffect(() => {
     let isActive = true;
@@ -54,5 +64,5 @@ export function useLoadedData<T>(loader: () => Promise<T>): LoadState<T> {
     };
   }, [applyError, applyResult, loader]);
 
-  return { data, error, isLoading, reload };
+  return { data, error, isLoading, reload, markLoading, clearError };
 }
